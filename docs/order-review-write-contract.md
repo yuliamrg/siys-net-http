@@ -322,6 +322,48 @@ Fragmento que puede agregarse al contrato privado ya validado, junto con las rut
 
 El estado solo se incluye en un JSON de revisión cuando la observación, actividad y evidencia son coherentes con él. La CLI relee y compara el valor actual antes de escribir.
 
+### Cierre y fechas del mantenimiento
+
+El cierre de un mantenimiento existente usa el mismo `PATCH /maintenance/{maintenanceId}` con los campos `end` y `status`. Se capturó y verificó en producción el 2 de diciembre de 2026 sobre la orden `001391`: el mantenimiento pasó de `status=0` y `end` ausente a `status=2` con la fecha de fin indicada. No se crea un mantenimiento nuevo ni se modifica el equipo.
+
+Campos:
+
+| Campo | Valor | Verificación |
+| --- | --- | --- |
+| `end` | Fecha ISO 8601 del fin real del trabajo | Relectura de `end` en el detalle |
+| `status` | `2` para mantenimiento terminado | Relectura de `status` |
+
+Fragmento de contrato:
+
+```json
+{
+  "maintenance": {
+    "method": "PATCH",
+    "path": "/maintenance/{maintenanceId}",
+    "fields": {
+      "end": {
+        "method": "PATCH",
+        "path": "/maintenance/{maintenanceId}",
+        "originalPath": "end",
+        "verifyPath": "end",
+        "bodyPath": "end"
+      },
+      "status": {
+        "method": "PATCH",
+        "path": "/maintenance/{maintenanceId}",
+        "originalPath": "status",
+        "verifyPath": "status",
+        "bodyPath": "status"
+      }
+    }
+  }
+}
+```
+
+Cuando el mantenimiento está abierto, el detalle puede omitir `end`; el borrador declara `original.end: null`. La CLI aplica un `PATCH` por campo y, si el primer cambio ya dejó el segundo en el valor deseado, lo marca `alreadyApplied` sin repetir la escritura. Un `end` o `status` establecidos no sustituyen la observación técnica ni el estado del equipo. El cierre del mantenimiento es independiente de `finalizeOrder` y de `closeOrder`.
+
+**Cerrar exige estado del equipo.** Una revisión con `status: 2` debe declarar también `equipmentState` con `1`, `2` o `3`. Si el equipo no tiene novedad, se usa `1`; no se permite dejarlo vacío ni inferirlo. La CLI rechaza el lote antes de escribir y el motor de mejora rechaza el borrador en calidad. El `PATCH` de `equipmentState` usa la misma ruta `/maintenance/{maintenanceId}` y se verifica por relectura.
+
 ## Contrato 1.3 para cierre administrativo
 
 El contrato `1.3` conserva el contrato `1.2` y añade `closeOrder`. Un borrador `1.3` exige un contrato `1.3`; un borrador `1.0`, `1.1` o `1.2` nunca se reinterpreta como `1.3`. Un runtime anterior que no conozca `closeOrder` falla cerrado ante la acción desconocida y no escribe.
@@ -408,3 +450,22 @@ La CLI exige que los hashes SHA-256 de la revisión y del contrato coincidan con
 Para una prueba de no alteración visual, el JSON puede incluir `"forceApply": ["observations"]` en una revisión o `"forceApply": ["name", "reply"]` en una actividad. Esta excepción solo sirve si el contrato verifica una corrección separada del valor original; la CLI la rechaza para campos que escriben directamente sobre el original. Debe conservar el mismo texto, motivo de prueba y aprobación del coordinador.
 
 Para lotes grandes, la CLI limita cada ejecución a 20 cambios por defecto. Mantener `--delay-ms 350` o mayor y aplicar un lote por vez; no ejecutar escrituras en paralelo ni dos procesos sobre la misma orden. Tras revisar la simulación, usar `--max-changes <n>` solo para el tamaño exacto del lote aprobado. La auditoría se actualiza después de cada cambio aplicado.
+
+## Acciones de orden, mantenimiento y evidencia
+
+Con schema `1.2` o `1.3` el contrato puede declarar estas acciones adicionales. Todas releen antes de escribir, verifican después y no reintentan una escritura ambigua.
+
+| Acción | Endpoint | Uso |
+| --- | --- | --- |
+| `updateOrder` | `PUT /order/{orderId}` | Cambiar `equipments`, `users`, `dates`, `material` u `observations`. No agrega equipos; para eso usar `ensureEquipmentMaintenance`. No permite quitar un equipo con mantenimiento asociado. |
+| `cancelOrder` | `DELETE /order/{orderId}` | Anular la orden. `state=0` es `alreadyApplied`; `state=6` se bloquea. |
+| `reopenOrder` | `PUT /order/{orderId}` con `{"state":2}` | Reabrir solo desde `state=3`. `state=1` o `2` ya está aplicado; `state=6` se bloquea. |
+| `deleteMaintenance` | `DELETE /maintenance/{maintenanceId}?orderId={orderId}` | Quitar un mantenimiento de la orden. Verifica que ya no esté asociado. |
+| `deleteActivity` | `DELETE /maintenance/{maintenanceId}/task/{taskId}/activity/{activityId}` | Quitar una actividad. Verifica que ya no exista. |
+| `removeFile` | `PATCH /maintenance/remove-file` | Retirar una foto. Cuerpo: `{maintenance, activity, task, file}`. |
+
+`updateMaintenance` también admite `user` y `start` como campos legacy, además de `observations`, `equipmentState`, `end` y `status`. `user` verifica `user._id` y envía el ID; `start` envía la fecha ISO.
+
+`cancelOrder`, `reopenOrder`, `deleteMaintenance`, `deleteActivity` y `removeFile` son operaciones destructivas o de alto impacto. No se ejecutan sin una revisión aprobada y una instrucción explícita del coordinador. La CLI conserva la auditoría y no hace rollback automático.
+
+`setActivityComplete` no se implementa: el endpoint no está acreditado. El `PATCH` base y el `PUT ?field=complete` probados no cambiaron el registro. No se agrega al contrato hasta capturar y validar el flujo real.

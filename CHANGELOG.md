@@ -2,6 +2,27 @@
 
 Todos los cambios relevantes de este proyecto se documentan aquí. Mientras la CLI permanezca en `0.x`, una versión minor puede ajustar contratos visibles; cada ajuste se documentará antes del release.
 
+## [0.6.0] - 2026-12-02
+
+### Añadido
+
+- `updateOrder` (`PUT /order/{orderId}`): actualiza `equipments`, `users`, `dates`, `material` y `observations` desde la lectura viva. No agrega equipos; para eso se usa `ensureEquipmentMaintenance`. No permite quitar un equipo con mantenimiento asociado.
+- `cancelOrder` (`DELETE /order/{orderId}`): anula una orden abierta o en ejecución; una orden cerrada (`state=6`) se bloquea y `state=0` se reporta como ya aplicada.
+- `reopenOrder` (`PUT /order/{orderId}` con `{"state":2}`): reabre solo una orden finalizada (`state=3`); `state=1`/`2` ya está aplicado y `state=6` se bloquea.
+- `deleteMaintenance` (`DELETE /maintenance/{maintenanceId}?orderId={orderId}`) y `deleteActivity` (`DELETE /maintenance/{maintenanceId}/task/{taskId}/activity/{activityId}`), con verificación por relectura y sin reintento.
+- `removeFile` (`PATCH /maintenance/remove-file`) para retirar una foto asociada.
+- Campos de mantenimiento `user` y `start` con `PATCH /maintenance/{maintenanceId}`.
+- El cierre `status=2` exige `equipmentState` (`1`, `2` o `3`); si no hay novedad se usa `1`.
+
+## [0.5.2] - 2026-12-02
+
+### Añadido
+
+- `order apply-review` admite `maintenance.end` y `maintenance.status` como campos estructurales del mantenimiento. El contrato puede declararlos con `method: PATCH` y `path: /maintenance/{maintenanceId}`; cada campo se aplica y verifica por separado. `status=2` cierra el mantenimiento y `end` fija la fecha de fin real. No crea un mantenimiento nuevo ni modifica `equipmentState` por inferencia.
+- El cierre de mantenimiento se validó en producción sobre la orden `001391`: `status 0 → 2` y `end` ausente → `2026-11-23T19:46:24.516Z`, con relectura posterior.
+- Un cierre con `status=2` exige `equipmentState` (`1`, `2` o `3`). Si no hay novedad se usa `1`; la CLI rechaza el lote antes de escribir si falta. Validado en `001391`, `000477` y `000480`.
+- `siys-order-improver` acepta revisiones estructurales de mantenimiento (`end`, `status`, `equipmentState`) sin exigir texto técnico ni dossier preventivo, y comprueba la cobertura del contrato.
+
 ## [0.5.1] - 2026-10-20
 
 ### Cambiado

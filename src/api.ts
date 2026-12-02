@@ -68,7 +68,7 @@ export async function fetchApiJson<T>(apiPath: string, token: string): Promise<T
 export async function sendApiJson<T>(
   apiPath: string,
   token: string,
-  method: 'PATCH' | 'PUT' | 'POST',
+  method: 'PATCH' | 'PUT' | 'POST' | 'DELETE',
   body?: Record<string, unknown>,
   timeoutMs = 15_000,
   options: { responseType?: 'json' | 'text' | 'empty' } = {},
