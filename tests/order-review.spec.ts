@@ -41,6 +41,8 @@ async function fixtureFiles(status: 'draft' | 'approved' = 'draft'): Promise<{ d
           equipmentState: { path: 'equipmentState' },
           end: { originalPath: 'end', verifyPath: 'end', bodyPath: 'end' },
           status: { originalPath: 'status', verifyPath: 'status', bodyPath: 'status' },
+          user: { originalPath: 'user._id', verifyPath: 'user._id', bodyPath: 'user' },
+          start: { originalPath: 'start', verifyPath: 'start', bodyPath: 'start' },
         },
       },
       task: { method: 'PATCH', path: '/maintenance/{maintenanceId}/task/{taskId}', fields: { name: { path: 'name' } } },
@@ -120,6 +122,30 @@ test('applies maintenance equipmentState, end and status with the maintenance PA
     'PATCH https://api.siys.net/api/maintenance/maintenance-1 {"equipmentState":1}',
     'PATCH https://api.siys.net/api/maintenance/maintenance-1 {"end":"2026-11-23T21:12:29.398Z"}',
     'PATCH https://api.siys.net/api/maintenance/maintenance-1 {"status":2}',
+  ]);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('applies maintenance user and start with the maintenance PATCH contract', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const files = await fixtureFiles('approved'); const draft = JSON.parse(await fs.readFile(files.draft, 'utf8'));
+  draft.reviews[0].original = { user: 'user-1', start: '2026-01-01T08:00:00.000Z' };
+  draft.reviews[0].proposed = { user: 'user-2', start: '2026-01-02T08:00:00.000Z' };
+  draft.reviews[0].tasks = []; draft.reviews[0].activities = [];
+  await fs.writeFile(files.draft, JSON.stringify(draft), 'utf8');
+  const state: any = maintenance(); state.user = { _id: 'user-1' }; state.start = '2026-01-01T08:00:00.000Z'; const writes: string[] = [];
+  global.fetch = async (input, init) => {
+    if (init?.method === 'GET') return response(state);
+    const body = JSON.parse(String(init?.body)); writes.push(`${init?.method} ${input} ${init?.body}`);
+    if (body.user !== undefined) state.user = { _id: body.user };
+    if (body.start !== undefined) state.start = body.start;
+    return response({ ok: true });
+  };
+  const result = await applyReview(files.draft, { contractPath: files.contract, confirm: true, autoLogin: false, delayMs: 0 });
+  expect(result.applied).toHaveLength(2);
+  expect(writes).toEqual([
+    'PATCH https://api.siys.net/api/maintenance/maintenance-1 {"user":"user-2"}',
+    'PATCH https://api.siys.net/api/maintenance/maintenance-1 {"start":"2026-01-02T08:00:00.000Z"}',
   ]);
   await fs.rm(files.directory, { recursive: true, force: true });
 });
@@ -495,6 +521,24 @@ const CONTRACT_12 = {
     startOrder: {
       start: { method: 'PUT', path: '/order/{orderId}' },
     },
+    updateOrder: {
+      update: { method: 'PUT', path: '/order/{orderId}' },
+    },
+    cancelOrder: {
+      cancel: { method: 'DELETE', path: '/order/{orderId}' },
+    },
+    deleteMaintenance: {
+      delete: { method: 'DELETE', path: '/maintenance/{maintenanceId}?orderId={orderId}' },
+    },
+    deleteActivity: {
+      delete: { method: 'DELETE', path: '/maintenance/{maintenanceId}/task/{taskId}/activity/{activityId}' },
+    },
+    reopenOrder: {
+      update: { method: 'PUT', path: '/order/{orderId}' },
+    },
+    removeFile: {
+      remove: { method: 'PATCH', path: '/maintenance/remove-file' },
+    },
   },
 };
 
@@ -541,6 +585,15 @@ function ensureDraft(order: Record<string, unknown>, operations: unknown[]): Rec
 }
 function task12Draft(order: Record<string, unknown>, operations: unknown[]): Record<string, unknown> {
   return { schemaVersion: '1.2', status: 'approved', order, reviews: [{ original: {}, proposed: {}, operations }] };
+}
+function updateOrderDraft(order: Record<string, unknown>, original: Record<string, unknown>, proposed: Record<string, unknown>): Record<string, unknown> {
+  return {
+    schemaVersion: '1.2', status: 'approved', order,
+    reviews: [{
+      original: {}, proposed: {},
+      operations: [{ operationId: 'op-update-order', action: 'updateOrder', original, proposed }],
+    }],
+  };
 }
 
 test('schema 1.0 remains valid and unchanged', async () => {
@@ -974,6 +1027,278 @@ function finalizeDraft(order: Record<string, unknown>): Record<string, unknown> 
 function closeDraft(order: Record<string, unknown>, schemaVersion = '1.3'): Record<string, unknown> {
   return { schemaVersion, status: 'approved', order, reviews: [{ original: {}, proposed: {}, operations: [{ operationId: 'op-close', action: 'closeOrder' }] }] };
 }
+
+test('updateOrder removes an equipment without maintenance and updates observations', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = formReadyOrder({ equipments: ['eq-1', 'eq-2'], maintenances: [link('m-1', 'eq-1')] });
+  const files = await writeFiles(updateOrderDraft(
+    { code: '007644', orderId: 'order-1' },
+    { equipments: ['eq-1', 'eq-2'], observations: 'Observación viva' },
+    { equipments: ['eq-1'], observations: 'Observación actualizada' },
+  ), CONTRACT_12);
+  const calls: Array<{ method?: string; url: string; body?: string }> = [];
+  global.fetch = async (input, init) => {
+    const url = String(input);
+    if (init?.method === 'GET') return orderResponse(order);
+    calls.push({ method: init?.method, url, body: init?.body as string | undefined });
+    const body = JSON.parse(String(init?.body));
+    Object.assign(order, body);
+    return response({ ok: true });
+  };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false, delayMs: 0 });
+  expect(result.applied).toHaveLength(1);
+  expect(calls).toHaveLength(1);
+  expect(calls[0].method).toBe('PUT');
+  expect(calls[0].url).toBe('https://api.siys.net/api/order/order-1');
+  const body = JSON.parse(String(calls[0].body));
+  expect(body.equipments).toEqual(['eq-1']);
+  expect(body.observations).toBe('Observación actualizada');
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('updateOrder blocks removing an equipment that has a maintenance', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = formReadyOrder({ equipments: ['eq-1', 'eq-2'], maintenances: [link('m-1', 'eq-1')] });
+  const files = await writeFiles(updateOrderDraft(
+    { code: '007644', orderId: 'order-1' },
+    { equipments: ['eq-1', 'eq-2'] },
+    { equipments: ['eq-2'] },
+  ), CONTRACT_12);
+  const calls: string[] = [];
+  global.fetch = async (input, init) => { calls.push(String(init?.method)); return orderResponse(order); };
+  await expect(applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false }))
+    .rejects.toThrow(/mantenimiento asociado/);
+  expect(calls).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('updateOrder blocks adding an equipment and points to ensureEquipmentMaintenance', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = formReadyOrder({ equipments: ['eq-1'], maintenances: [link('m-1', 'eq-1')] });
+  const files = await writeFiles(updateOrderDraft(
+    { code: '007644', orderId: 'order-1' },
+    { equipments: ['eq-1'] },
+    { equipments: ['eq-1', 'eq-3'] },
+  ), CONTRACT_12);
+  const calls: string[] = [];
+  global.fetch = async (input, init) => { calls.push(String(init?.method)); return orderResponse(order); };
+  await expect(applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false }))
+    .rejects.toThrow(/ensureEquipmentMaintenance/);
+  expect(calls).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+function cancelDraft(order: Record<string, unknown>): Record<string, unknown> {
+  return { schemaVersion: '1.2', status: 'approved', order, reviews: [{ original: {}, proposed: {}, operations: [{ operationId: 'op-cancel', action: 'cancelOrder' }] }] };
+}
+
+test('cancelOrder: dry-run no envía DELETE', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = baseOrder({ state: 2 });
+  const files = await writeFiles(cancelDraft({ code: '007644', orderId: 'order-1' }), CONTRACT_12);
+  const methods: string[] = [];
+  global.fetch = async (_input, init) => { methods.push(String(init?.method)); return orderResponse(order); };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, autoLogin: false });
+  expect(result.plannedWrites).toBe(1); expect(result.planned).toHaveLength(1);
+  expect(methods).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('cancelOrder: DELETE y relectura 404 confirman la anulación', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = baseOrder({ state: 2 });
+  const files = await writeFiles(cancelDraft({ code: '007644', orderId: 'order-1' }), CONTRACT_12);
+  const calls: string[] = []; let deleted = false;
+  global.fetch = async (input, init) => {
+    calls.push(`${init?.method} ${String(input)}`);
+    if (init?.method === 'DELETE') { deleted = true; return response({ ok: true }); }
+    return deleted
+      ? new Response(JSON.stringify({ code: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json' } })
+      : orderResponse(order);
+  };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false, delayMs: 0 });
+  expect(result.applied).toHaveLength(1);
+  expect(calls.filter((call) => call.startsWith('DELETE'))).toEqual(['DELETE https://api.siys.net/api/order/order-1']);
+  expect(result.audit.status).toBe('completed');
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('cancelOrder: state 0 ya está aplicado y no escribe', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = baseOrder({ state: 0 });
+  const files = await writeFiles(cancelDraft({ code: '007644', orderId: 'order-1' }), CONTRACT_12);
+  const methods: string[] = [];
+  global.fetch = async (_input, init) => { methods.push(String(init?.method)); return orderResponse(order); };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false });
+  expect(result.alreadyApplied).toHaveLength(1); expect(result.applied).toHaveLength(0);
+  expect(methods).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('cancelOrder: una orden cerrada no se anula', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = baseOrder({ state: 6 });
+  const files = await writeFiles(cancelDraft({ code: '007644', orderId: 'order-1' }), CONTRACT_12);
+  const methods: string[] = [];
+  global.fetch = async (_input, init) => { methods.push(String(init?.method)); return orderResponse(order); };
+  await expect(applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false }))
+    .rejects.toThrow(/cerrada no se anula/);
+  expect(methods).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+function deleteMaintenanceDraft(operation: Record<string, unknown>): Record<string, unknown> {
+  return { schemaVersion: '1.2', status: 'approved', order: { code: '007644', orderId: 'order-1' }, reviews: [{ original: {}, proposed: {}, operations: [operation] }] };
+}
+
+test('deleteMaintenance: elimina el mantenimiento y lo confirma por relectura', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = baseOrder({ equipments: ['eq-1'], maintenances: [link('m-1', 'eq-1')] });
+  const files = await writeFiles(deleteMaintenanceDraft({ operationId: 'op-del-m', action: 'deleteMaintenance', maintenanceId: 'm-1' }), CONTRACT_12);
+  const calls: string[] = [];
+  global.fetch = async (input, init) => {
+    calls.push(`${init?.method} ${String(input)}`);
+    if (init?.method === 'DELETE') { order.maintenances = []; return response({ ok: true }); }
+    return orderResponse(order);
+  };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false, delayMs: 0 });
+  expect(result.applied).toHaveLength(1);
+  expect(calls).toContain('DELETE https://api.siys.net/api/maintenance/m-1?orderId=order-1');
+  expect(result.audit.status).toBe('completed');
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('deleteMaintenance: si ya no está asociado, no escribe', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = baseOrder({ equipments: ['eq-1'], maintenances: [] });
+  const files = await writeFiles(deleteMaintenanceDraft({ operationId: 'op-del-m', action: 'deleteMaintenance', maintenanceId: 'm-1' }), CONTRACT_12);
+  const methods: string[] = [];
+  global.fetch = async (_input, init) => { methods.push(String(init?.method)); return orderResponse(order); };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false });
+  expect(result.alreadyApplied).toHaveLength(1); expect(result.applied).toHaveLength(0);
+  expect(methods).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+function deleteActivityDraft(): Record<string, unknown> {
+  return {
+    schemaVersion: '1.2', status: 'approved', order: { code: '007644' },
+    reviews: [{ original: {}, proposed: {}, operations: [{ operationId: 'op-del-act', action: 'deleteActivity', maintenanceId: 'maintenance-1', taskId: 'task-1', activityId: 'activity-1' }] }],
+  };
+}
+
+test('deleteActivity: elimina la actividad y la confirma por relectura', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const detail = maintenance() as Record<string, any>;
+  const files = await writeFiles(deleteActivityDraft(), CONTRACT_12);
+  const calls: string[] = [];
+  global.fetch = async (input, init) => {
+    calls.push(`${init?.method} ${String(input)}`);
+    if (init?.method === 'DELETE') { detail.tasks[0].activitys = []; return response({ ok: true }); }
+    return response(detail);
+  };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false, delayMs: 0 });
+  expect(result.applied).toHaveLength(1);
+  expect(calls).toContain('DELETE https://api.siys.net/api/maintenance/maintenance-1/task/task-1/activity/activity-1');
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('deleteActivity: si ya no existe, no escribe', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const detail = maintenance() as Record<string, any>; detail.tasks[0].activitys = [];
+  const files = await writeFiles(deleteActivityDraft(), CONTRACT_12);
+  const methods: string[] = [];
+  global.fetch = async (_input, init) => { methods.push(String(init?.method)); return response(detail); };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false });
+  expect(result.alreadyApplied).toHaveLength(1); expect(result.applied).toHaveLength(0);
+  expect(methods).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+function reopenDraft(order: Record<string, unknown>): Record<string, unknown> {
+  return { schemaVersion: '1.2', status: 'approved', order, reviews: [{ original: {}, proposed: {}, operations: [{ operationId: 'op-reopen', action: 'reopenOrder' }] }] };
+}
+
+test('reopenOrder: state 3 envía PUT state 2 y verifica', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = baseOrder({ state: 3, close: false });
+  const files = await writeFiles(reopenDraft({ code: '007644', orderId: 'order-1' }), CONTRACT_12);
+  const calls: Array<{ method?: string; body?: string }> = [];
+  global.fetch = async (_input, init) => {
+    if (init?.method === 'GET') return orderResponse(order);
+    calls.push({ method: init?.method, body: init?.body as string | undefined });
+    Object.assign(order, JSON.parse(String(init?.body)));
+    return response({ ok: true });
+  };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false, delayMs: 0 });
+  expect(result.applied).toHaveLength(1);
+  expect(calls).toEqual([{ method: 'PUT', body: '{"state":2}' }]);
+  expect(order.state).toBe(2);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('reopenOrder: state 2 ya está aplicado y no escribe', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = baseOrder({ state: 2, close: false });
+  const files = await writeFiles(reopenDraft({ code: '007644', orderId: 'order-1' }), CONTRACT_12);
+  const methods: string[] = [];
+  global.fetch = async (_input, init) => { methods.push(String(init?.method)); return orderResponse(order); };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false });
+  expect(result.alreadyApplied).toHaveLength(1); expect(result.applied).toHaveLength(0);
+  expect(methods).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('reopenOrder: state 6 bloquea sin escribir', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = baseOrder({ state: 6, close: true });
+  const files = await writeFiles(reopenDraft({ code: '007644', orderId: 'order-1' }), CONTRACT_12);
+  const methods: string[] = [];
+  global.fetch = async (_input, init) => { methods.push(String(init?.method)); return orderResponse(order); };
+  await expect(applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false }))
+    .rejects.toThrow(/no se puede reabrir/);
+  expect(methods).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+function removeFileDraft(): Record<string, unknown> {
+  return {
+    schemaVersion: '1.2', status: 'approved', order: { code: '007644' },
+    reviews: [{ original: {}, proposed: {}, operations: [{ operationId: 'op-rm-file', action: 'removeFile', maintenanceId: 'maintenance-1', taskId: 'task-1', activityId: 'activity-1', fileId: 'file-1' }] }],
+  };
+}
+
+test('removeFile: elimina la foto y la confirma por relectura', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const detail = maintenance() as Record<string, any>;
+  detail.tasks[0].activitys[0].file = [{ _id: 'file-1' }];
+  const files = await writeFiles(removeFileDraft(), CONTRACT_12);
+  const calls: Array<{ method?: string; url: string; body?: string }> = [];
+  global.fetch = async (input, init) => {
+    calls.push({ method: init?.method, url: String(input), body: init?.body as string | undefined });
+    if (init?.method === 'PATCH') { detail.tasks[0].activitys[0].file = []; return response({ ok: true }); }
+    return response(detail);
+  };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false, delayMs: 0 });
+  expect(result.applied).toHaveLength(1);
+  const write = calls.find((call) => call.method === 'PATCH');
+  expect(write?.url).toBe('https://api.siys.net/api/maintenance/remove-file');
+  expect(JSON.parse(String(write?.body))).toEqual({ maintenance: 'maintenance-1', activity: 'activity-1', task: 'task-1', file: 'file-1' });
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('removeFile: si la foto ya no está, no escribe', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const detail = maintenance() as Record<string, any>;
+  detail.tasks[0].activitys[0].file = [];
+  const files = await writeFiles(removeFileDraft(), CONTRACT_12);
+  const methods: string[] = [];
+  global.fetch = async (_input, init) => { methods.push(String(init?.method)); return response(detail); };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false });
+  expect(result.alreadyApplied).toHaveLength(1); expect(result.applied).toHaveLength(0);
+  expect(methods).toEqual(['GET']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
 
 function startDraft(order: Record<string, unknown>): Record<string, unknown> {
   return { schemaVersion: '1.2', status: 'approved', order, reviews: [{ original: {}, proposed: {}, operations: [{ operationId: 'op-start', action: 'startOrder' }] }] };

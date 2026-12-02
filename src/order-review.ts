@@ -8,12 +8,12 @@ import { readJsonFile } from './json-file.js';
 
 type JsonRecord = Record<string, unknown>;
 type EntityType = 'maintenance' | 'task' | 'activity';
-type HttpMethod = 'PATCH' | 'PUT' | 'POST';
+type HttpMethod = 'PATCH' | 'PUT' | 'POST' | 'DELETE';
 type ResponseKind = 'json' | 'text' | 'empty';
 type ProducedType = 'maintenance' | 'task' | 'activity';
-type ActionName = 'addActivity' | 'addImage' | 'setImageVisibility' | 'setActivityVisibility' | 'ensureEquipmentMaintenance' | 'addTaskGeneral' | 'startOrder' | 'finalizeOrder' | 'closeOrder';
+type ActionName = 'addActivity' | 'addImage' | 'setImageVisibility' | 'setActivityVisibility' | 'ensureEquipmentMaintenance' | 'addTaskGeneral' | 'startOrder' | 'finalizeOrder' | 'closeOrder' | 'updateOrder' | 'cancelOrder' | 'deleteMaintenance' | 'deleteActivity' | 'reopenOrder' | 'removeFile';
 /** Acciones que solo existen desde el contrato/borrador schemaVersion 1.2. */
-const SCHEMA_12_ACTIONS: ReadonlySet<ActionName> = new Set<ActionName>(['ensureEquipmentMaintenance', 'addTaskGeneral', 'startOrder', 'finalizeOrder']);
+const SCHEMA_12_ACTIONS: ReadonlySet<ActionName> = new Set<ActionName>(['ensureEquipmentMaintenance', 'addTaskGeneral', 'startOrder', 'finalizeOrder', 'updateOrder', 'cancelOrder', 'deleteMaintenance', 'deleteActivity', 'reopenOrder', 'removeFile']);
 
 interface FieldContract {
   originalPath: string;
@@ -46,6 +46,9 @@ interface ActionContract {
   update?: EndpointContract;
   start?: EndpointContract;
   close?: EndpointContract;
+  cancel?: EndpointContract;
+  delete?: EndpointContract;
+  remove?: EndpointContract;
   linkEquipment?: EndpointContract;
   createMaintenance?: EndpointContract;
 }
@@ -179,6 +182,24 @@ const EXPECTED_ACTIONS: Record<ActionName, Record<string, ExpectedStep>> = {
   closeOrder: {
     close: { method: 'PUT', path: '/order/{orderId}', responses: ['json', 'empty', 'text'], response: 'json' },
   },
+  updateOrder: {
+    update: { method: 'PUT', path: '/order/{orderId}', responses: ['json', 'empty', 'text'], response: 'json' },
+  },
+  cancelOrder: {
+    cancel: { method: 'DELETE', path: '/order/{orderId}', responses: ['json', 'empty', 'text'], response: 'json' },
+  },
+  deleteMaintenance: {
+    delete: { method: 'DELETE', path: '/maintenance/{maintenanceId}?orderId={orderId}', responses: ['json', 'empty', 'text'], response: 'json' },
+  },
+  deleteActivity: {
+    delete: { method: 'DELETE', path: '/maintenance/{maintenanceId}/task/{taskId}/activity/{activityId}', responses: ['json', 'empty', 'text'], response: 'json' },
+  },
+  reopenOrder: {
+    update: { method: 'PUT', path: '/order/{orderId}', responses: ['json', 'empty', 'text'], response: 'json' },
+  },
+  removeFile: {
+    remove: { method: 'PATCH', path: '/maintenance/remove-file', responses: ['json', 'empty', 'text'], response: 'json' },
+  },
 };
 
 const ACTION_PRODUCES: Partial<Record<ActionName, ProducedType>> = {
@@ -192,7 +213,7 @@ const PROTECTED_ORDER_FIELDS = ['customer', 'subsidiary', 'type', 'material', 'o
  * `end` y `status` usan habitualmente `PATCH /maintenance/{id}` y permiten
  * cerrar un mantenimiento existente sin crear uno nuevo.
  */
-const MAINTENANCE_EDITABLE_FIELDS = ['observations', 'equipmentState', 'end', 'status'] as const;
+const MAINTENANCE_EDITABLE_FIELDS = ['observations', 'equipmentState', 'end', 'status', 'user', 'start'] as const;
 
 interface ProducedIds { maintenanceId?: string; taskId?: string; activityId?: string; fileId?: string; }
 interface Targets { maintenanceId?: string; taskId?: string; activityId?: string; unresolved: boolean; }
@@ -206,6 +227,7 @@ function bool(value: unknown, label: string): boolean { if (typeof value !== 'bo
 function equal(a: unknown, b: unknown): boolean { return JSON.stringify(a) === JSON.stringify(b); }
 function equalFieldValue(a: unknown, b: unknown): boolean { return (a === null && b === undefined) || (a === undefined && b === null) || equal(a, b); }
 function isAuthError(error: unknown): boolean { return error instanceof Error && /\b(401|403)\b/.test(error.message); }
+function isNotFound(error: unknown): boolean { return error instanceof Error && /\b404\b/.test(error.message); }
 function errorCode(error: unknown): string | undefined { return error && typeof error === 'object' ? (error as { code?: string }).code : undefined; }
 function isTimeout(error: unknown): boolean { return error instanceof Error && error.message.includes('Tiempo de espera al escribir'); }
 /** Una escritura cuyo resultado no puede deducirse solo de la respuesta HTTP. */
@@ -376,16 +398,51 @@ function actionFromValue(value: unknown, reviewMaintenanceId: string | undefined
     if (!target) throw new Error(`La operación ${operationId} referencia ${ref}, que no aparece antes en el archivo.`);
     if (target !== type) throw new Error(`La operación ${operationId} usa ${type}Ref hacia una operación que produce ${target}.`);
   }
-  const needsMaintenance = action !== 'ensureEquipmentMaintenance' && action !== 'startOrder' && action !== 'finalizeOrder' && action !== 'closeOrder';
+  const needsMaintenance = action !== 'ensureEquipmentMaintenance' && action !== 'startOrder' && action !== 'finalizeOrder' && action !== 'closeOrder' && action !== 'updateOrder' && action !== 'cancelOrder' && action !== 'reopenOrder';
   let baseMaintenanceId = maintenanceId;
   if (!baseMaintenanceId && !maintenanceRef) {
     if (supportsRefs) { if (needsMaintenance) throw new Error(`La operación ${operationId} debe declarar maintenanceId o maintenanceRef.`); }
     else if (needsMaintenance) baseMaintenanceId = reviewMaintenanceId;
   }
 
-  if (action === 'startOrder' || action === 'finalizeOrder' || action === 'closeOrder') {
+  if (action === 'startOrder' || action === 'finalizeOrder' || action === 'closeOrder' || action === 'cancelOrder' || action === 'reopenOrder') {
     if (maintenanceId || maintenanceRef || taskId || taskRef || activityId || activityRef || string(item.equipmentId)) throw new Error(`${operationId} no admite referencias de mantenimiento, tarea, actividad ni equipo.`);
     return { kind: 'action', operationId, action, original: {} };
+  }
+  if (action === 'updateOrder') {
+    if (maintenanceId || maintenanceRef || taskId || taskRef || activityId || activityRef || string(item.equipmentId) || string(item.fileId)) {
+      throw new Error(`${operationId} no admite referencias de mantenimiento, tarea, actividad, equipo ni archivo.`);
+    }
+    const original = record(item.original ?? {}, `original de ${operationId}`);
+    const proposed = record(item.proposed, `proposed de ${operationId}`);
+    const allowed = ['equipments', 'users', 'dates', 'material', 'observations'];
+    const keys = Object.keys(proposed);
+    if (!keys.length) throw new Error(`${operationId}.proposed debe contener al menos un campo de la orden.`);
+    for (const key of keys) if (!allowed.includes(key)) throw new Error(`${operationId}.proposed.${key} no está permitido.`);
+    if (proposed.equipments !== undefined) parseStringList(proposed.equipments, `${operationId}.proposed.equipments`);
+    if (proposed.users !== undefined) parseStringList(proposed.users, `${operationId}.proposed.users`);
+    if (proposed.material !== undefined && typeof proposed.material !== 'string') throw new Error(`${operationId}.proposed.material debe ser texto.`);
+    if (proposed.observations !== undefined && typeof proposed.observations !== 'string') throw new Error(`${operationId}.proposed.observations debe ser texto.`);
+    if (proposed.dates !== undefined && !Array.isArray(proposed.dates)) throw new Error(`${operationId}.proposed.dates debe ser una lista.`);
+    return { kind: 'action', operationId, action, original, proposed };
+  }
+  if (action === 'deleteMaintenance') {
+    if (!maintenanceId && !maintenanceRef) throw new Error(`${operationId} requiere maintenanceId o maintenanceRef.`);
+    if (taskId || taskRef || activityId || activityRef || string(item.equipmentId) || string(item.fileId)) throw new Error(`${operationId} no admite tarea, actividad, equipo ni archivo.`);
+    return { kind: 'action', operationId, action, maintenanceId, maintenanceRef, original: {} };
+  }
+  if (action === 'deleteActivity') {
+    if (!maintenanceId && !maintenanceRef) throw new Error(`${operationId} requiere maintenanceId o maintenanceRef.`);
+    if (!taskId && !taskRef) throw new Error(`${operationId} requiere taskId o taskRef.`);
+    if (!activityId && !activityRef) throw new Error(`${operationId} requiere activityId o activityRef.`);
+    return { kind: 'action', operationId, action, maintenanceId, maintenanceRef, taskId, taskRef, activityId, activityRef, original: {} };
+  }
+  if (action === 'removeFile') {
+    if (!maintenanceId && !maintenanceRef) throw new Error(`${operationId} requiere maintenanceId o maintenanceRef.`);
+    if (!taskId && !taskRef) throw new Error(`${operationId} requiere taskId o taskRef.`);
+    if (!activityId && !activityRef) throw new Error(`${operationId} requiere activityId o activityRef.`);
+    const fileId = string(item.fileId); if (!fileId) throw new Error(`${operationId} requiere fileId.`);
+    return { kind: 'action', operationId, action, maintenanceId, maintenanceRef, taskId, taskRef, activityId, activityRef, fileId, original: {} };
   }
   if (action === 'ensureEquipmentMaintenance') {
     if (maintenanceId || maintenanceRef || taskId || taskRef || activityId || activityRef) throw new Error(`${operationId} no admite referencias de mantenimiento, tarea o actividad.`);
@@ -453,7 +510,7 @@ function parseReview(value: JsonRecord, requireApproved: boolean): { schemaVersi
       const parsed = actionFromValue(operation, maintenanceId, String(schemaVersion), produced);
       if (ids.has(parsed.operationId)) throw new Error(`operationId duplicado: ${parsed.operationId}.`);
       ids.add(parsed.operationId);
-      if (parsed.action === 'ensureEquipmentMaintenance' || parsed.action === 'startOrder' || parsed.action === 'finalizeOrder' || parsed.action === 'closeOrder') needsOrderId = true;
+      if (parsed.action === 'ensureEquipmentMaintenance' || parsed.action === 'startOrder' || parsed.action === 'finalizeOrder' || parsed.action === 'closeOrder' || parsed.action === 'updateOrder' || parsed.action === 'cancelOrder' || parsed.action === 'reopenOrder' || parsed.action === 'deleteMaintenance') needsOrderId = true;
       const produces = ACTION_PRODUCES[parsed.action]; if (produces) produced.set(parsed.operationId, produces);
       items.push(parsed);
     }
@@ -476,7 +533,7 @@ function parseReview(value: JsonRecord, requireApproved: boolean): { schemaVersi
     throw new Error('closeOrder debe ser la única operación del lote: el cierre administrativo exige un lote y una aprobación separados de la mejora.');
   }
   if (!items.length) throw new Error('El borrador no contiene cambios ni operaciones.');
-  if (needsOrderId && !orderId) throw new Error('Las acciones de orden (ensureEquipmentMaintenance, startOrder, finalizeOrder, closeOrder) exigen order.orderId inequívoco; no se selecciona una orden solo por code.');
+  if (needsOrderId && !orderId) throw new Error('Las acciones de orden (ensureEquipmentMaintenance, startOrder, finalizeOrder, closeOrder, updateOrder, cancelOrder, reopenOrder) exigen order.orderId inequívoco; no se selecciona una orden solo por code.');
   return { schemaVersion, orderCode, orderId, orderApproved, items };
 }
 
@@ -523,6 +580,66 @@ function orderFormPutBody(order: JsonRecord, equipmentId: string): JsonRecord {
     observations: requiredLiveOrderField(order, 'observations'),
     users: requiredOrderIds(order.users, 'users'),
     dates: liveOrderDatesForPut(order.dates),
+    equipments,
+  };
+}
+function normalizedProposedDates(value: unknown): unknown[] {
+  if (!Array.isArray(value)) throw new Error('No se puede preparar el PUT de la orden: dates propuesto no es una lista.');
+  return value.map((entry, index) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error(`No se puede preparar el PUT de la orden: dates[${index}] no es un objeto.`);
+    const schedule = entry as JsonRecord;
+    const normalized: JsonRecord = { ...schedule };
+    if (Object.hasOwn(schedule, 'user')) normalized.user = requiredOrderId(schedule.user, `dates[${index}].user`);
+    if (Object.hasOwn(schedule, 'users')) normalized.users = requiredOrderIds(schedule.users, `dates[${index}].users`);
+    return normalized;
+  });
+}
+function orderFieldValue(order: JsonRecord, field: string): unknown {
+  if (field === 'equipments') return equipmentIdsOf(order);
+  if (field === 'users') return idsOf(order.users);
+  if (field === 'dates') return liveOrderDatesForPut(order.dates);
+  if (field === 'material') return requiredLiveOrderField(order, 'material');
+  if (field === 'observations') return requiredLiveOrderField(order, 'observations');
+  return order[field];
+}
+function proposedOrderFieldValue(field: string, value: unknown): unknown {
+  if (field === 'equipments' || field === 'users') return parseStringList(value, `proposed.${field}`);
+  if (field === 'dates') return normalizedProposedDates(value);
+  return value;
+}
+function orderMatchesProposed(order: JsonRecord, proposed: JsonRecord): boolean {
+  for (const [field, value] of Object.entries(proposed)) {
+    const expected = proposedOrderFieldValue(field, value);
+    if (!equalFieldValue(orderFieldValue(order, field), expected)) return false;
+  }
+  return true;
+}
+function orderOriginalMismatch(order: JsonRecord, original: JsonRecord): string | undefined {
+  for (const [field, value] of Object.entries(original)) {
+    const expected = proposedOrderFieldValue(field, value);
+    if (!equalFieldValue(orderFieldValue(order, field), expected)) return field;
+  }
+  return undefined;
+}
+function orderFormPutBodyForUpdate(order: JsonRecord, proposed: JsonRecord): JsonRecord {
+  const currentEquipments = requiredOrderIds(order.equipments, 'equipments');
+  let equipments = currentEquipments;
+  if (proposed.equipments !== undefined) {
+    const next = parseStringList(proposed.equipments, 'proposed.equipments');
+    for (const id of next) if (!currentEquipments.includes(id)) throw new Error(`updateOrder no agrega equipos (${id}); usar ensureEquipmentMaintenance.`);
+    for (const id of currentEquipments.filter((current) => !next.includes(current))) {
+      if (maintenanceIdsForEquipment(order, id).length) throw new Error(`No se puede quitar el equipo ${id}: tiene mantenimiento asociado.`);
+    }
+    equipments = next;
+  }
+  return {
+    type: requiredOrderId(order.type, 'type'),
+    customer: requiredOrderId(order.customer, 'customer'),
+    subsidiary: requiredOrderId(order.subsidiary, 'subsidiary'),
+    material: proposed.material !== undefined ? String(proposed.material) : requiredLiveOrderField(order, 'material'),
+    observations: proposed.observations !== undefined ? String(proposed.observations) : requiredLiveOrderField(order, 'observations'),
+    users: proposed.users !== undefined ? parseStringList(proposed.users, 'proposed.users') : requiredOrderIds(order.users, 'users'),
+    dates: proposed.dates !== undefined ? normalizedProposedDates(proposed.dates) : liveOrderDatesForPut(order.dates),
     equipments,
   };
 }
@@ -583,6 +700,12 @@ function finalStep(item: WorkItem): string {
   if (item.action === 'finalizeOrder') return 'finalize';
   if (item.action === 'startOrder') return 'start';
   if (item.action === 'closeOrder') return 'close';
+  if (item.action === 'updateOrder') return 'update';
+  if (item.action === 'cancelOrder') return 'cancel';
+  if (item.action === 'deleteMaintenance') return 'delete';
+  if (item.action === 'deleteActivity') return 'delete';
+  if (item.action === 'reopenOrder') return 'reopen';
+  if (item.action === 'removeFile') return 'remove';
   return 'visibility';
 }
 async function detailFor(maintenanceId: string, token: string): Promise<JsonRecord> {
@@ -754,6 +877,12 @@ export async function applyReview(draftPath: string, options: ApplyReviewOptions
     if (item.action === 'finalizeOrder' && !actionContract.update) throw new Error('El contrato no define update para finalizeOrder.');
     if (item.action === 'startOrder' && !actionContract.start) throw new Error('El contrato no define start para startOrder.');
     if (item.action === 'closeOrder' && !actionContract.close) throw new Error('El contrato no define close para closeOrder.');
+    if (item.action === 'updateOrder' && !actionContract.update) throw new Error('El contrato no define update para updateOrder.');
+    if (item.action === 'cancelOrder' && !actionContract.cancel) throw new Error('El contrato no define cancel para cancelOrder.');
+    if (item.action === 'deleteMaintenance' && !actionContract.delete) throw new Error('El contrato no define delete para deleteMaintenance.');
+    if (item.action === 'deleteActivity' && !actionContract.delete) throw new Error('El contrato no define delete para deleteActivity.');
+    if (item.action === 'removeFile' && !actionContract.remove) throw new Error('El contrato no define remove para removeFile.');
+    if (item.action === 'reopenOrder' && !actionContract.update) throw new Error('El contrato no define update para reopenOrder.');
   }
   const maxChanges = options.maxChanges ?? 20;
   if (!Number.isInteger(maxChanges) || maxChanges < 1) throw new Error('maxChanges debe ser un entero positivo.');
@@ -836,6 +965,97 @@ export async function applyReview(draftPath: string, options: ApplyReviewOptions
       if (classification.status === 'alreadyApplied') {
         item.writes = 0; alreadyApplied.push(item);
         resolvedProducerSteps.push({ operationId, action: item.action, step: 'close', status: 'alreadyApplied', orderId, stateBefore: classification.state, stateAfter: classification.state, closeBefore: classification.close, closeAfter: classification.close });
+        continue;
+      }
+      item.writes = 1; pending.push(item); continue;
+    }
+    if (item.action === 'cancelOrder') {
+      const orderId = requireResolved(parsed.orderId, 'orderId', operationId);
+      let order: JsonRecord;
+      try { order = await liveOrder(orderId); }
+      catch (error) {
+        if (!isNotFound(error)) throw error;
+        item.writes = 0; alreadyApplied.push(item);
+        resolvedProducerSteps.push({ operationId, action: item.action, step: 'cancel', status: 'alreadyApplied', orderId, stateAfter: 0 });
+        continue;
+      }
+      assertOrderCode(order, parsed.orderCode);
+      const state = stateNumber(order.state);
+      if (state === 0) {
+        item.writes = 0; alreadyApplied.push(item);
+        resolvedProducerSteps.push({ operationId, action: item.action, step: 'cancel', status: 'alreadyApplied', orderId, stateBefore: state, stateAfter: state });
+        continue;
+      }
+      if (state === 6) throw new Error(`Bloqueado en ${operationId}: una orden cerrada no se anula.`);
+      if (state === undefined) throw new Error(`Bloqueado en ${operationId}: la orden no expone un estado legible.`);
+      item.writes = 1; pending.push(item); continue;
+    }
+    if (item.action === 'reopenOrder') {
+      const orderId = requireResolved(parsed.orderId, 'orderId', operationId);
+      const order = await liveOrder(orderId); assertOrderCode(order, parsed.orderCode);
+      const state = stateNumber(order.state);
+      if (state === 1 || state === 2) {
+        item.writes = 0; alreadyApplied.push(item);
+        resolvedProducerSteps.push({ operationId, action: item.action, step: 'reopen', status: 'alreadyApplied', orderId, stateBefore: state, stateAfter: state });
+        continue;
+      }
+      if (state === 3) { item.writes = 1; pending.push(item); continue; }
+      throw new Error(`Bloqueado en ${operationId}: no se puede reabrir una orden en state=${String(order.state ?? '(sin estado)')}.`);
+    }
+    if (item.action === 'updateOrder') {
+      const orderId = requireResolved(parsed.orderId, 'orderId', operationId);
+      const order = await liveOrder(orderId); assertOrderCode(order, parsed.orderCode);
+      const mismatch = orderOriginalMismatch(order, item.original);
+      if (mismatch) throw new Error(`Conflicto en ${operationId}: el campo ${mismatch} cambió en SIYS desde la revisión.`);
+      orderFormPutBodyForUpdate(order, item.proposed!);
+      if (orderMatchesProposed(order, item.proposed!)) {
+        item.writes = 0; alreadyApplied.push(item);
+        resolvedProducerSteps.push({ operationId, action: item.action, step: 'update', status: 'alreadyApplied', orderId });
+        continue;
+      }
+      item.writes = 1; pending.push(item); continue;
+    }
+    if (item.action === 'deleteMaintenance') {
+      const orderId = requireResolved(parsed.orderId, 'orderId', operationId);
+      const targets = actionTargets(item, runtimeProduced);
+      if (targets.unresolved) { pending.push(item); continue; }
+      const maintenanceId = requireResolved(targets.maintenanceId, 'maintenanceId', operationId);
+      const order = await liveOrder(orderId); assertOrderCode(order, parsed.orderCode);
+      const linked = maintenanceLinksOf(order).some((entry) => entry.maintenanceId === maintenanceId);
+      if (!linked) {
+        item.writes = 0; alreadyApplied.push(item);
+        resolvedProducerSteps.push({ operationId, action: item.action, step: 'delete', status: 'alreadyApplied', orderId, maintenanceId });
+        continue;
+      }
+      item.writes = 1; pending.push(item); continue;
+    }
+    if (item.action === 'deleteActivity') {
+      const targets = actionTargets(item, runtimeProduced);
+      if (targets.unresolved) { pending.push(item); continue; }
+      const maintenanceId = requireResolved(targets.maintenanceId, 'maintenanceId', operationId);
+      const taskId = requireResolved(targets.taskId, 'taskId', operationId);
+      const activityId = requireResolved(targets.activityId, 'activityId', operationId);
+      const detail = await liveDetail(maintenanceId);
+      let exists = true;
+      try { activityCurrent(detail, taskId, activityId); } catch { exists = false; }
+      if (!exists) {
+        item.writes = 0; alreadyApplied.push(item);
+        resolvedProducerSteps.push({ operationId, action: item.action, step: 'delete', status: 'alreadyApplied', maintenanceId, taskId, activityId });
+        continue;
+      }
+      item.writes = 1; pending.push(item); continue;
+    }
+    if (item.action === 'removeFile') {
+      const targets = actionTargets(item, runtimeProduced);
+      if (targets.unresolved) { pending.push(item); continue; }
+      const maintenanceId = requireResolved(targets.maintenanceId, 'maintenanceId', operationId);
+      const taskId = requireResolved(targets.taskId, 'taskId', operationId);
+      const activityId = requireResolved(targets.activityId, 'activityId', operationId);
+      const activity = activityCurrent(await liveDetail(maintenanceId), taskId, activityId).activity;
+      const filePresent = idsOf(activity.file).includes(item.fileId!);
+      if (!filePresent) {
+        item.writes = 0; alreadyApplied.push(item);
+        resolvedProducerSteps.push({ operationId, action: item.action, step: 'remove', status: 'alreadyApplied', maintenanceId, taskId, activityId, fileId: item.fileId });
         continue;
       }
       item.writes = 1; pending.push(item); continue;
@@ -1113,6 +1333,273 @@ export async function applyReview(draftPath: string, options: ApplyReviewOptions
       }
       const actionContract = contract.actions[item.action]!;
       const targets = actionTargets(item, runtimeProduced);
+      if (item.action === 'cancelOrder') {
+        const orderId = requireResolved(parsed.orderId, 'orderId', operationId);
+        const cancel = actionContract.cancel!;
+        let current: JsonRecord;
+        try { current = await loadOrder(orderId); }
+        catch (error) {
+          if (!isNotFound(error)) throw error;
+          item.writes = 0; result.alreadyApplied.push(item);
+          await progress({ operationId, action: item.action, step: 'cancel', status: 'alreadyApplied', orderId, stateAfter: 0 });
+          continue;
+        }
+        assertOrderCode(current, parsed.orderCode);
+        const stateBefore = stateNumber(current.state);
+        if (stateBefore === 0) {
+          item.writes = 0; result.alreadyApplied.push(item);
+          await progress({ operationId, action: item.action, step: 'cancel', status: 'alreadyApplied', orderId, stateBefore, stateAfter: stateBefore });
+          continue;
+        }
+        if (stateBefore === 6) {
+          result.audit.status = 'failed';
+          await progress({ operationId, action: item.action, step: 'cancel', status: 'failed', orderId, stateBefore, error: 'closed_order_cannot_be_cancelled' });
+          throw new Error(`Bloqueado en ${operationId}: una orden cerrada no se anula.`);
+        }
+        let writeError: unknown;
+        try { await sendApiJson(endpointFor(cancel.path, { orderId }), token, cancel.method, undefined, options.timeoutMs, { responseType: cancel.response }); }
+        catch (error) {
+          writeError = error;
+          if (!isAmbiguousWrite(error) && !isNotFound(error)) {
+            result.audit.status = 'failed';
+            await progress({ operationId, action: item.action, step: 'cancel', status: 'failed', orderId, stateBefore, error: error instanceof Error ? error.message : String(error) });
+            throw error;
+          }
+        }
+        let after: JsonRecord | undefined;
+        try { after = await loadOrder(orderId); }
+        catch (error) { if (!isNotFound(error)) throw error; after = undefined; }
+        const stateAfter = after ? stateNumber(after.state) : 0;
+        if (!after || stateAfter === 0) {
+          item.writes = 1; result.applied.push(item);
+          await progress({ operationId, action: item.action, step: 'cancel', status: 'completed', orderId, stateBefore, stateAfter: 0 });
+          await delay(); continue;
+        }
+        if (writeError) {
+          result.audit.status = 'ambiguous';
+          const message = writeError instanceof Error ? writeError.message : String(writeError);
+          await progress({ operationId, action: item.action, step: 'cancel', status: 'ambiguous', orderId, stateBefore, stateAfter, error: message });
+          throw writeError instanceof Error ? writeError : new Error(message);
+        }
+        result.audit.status = 'failed';
+        const message = `Verificación fallida para ${operationId}.cancel: la orden sigue presente con state=${String(after.state ?? '(sin estado)')}.`;
+        await progress({ operationId, action: item.action, step: 'cancel', status: 'failed', orderId, stateBefore, stateAfter, error: message });
+        throw new Error(message);
+      }
+      if (item.action === 'reopenOrder') {
+        const orderId = requireResolved(parsed.orderId, 'orderId', operationId);
+        const update = actionContract.update!;
+        const current = await loadOrder(orderId); assertOrderCode(current, parsed.orderCode);
+        const stateBefore = stateNumber(current.state); const closeBefore = current.close === true;
+        if (stateBefore === 1 || stateBefore === 2) {
+          item.writes = 0; result.alreadyApplied.push(item);
+          await progress({ operationId, action: item.action, step: 'reopen', status: 'alreadyApplied', orderId, stateBefore, stateAfter: stateBefore, closeBefore, closeAfter: closeBefore });
+          continue;
+        }
+        if (stateBefore !== 3) {
+          result.audit.status = 'failed';
+          await progress({ operationId, action: item.action, step: 'reopen', status: 'failed', orderId, stateBefore, error: 'unsupported_order_state_transition' });
+          throw unsupportedTransition(operationId, current.state);
+        }
+        const fresh = await loadOrder(orderId); assertOrderCode(fresh, parsed.orderCode);
+        const rechecked = stateNumber(fresh.state);
+        if (rechecked !== 3) {
+          result.audit.status = 'failed';
+          await progress({ operationId, action: item.action, step: 'reopen', status: 'failed', orderId, stateBefore, error: 'unsupported_order_state_transition' });
+          throw unsupportedTransition(operationId, fresh.state);
+        }
+        let writeError: unknown;
+        try { await sendApiJson(endpointFor(update.path, { orderId }), token, update.method, { state: 2 }, options.timeoutMs, { responseType: update.response }); }
+        catch (error) {
+          writeError = error;
+          if (!isAmbiguousWrite(error)) {
+            result.audit.status = 'failed';
+            await progress({ operationId, action: item.action, step: 'reopen', status: 'failed', orderId, stateBefore, error: error instanceof Error ? error.message : String(error) });
+            throw error;
+          }
+        }
+        const after = await loadOrder(orderId);
+        const stateAfter = stateNumber(after.state); const closeAfter = after.close === true;
+        if (stateAfter === 2 && closeAfter === closeBefore) {
+          item.writes = 1; result.applied.push(item);
+          await progress({ operationId, action: item.action, step: 'reopen', status: 'completed', orderId, stateBefore, stateAfter, closeBefore, closeAfter });
+          await delay(); continue;
+        }
+        if (writeError) {
+          result.audit.status = 'ambiguous';
+          const message = writeError instanceof Error ? writeError.message : String(writeError);
+          await progress({ operationId, action: item.action, step: 'reopen', status: 'ambiguous', orderId, stateBefore, stateAfter, closeBefore, closeAfter, error: message });
+          throw writeError instanceof Error ? writeError : new Error(message);
+        }
+        result.audit.status = 'failed';
+        const message = `Verificación fallida para ${operationId}.reopen: state=${String(after.state ?? '(sin estado)')}.`;
+        await progress({ operationId, action: item.action, step: 'reopen', status: 'failed', orderId, stateBefore, stateAfter, closeBefore, closeAfter, error: message });
+        throw new Error(message);
+      }
+      if (item.action === 'updateOrder') {
+        const orderId = requireResolved(parsed.orderId, 'orderId', operationId);
+        const update = actionContract.update!;
+        const current = await loadOrder(orderId); assertOrderCode(current, parsed.orderCode);
+        const mismatch = orderOriginalMismatch(current, item.original);
+        if (mismatch) {
+          result.audit.status = 'failed';
+          await progress({ operationId, action: item.action, step: 'update', status: 'failed', orderId, error: `conflict:${mismatch}` });
+          throw new Error(`Conflicto en ${operationId}: el campo ${mismatch} cambió en SIYS antes de actualizar la orden.`);
+        }
+        if (orderMatchesProposed(current, item.proposed!)) {
+          item.writes = 0; result.alreadyApplied.push(item);
+          await progress({ operationId, action: item.action, step: 'update', status: 'alreadyApplied', orderId });
+          continue;
+        }
+        const body = orderFormPutBodyForUpdate(current, item.proposed!);
+        let writeError: unknown;
+        try { await sendApiJson(endpointFor(update.path, { orderId }), token, update.method, body, options.timeoutMs, { responseType: update.response }); }
+        catch (error) {
+          writeError = error;
+          if (!isAmbiguousWrite(error)) {
+            result.audit.status = 'failed';
+            await progress({ operationId, action: item.action, step: 'update', status: 'failed', orderId, error: error instanceof Error ? error.message : String(error) });
+            throw error;
+          }
+        }
+        const after = await loadOrder(orderId);
+        if (orderMatchesProposed(after, item.proposed!)) {
+          item.writes = 1; result.applied.push(item);
+          await progress({ operationId, action: item.action, step: 'update', status: 'completed', orderId });
+          await delay(); continue;
+        }
+        if (writeError) {
+          result.audit.status = 'ambiguous';
+          const message = writeError instanceof Error ? writeError.message : String(writeError);
+          await progress({ operationId, action: item.action, step: 'update', status: 'ambiguous', orderId, error: message });
+          throw writeError instanceof Error ? writeError : new Error(message);
+        }
+        result.audit.status = 'failed';
+        const message = `Verificación fallida para ${operationId}.update: la orden no refleja los campos propuestos.`;
+        await progress({ operationId, action: item.action, step: 'update', status: 'failed', orderId, error: message });
+        throw new Error(message);
+      }
+      if (item.action === 'deleteMaintenance') {
+        const orderId = requireResolved(parsed.orderId, 'orderId', operationId);
+        const maintenanceId = requireResolved(targets.maintenanceId, 'maintenanceId', operationId);
+        const remove = actionContract.delete!;
+        const before = await loadOrder(orderId); assertOrderCode(before, parsed.orderCode);
+        const linked = maintenanceLinksOf(before).some((entry) => entry.maintenanceId === maintenanceId);
+        if (!linked) {
+          item.writes = 0; result.alreadyApplied.push(item);
+          await progress({ operationId, action: item.action, step: 'delete', status: 'alreadyApplied', orderId, maintenanceId });
+          continue;
+        }
+        let writeError: unknown;
+        try { await sendApiJson(endpointFor(remove.path, { maintenanceId, orderId }), token, remove.method, undefined, options.timeoutMs, { responseType: remove.response }); }
+        catch (error) {
+          writeError = error;
+          if (!isAmbiguousWrite(error)) {
+            result.audit.status = 'failed';
+            await progress({ operationId, action: item.action, step: 'delete', status: 'failed', orderId, maintenanceId, error: error instanceof Error ? error.message : String(error) });
+            throw error;
+          }
+        }
+        const after = await loadOrder(orderId);
+        const stillLinked = maintenanceLinksOf(after).some((entry) => entry.maintenanceId === maintenanceId);
+        if (!stillLinked) {
+          item.writes = 1; result.applied.push(item);
+          await progress({ operationId, action: item.action, step: 'delete', status: 'completed', orderId, maintenanceId });
+          await delay(); continue;
+        }
+        if (writeError) {
+          result.audit.status = 'ambiguous';
+          const message = writeError instanceof Error ? writeError.message : String(writeError);
+          await progress({ operationId, action: item.action, step: 'delete', status: 'ambiguous', orderId, maintenanceId, error: message });
+          throw writeError instanceof Error ? writeError : new Error(message);
+        }
+        result.audit.status = 'failed';
+        const message = `Verificación fallida para ${operationId}.delete: el mantenimiento ${maintenanceId} sigue asociado a la orden.`;
+        await progress({ operationId, action: item.action, step: 'delete', status: 'failed', orderId, maintenanceId, error: message });
+        throw new Error(message);
+      }
+      if (item.action === 'deleteActivity') {
+        const maintenanceId = requireResolved(targets.maintenanceId, 'maintenanceId', operationId);
+        const taskId = requireResolved(targets.taskId, 'taskId', operationId);
+        const activityId = requireResolved(targets.activityId, 'activityId', operationId);
+        const remove = actionContract.delete!;
+        const before = await loadDetail(maintenanceId);
+        let exists = true;
+        try { activityCurrent(before, taskId, activityId); } catch { exists = false; }
+        if (!exists) {
+          item.writes = 0; result.alreadyApplied.push(item);
+          await progress({ operationId, action: item.action, step: 'delete', status: 'alreadyApplied', maintenanceId, taskId, activityId });
+          continue;
+        }
+        let writeError: unknown;
+        try { await sendApiJson(endpointFor(remove.path, { maintenanceId, taskId, activityId }), token, remove.method, undefined, options.timeoutMs, { responseType: remove.response }); }
+        catch (error) {
+          writeError = error;
+          if (!isAmbiguousWrite(error)) {
+            result.audit.status = 'failed';
+            await progress({ operationId, action: item.action, step: 'delete', status: 'failed', maintenanceId, taskId, activityId, error: error instanceof Error ? error.message : String(error) });
+            throw error;
+          }
+        }
+        const after = await loadDetail(maintenanceId);
+        let stillExists = true;
+        try { activityCurrent(after, taskId, activityId); } catch { stillExists = false; }
+        if (!stillExists) {
+          item.writes = 1; result.applied.push(item);
+          await progress({ operationId, action: item.action, step: 'delete', status: 'completed', maintenanceId, taskId, activityId });
+          await delay(); continue;
+        }
+        if (writeError) {
+          result.audit.status = 'ambiguous';
+          const message = writeError instanceof Error ? writeError.message : String(writeError);
+          await progress({ operationId, action: item.action, step: 'delete', status: 'ambiguous', maintenanceId, taskId, activityId, error: message });
+          throw writeError instanceof Error ? writeError : new Error(message);
+        }
+        result.audit.status = 'failed';
+        const message = `Verificación fallida para ${operationId}.delete: la actividad ${activityId} sigue existiendo.`;
+        await progress({ operationId, action: item.action, step: 'delete', status: 'failed', maintenanceId, taskId, activityId, error: message });
+        throw new Error(message);
+      }
+      if (item.action === 'removeFile') {
+        const maintenanceId = requireResolved(targets.maintenanceId, 'maintenanceId', operationId);
+        const taskId = requireResolved(targets.taskId, 'taskId', operationId);
+        const activityId = requireResolved(targets.activityId, 'activityId', operationId);
+        const remove = actionContract.remove!;
+        const before = await loadDetail(maintenanceId);
+        const beforeActivity = activityCurrent(before, taskId, activityId).activity;
+        if (!idsOf(beforeActivity.file).includes(item.fileId!)) {
+          item.writes = 0; result.alreadyApplied.push(item);
+          await progress({ operationId, action: item.action, step: 'remove', status: 'alreadyApplied', maintenanceId, taskId, activityId, fileId: item.fileId });
+          continue;
+        }
+        let writeError: unknown;
+        try { await sendApiJson(remove.path, token, remove.method, { maintenance: maintenanceId, activity: activityId, task: taskId, file: item.fileId }, options.timeoutMs, { responseType: remove.response }); }
+        catch (error) {
+          writeError = error;
+          if (!isAmbiguousWrite(error)) {
+            result.audit.status = 'failed';
+            await progress({ operationId, action: item.action, step: 'remove', status: 'failed', maintenanceId, taskId, activityId, fileId: item.fileId, error: error instanceof Error ? error.message : String(error) });
+            throw error;
+          }
+        }
+        const after = await loadDetail(maintenanceId);
+        const afterActivity = activityCurrent(after, taskId, activityId).activity;
+        if (!idsOf(afterActivity.file).includes(item.fileId!)) {
+          item.writes = 1; result.applied.push(item);
+          await progress({ operationId, action: item.action, step: 'remove', status: 'completed', maintenanceId, taskId, activityId, fileId: item.fileId });
+          await delay(); continue;
+        }
+        if (writeError) {
+          result.audit.status = 'ambiguous';
+          const message = writeError instanceof Error ? writeError.message : String(writeError);
+          await progress({ operationId, action: item.action, step: 'remove', status: 'ambiguous', maintenanceId, taskId, activityId, fileId: item.fileId, error: message });
+          throw writeError instanceof Error ? writeError : new Error(message);
+        }
+        result.audit.status = 'failed';
+        const message = `Verificación fallida para ${operationId}.remove: el archivo ${item.fileId} sigue asociado.`;
+        await progress({ operationId, action: item.action, step: 'remove', status: 'failed', maintenanceId, taskId, activityId, fileId: item.fileId, error: message });
+        throw new Error(message);
+      }
       if (item.action === 'ensureEquipmentMaintenance') {
         const orderId = requireResolved(parsed.orderId, 'orderId', operationId); const equipmentId = item.equipmentId!;
         const link = actionContract.linkEquipment!; const create = actionContract.createMaintenance!;

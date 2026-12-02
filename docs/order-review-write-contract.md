@@ -450,3 +450,22 @@ La CLI exige que los hashes SHA-256 de la revisión y del contrato coincidan con
 Para una prueba de no alteración visual, el JSON puede incluir `"forceApply": ["observations"]` en una revisión o `"forceApply": ["name", "reply"]` en una actividad. Esta excepción solo sirve si el contrato verifica una corrección separada del valor original; la CLI la rechaza para campos que escriben directamente sobre el original. Debe conservar el mismo texto, motivo de prueba y aprobación del coordinador.
 
 Para lotes grandes, la CLI limita cada ejecución a 20 cambios por defecto. Mantener `--delay-ms 350` o mayor y aplicar un lote por vez; no ejecutar escrituras en paralelo ni dos procesos sobre la misma orden. Tras revisar la simulación, usar `--max-changes <n>` solo para el tamaño exacto del lote aprobado. La auditoría se actualiza después de cada cambio aplicado.
+
+## Acciones de orden, mantenimiento y evidencia
+
+Con schema `1.2` o `1.3` el contrato puede declarar estas acciones adicionales. Todas releen antes de escribir, verifican después y no reintentan una escritura ambigua.
+
+| Acción | Endpoint | Uso |
+| --- | --- | --- |
+| `updateOrder` | `PUT /order/{orderId}` | Cambiar `equipments`, `users`, `dates`, `material` u `observations`. No agrega equipos; para eso usar `ensureEquipmentMaintenance`. No permite quitar un equipo con mantenimiento asociado. |
+| `cancelOrder` | `DELETE /order/{orderId}` | Anular la orden. `state=0` es `alreadyApplied`; `state=6` se bloquea. |
+| `reopenOrder` | `PUT /order/{orderId}` con `{"state":2}` | Reabrir solo desde `state=3`. `state=1` o `2` ya está aplicado; `state=6` se bloquea. |
+| `deleteMaintenance` | `DELETE /maintenance/{maintenanceId}?orderId={orderId}` | Quitar un mantenimiento de la orden. Verifica que ya no esté asociado. |
+| `deleteActivity` | `DELETE /maintenance/{maintenanceId}/task/{taskId}/activity/{activityId}` | Quitar una actividad. Verifica que ya no exista. |
+| `removeFile` | `PATCH /maintenance/remove-file` | Retirar una foto. Cuerpo: `{maintenance, activity, task, file}`. |
+
+`updateMaintenance` también admite `user` y `start` como campos legacy, además de `observations`, `equipmentState`, `end` y `status`. `user` verifica `user._id` y envía el ID; `start` envía la fecha ISO.
+
+`cancelOrder`, `reopenOrder`, `deleteMaintenance`, `deleteActivity` y `removeFile` son operaciones destructivas o de alto impacto. No se ejecutan sin una revisión aprobada y una instrucción explícita del coordinador. La CLI conserva la auditoría y no hace rollback automático.
+
+`setActivityComplete` no se implementa: el endpoint no está acreditado. El `PATCH` base y el `PUT ?field=complete` probados no cambiaron el registro. No se agrega al contrato hasta capturar y validar el flujo real.

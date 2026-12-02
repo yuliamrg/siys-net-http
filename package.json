@@ -1,6 +1,6 @@
 {
   "name": "siys-explorer",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Exploracion autorizada y exportacion de datos de SIYS.",
@@ -44,3 +44,4 @@
     "uuid": "^11.1.1"
   }
 }
+
