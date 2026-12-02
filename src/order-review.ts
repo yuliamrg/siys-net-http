@@ -999,7 +999,10 @@ export async function applyReview(draftPath: string, options: ApplyReviewOptions
         resolvedProducerSteps.push({ operationId, action: item.action, step: 'reopen', status: 'alreadyApplied', orderId, stateBefore: state, stateAfter: state });
         continue;
       }
-      if (state === 3) { item.writes = 1; pending.push(item); continue; }
+      if (state === 3) {
+        if (order.close === true) throw new Error(`Bloqueado en ${operationId}: una orden con close=true no se reabre; usar closeOrder si corresponde.`);
+        item.writes = 1; pending.push(item); continue;
+      }
       throw new Error(`Bloqueado en ${operationId}: no se puede reabrir una orden en state=${String(order.state ?? '(sin estado)')}.`);
     }
     if (item.action === 'updateOrder') {
@@ -1395,6 +1398,11 @@ export async function applyReview(draftPath: string, options: ApplyReviewOptions
           item.writes = 0; result.alreadyApplied.push(item);
           await progress({ operationId, action: item.action, step: 'reopen', status: 'alreadyApplied', orderId, stateBefore, stateAfter: stateBefore, closeBefore, closeAfter: closeBefore });
           continue;
+        }
+        if (current.close === true) {
+          result.audit.status = 'failed';
+          await progress({ operationId, action: item.action, step: 'reopen', status: 'failed', orderId, stateBefore, error: 'close_true_cannot_reopen' });
+          throw new Error(`Bloqueado en ${operationId}: una orden con close=true no se reabre; usar closeOrder si corresponde.`);
         }
         if (stateBefore !== 3) {
           result.audit.status = 'failed';
