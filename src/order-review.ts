@@ -187,6 +187,12 @@ const ACTION_PRODUCES: Partial<Record<ActionName, ProducedType>> = {
   addActivity: 'activity',
 };
 const PROTECTED_ORDER_FIELDS = ['customer', 'subsidiary', 'type', 'material', 'observations', 'users', 'dates', 'equipments'] as const;
+/**
+ * Campos de mantenimiento que el contrato puede editar como campos legacy.
+ * `end` y `status` usan habitualmente `PATCH /maintenance/{id}` y permiten
+ * cerrar un mantenimiento existente sin crear uno nuevo.
+ */
+const MAINTENANCE_EDITABLE_FIELDS = ['observations', 'equipmentState', 'end', 'status'] as const;
 
 interface ProducedIds { maintenanceId?: string; taskId?: string; activityId?: string; fileId?: string; }
 interface Targets { maintenanceId?: string; taskId?: string; activityId?: string; unresolved: boolean; }
@@ -305,7 +311,7 @@ function changesFromReview(review: JsonRecord, maintenanceId: string | undefined
     const original = record(review.original ?? {}, 'original de revisión sin maintenanceId');
     const proposed = record(review.proposed ?? {}, 'proposed de revisión sin maintenanceId');
     const forced = forcedFields(review, 'revisión sin maintenanceId');
-    const hasMaintenanceEdit = ['observations', 'equipmentState'].some((field) => proposed[field] !== undefined && (!equal(original[field], proposed[field]) || forced.has(field)));
+    const hasMaintenanceEdit = MAINTENANCE_EDITABLE_FIELDS.some((field) => proposed[field] !== undefined && (!equal(original[field], proposed[field]) || forced.has(field)));
     if (hasMaintenanceEdit || (Array.isArray(review.tasks) && review.tasks.length > 0) || (Array.isArray(review.activities) && review.activities.length > 0)) {
       throw new Error('Una revisión 1.2 sin maintenanceId no puede contener ediciones legacy de maintenance, tasks o activities.');
     }
@@ -313,8 +319,11 @@ function changesFromReview(review: JsonRecord, maintenanceId: string | undefined
   }
   if (review.manualReview === true) throw new Error(`El mantenimiento ${maintenanceId} requiere revisión manual y no se puede aplicar.`);
   const changes: Change[] = []; const original = record(review.original ?? {}, `original de ${maintenanceId}`); const proposed = record(review.proposed ?? {}, `proposed de ${maintenanceId}`);
+  if (Number(proposed.status) === 2 && ![1, 2, 3].includes(Number(proposed.equipmentState))) {
+    throw new Error(`El mantenimiento ${maintenanceId} no puede cerrarse sin equipmentState (1, 2 o 3).`);
+  }
   const forced = forcedFields(review, `revisión ${maintenanceId}`);
-  for (const field of ['observations', 'equipmentState']) if (proposed[field] !== undefined && (!equal(original[field], proposed[field]) || forced.has(field))) changes.push({ kind: 'field', entity: 'maintenance', maintenanceId, field, original: original[field], proposed: proposed[field], force: forced.has(field) });
+  for (const field of MAINTENANCE_EDITABLE_FIELDS) if (proposed[field] !== undefined && (!equal(original[field], proposed[field]) || forced.has(field))) changes.push({ kind: 'field', entity: 'maintenance', maintenanceId, field, original: original[field], proposed: proposed[field], force: forced.has(field) });
   for (const taskValue of Array.isArray(review.tasks) ? review.tasks : []) {
     const task = record(taskValue, 'tarea propuesta'); const taskId = string(task.taskId); const before = record(task.original, 'original de tarea'); const after = record(task.proposed, 'propuesta de tarea');
     if (!taskId || typeof after.name !== 'string') throw new Error(`Tarea inválida en ${maintenanceId}.`);

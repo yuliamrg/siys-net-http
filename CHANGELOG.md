@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este proyecto se documentan aquí. Mientras la CLI permanezca en `0.x`, una versión minor puede ajustar contratos visibles; cada ajuste se documentará antes del release.
 
+## [0.5.2] - 2026-12-02
+
+### Añadido
+
+- `order apply-review` admite `maintenance.end` y `maintenance.status` como campos estructurales del mantenimiento. El contrato puede declararlos con `method: PATCH` y `path: /maintenance/{maintenanceId}`; cada campo se aplica y verifica por separado. `status=2` cierra el mantenimiento y `end` fija la fecha de fin real. No crea un mantenimiento nuevo ni modifica `equipmentState` por inferencia.
+- El cierre de mantenimiento se validó en producción sobre la orden `001391`: `status 0 → 2` y `end` ausente → `2026-11-23T19:46:24.516Z`, con relectura posterior.
+- Un cierre con `status=2` exige `equipmentState` (`1`, `2` o `3`). Si no hay novedad se usa `1`; la CLI rechaza el lote antes de escribir si falta. Validado en `001391`, `000477` y `000480`.
+- `siys-order-improver` acepta revisiones estructurales de mantenimiento (`end`, `status`, `equipmentState`) sin exigir texto técnico ni dossier preventivo, y comprueba la cobertura del contrato.
+
 ## [0.5.1] - 2026-10-20
 
 ### Cambiado

@@ -322,6 +322,48 @@ Fragmento que puede agregarse al contrato privado ya validado, junto con las rut
 
 El estado solo se incluye en un JSON de revisión cuando la observación, actividad y evidencia son coherentes con él. La CLI relee y compara el valor actual antes de escribir.
 
+### Cierre y fechas del mantenimiento
+
+El cierre de un mantenimiento existente usa el mismo `PATCH /maintenance/{maintenanceId}` con los campos `end` y `status`. Se capturó y verificó en producción el 2 de diciembre de 2026 sobre la orden `001391`: el mantenimiento pasó de `status=0` y `end` ausente a `status=2` con la fecha de fin indicada. No se crea un mantenimiento nuevo ni se modifica el equipo.
+
+Campos:
+
+| Campo | Valor | Verificación |
+| --- | --- | --- |
+| `end` | Fecha ISO 8601 del fin real del trabajo | Relectura de `end` en el detalle |
+| `status` | `2` para mantenimiento terminado | Relectura de `status` |
+
+Fragmento de contrato:
+
+```json
+{
+  "maintenance": {
+    "method": "PATCH",
+    "path": "/maintenance/{maintenanceId}",
+    "fields": {
+      "end": {
+        "method": "PATCH",
+        "path": "/maintenance/{maintenanceId}",
+        "originalPath": "end",
+        "verifyPath": "end",
+        "bodyPath": "end"
+      },
+      "status": {
+        "method": "PATCH",
+        "path": "/maintenance/{maintenanceId}",
+        "originalPath": "status",
+        "verifyPath": "status",
+        "bodyPath": "status"
+      }
+    }
+  }
+}
+```
+
+Cuando el mantenimiento está abierto, el detalle puede omitir `end`; el borrador declara `original.end: null`. La CLI aplica un `PATCH` por campo y, si el primer cambio ya dejó el segundo en el valor deseado, lo marca `alreadyApplied` sin repetir la escritura. Un `end` o `status` establecidos no sustituyen la observación técnica ni el estado del equipo. El cierre del mantenimiento es independiente de `finalizeOrder` y de `closeOrder`.
+
+**Cerrar exige estado del equipo.** Una revisión con `status: 2` debe declarar también `equipmentState` con `1`, `2` o `3`. Si el equipo no tiene novedad, se usa `1`; no se permite dejarlo vacío ni inferirlo. La CLI rechaza el lote antes de escribir y el motor de mejora rechaza el borrador en calidad. El `PATCH` de `equipmentState` usa la misma ruta `/maintenance/{maintenanceId}` y se verifica por relectura.
+
 ## Contrato 1.3 para cierre administrativo
 
 El contrato `1.3` conserva el contrato `1.2` y añade `closeOrder`. Un borrador `1.3` exige un contrato `1.3`; un borrador `1.0`, `1.1` o `1.2` nunca se reinterpreta como `1.3`. Un runtime anterior que no conozca `closeOrder` falla cerrado ante la acción desconocida y no escribe.

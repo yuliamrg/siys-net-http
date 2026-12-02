@@ -33,7 +33,16 @@ async function fixtureFiles(status: 'draft' | 'approved' = 'draft'): Promise<{ d
   }), 'utf8');
   await fs.writeFile(contract, JSON.stringify({
     schemaVersion: '1.0', enabled: true, operations: {
-      maintenance: { method: 'PATCH', path: '/maintenance/{maintenanceId}', fields: { observations: { path: 'observations' }, equipmentState: { path: 'equipmentState' } } },
+      maintenance: {
+        method: 'PATCH',
+        path: '/maintenance/{maintenanceId}',
+        fields: {
+          observations: { path: 'observations' },
+          equipmentState: { path: 'equipmentState' },
+          end: { originalPath: 'end', verifyPath: 'end', bodyPath: 'end' },
+          status: { originalPath: 'status', verifyPath: 'status', bodyPath: 'status' },
+        },
+      },
       task: { method: 'PATCH', path: '/maintenance/{maintenanceId}/task/{taskId}', fields: { name: { path: 'name' } } },
       activity: { method: 'PATCH', path: '/maintenance/{maintenanceId}/task/{taskId}/activity/{activityId}', fields: { name: { path: 'name' }, reply: { path: 'reply' } } },
     },
@@ -88,6 +97,45 @@ test('applies a captured equipment state with the maintenance PATCH contract', a
   };
   const result = await applyReview(files.draft, { contractPath: files.contract, confirm: true, autoLogin: false, delayMs: 0 });
   expect(result.applied).toHaveLength(1); expect(writes).toEqual(['PATCH https://api.siys.net/api/maintenance/maintenance-1 {"equipmentState":3}']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('applies maintenance equipmentState, end and status with the maintenance PATCH contract', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const files = await fixtureFiles('approved'); const draft = JSON.parse(await fs.readFile(files.draft, 'utf8'));
+  draft.reviews[0].original = { equipmentState: null, end: null, status: 0 };
+  draft.reviews[0].proposed = { equipmentState: 1, end: '2026-11-23T21:12:29.398Z', status: 2 };
+  draft.reviews[0].tasks = []; draft.reviews[0].activities = [];
+  await fs.writeFile(files.draft, JSON.stringify(draft), 'utf8');
+  const state: any = maintenance(); state.equipmentState = null; state.end = null; state.status = 0; const writes: string[] = [];
+  global.fetch = async (input, init) => {
+    if (init?.method === 'GET') return response(state);
+    writes.push(`${init?.method} ${input} ${init?.body}`);
+    Object.assign(state, JSON.parse(String(init?.body)));
+    return response({ ok: true });
+  };
+  const result = await applyReview(files.draft, { contractPath: files.contract, confirm: true, autoLogin: false, delayMs: 0 });
+  expect(result.applied).toHaveLength(3);
+  expect(writes).toEqual([
+    'PATCH https://api.siys.net/api/maintenance/maintenance-1 {"equipmentState":1}',
+    'PATCH https://api.siys.net/api/maintenance/maintenance-1 {"end":"2026-11-23T21:12:29.398Z"}',
+    'PATCH https://api.siys.net/api/maintenance/maintenance-1 {"status":2}',
+  ]);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
+test('blocks closing a maintenance without equipmentState before any write', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const files = await fixtureFiles('approved'); const draft = JSON.parse(await fs.readFile(files.draft, 'utf8'));
+  draft.reviews[0].original = { end: null, status: 0 };
+  draft.reviews[0].proposed = { end: '2026-11-23T21:12:29.398Z', status: 2 };
+  draft.reviews[0].tasks = []; draft.reviews[0].activities = [];
+  await fs.writeFile(files.draft, JSON.stringify(draft), 'utf8');
+  const calls: string[] = [];
+  global.fetch = async (input, init) => { calls.push(String(init?.method)); return response(maintenance()); };
+  await expect(applyReview(files.draft, { contractPath: files.contract, confirm: true, autoLogin: false }))
+    .rejects.toThrow(/sin equipmentState/);
+  expect(calls).toEqual([]);
   await fs.rm(files.directory, { recursive: true, force: true });
 });
 
