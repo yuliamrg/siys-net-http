@@ -552,6 +552,12 @@ function requiredOrderIds(value: unknown, field: string): string[] {
   if (!Array.isArray(value)) throw new Error(`No se puede preparar el PUT de la orden: ${field} no es una lista en la lectura viva.`);
   return value.map((item, index) => requiredOrderId(item, `${field}[${index}]`));
 }
+function orderUserIds(order: JsonRecord): string[] {
+  const value = order.users;
+  if (Array.isArray(value)) return requiredOrderIds(value, 'users');
+  const id = idOf(value);
+  return id ? [id] : [];
+}
 function requiredLiveOrderField(order: JsonRecord, field: 'material' | 'observations'): unknown {
   if (!Object.hasOwn(order, field) || order[field] === undefined) throw new Error(`No se puede preparar el PUT de la orden: falta ${field} en la lectura viva.`);
   return order[field];
@@ -578,7 +584,7 @@ function orderFormPutBody(order: JsonRecord, equipmentId: string): JsonRecord {
     subsidiary: requiredOrderId(order.subsidiary, 'subsidiary'),
     material: requiredLiveOrderField(order, 'material'),
     observations: requiredLiveOrderField(order, 'observations'),
-    users: requiredOrderIds(order.users, 'users'),
+    users: orderUserIds(order),
     dates: liveOrderDatesForPut(order.dates),
     equipments,
   };
@@ -596,7 +602,7 @@ function normalizedProposedDates(value: unknown): unknown[] {
 }
 function orderFieldValue(order: JsonRecord, field: string): unknown {
   if (field === 'equipments') return equipmentIdsOf(order);
-  if (field === 'users') return idsOf(order.users);
+  if (field === 'users') return orderUserIds(order);
   if (field === 'dates') return liveOrderDatesForPut(order.dates);
   if (field === 'material') return requiredLiveOrderField(order, 'material');
   if (field === 'observations') return requiredLiveOrderField(order, 'observations');
@@ -638,7 +644,7 @@ function orderFormPutBodyForUpdate(order: JsonRecord, proposed: JsonRecord): Jso
     subsidiary: requiredOrderId(order.subsidiary, 'subsidiary'),
     material: proposed.material !== undefined ? String(proposed.material) : requiredLiveOrderField(order, 'material'),
     observations: proposed.observations !== undefined ? String(proposed.observations) : requiredLiveOrderField(order, 'observations'),
-    users: proposed.users !== undefined ? parseStringList(proposed.users, 'proposed.users') : requiredOrderIds(order.users, 'users'),
+    users: proposed.users !== undefined ? parseStringList(proposed.users, 'proposed.users') : orderUserIds(order),
     dates: proposed.dates !== undefined ? normalizedProposedDates(proposed.dates) : liveOrderDatesForPut(order.dates),
     equipments,
   };

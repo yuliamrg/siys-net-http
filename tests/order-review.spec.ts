@@ -1028,6 +1028,26 @@ function closeDraft(order: Record<string, unknown>, schemaVersion = '1.3'): Reco
   return { schemaVersion, status: 'approved', order, reviews: [{ original: {}, proposed: {}, operations: [{ operationId: 'op-close', action: 'closeOrder' }] }] };
 }
 
+test('updateOrder verifies users when the live detail stores a single ID string', async () => {
+  process.env.SIYS_TOKEN = 'header.payload.signature';
+  const order = formReadyOrder({ users: 'user-1', equipments: ['eq-1'], maintenances: [link('m-1', 'eq-1')] });
+  const files = await writeFiles(updateOrderDraft(
+    { code: '007644', orderId: 'order-1' },
+    {},
+    { users: ['user-2'] },
+  ), CONTRACT_12);
+  global.fetch = async (input, init) => {
+    if (init?.method === 'GET') return orderResponse(order);
+    const body = JSON.parse(String(init?.body));
+    order.users = body.users;
+    return response({ ok: true });
+  };
+  const result = await applyReview(files.draftPath, { contractPath: files.contractPath, confirm: true, autoLogin: false, delayMs: 0 });
+  expect(result.applied).toHaveLength(1);
+  expect(order.users).toEqual(['user-2']);
+  await fs.rm(files.directory, { recursive: true, force: true });
+});
+
 test('updateOrder removes an equipment without maintenance and updates observations', async () => {
   process.env.SIYS_TOKEN = 'header.payload.signature';
   const order = formReadyOrder({ equipments: ['eq-1', 'eq-2'], maintenances: [link('m-1', 'eq-1')] });
