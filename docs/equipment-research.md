@@ -177,10 +177,42 @@ La UI no muestra que el servidor lo copie a `equipment.state` (por confirmar).
   `location`, `type` y `sub_type` por nombre y luego hace un solo `POST equipment/import`. No
   maneja comillas ni comas dentro de campos.
 
-## Lo que falta confirmar con HAR
+## Lectura en vivo (2026-12-09, solo GET)
 
-- [ ] Forma completa de la respuesta de `GET equipment/{id}/detail` y de la lista: cómo vienen
-      `type`, `sub_type`, `location`, `refrigerant`, `father`, `photos` y `files`.
+En lugar de un HAR, se leyó directamente la API con la sesión de la CLI, solo con `GET` y
+guardando únicamente la forma de cada respuesta (claves y tipos), sin datos personales. Las
+respuestas quedaron archivadas en la caché local como exige `AGENTS.md`.
+
+Coopidrogas tiene dos sedes en Barranquilla: **Regional Barranquilla** (115 equipos) y
+**Metroparque** (0 equipos).
+
+Confirmado:
+
+- `GET equipment?subsidiary=` devuelve un arreglo plano (sin paginación) con `type` y `sub_type`
+  ya poblados como `{_id, name}`, `location: null` cuando no hay locación y los campos de la
+  ficha. `active=1` devolvió los mismos 115 (todos en `state` 1).
+- `GET equipment/{id}/detail` puebla `subsidiary` completo (con su cliente y datos de contacto),
+  `type` completo (con ícono y `subtypes`), y deja `sub_type` como `_id` en texto.
+- `GET equipment/{id}/files` y `GET maintenance/by-filter?equipment=` responden arreglos.
+- `GET equipment-type`: 12 tipos (Chiller, Paquete, Sistema VRF, Expansión Directa,
+  Evaporadoras Hidrónicas, Ventilación Mecánica, Control, Ducteria, Torre de enfriamiento,
+  Bomba de agua fria, Plata de tratamiento, Caja de volumen variable).
+- `GET refrigerante`: `{success, data: [{_id, nombre}]}` con 8 entradas: R410A, R22, R407C,
+  R134A (dos veces), N/A, R32, R507.
+- `GET location?subsidiary=` respondió vacío; `statistic` devuelve `[{_id: state, count}]`.
+
+Calidad de datos en Regional Barranquilla (lo que la actualización masiva debe corregir):
+
+- `refrigerant` mezcla texto libre (`R-410A`, `R-1234ze`), un `_id` del catálogo y vacíos (93 de
+  115 vacíos o ausentes). El catálogo no tiene `R-1234ze` y escribe `R410A` sin guion.
+- Sin serial: 43; sin capacidad: 30; sin modelo: 19; sin marca: 15; sin zona: 11; un equipo sin
+  tipo. `valid` es `false` en 114 de 115.
+- `capacity` es texto libre con unidad (`20100 Btu/h`).
+
+## Lo que falta confirmar
+
+- [x] Forma de la lista y del detalle (lectura en vivo). Falta ver `father`, `photos` y `files`
+      con contenido: ningún equipo de la sede tiene adjuntos.
 - [ ] Cuerpo exacto que acepta `PUT equipment`: si rechaza o ignora campos calculados, y si exige
       el objeto completo.
 - [ ] Respuesta de `POST equipment`, `POST equipment/import`, `POST .../file` y `POST .../photo`.
@@ -191,7 +223,10 @@ La UI no muestra que el servidor lo copie a `equipment.state` (por confirmar).
 - [ ] Quién puede poner `valid = true`.
 - [ ] Permisos reales del servidor y mensajes de error.
 
-## Cómo grabar el HAR de la investigación
+## Cómo grabar un HAR (ya no es necesario)
+
+La lectura en vivo reemplazó al HAR. Se conserva el procedimiento por si alguna pantalla hiciera
+algo que el código y la API no expliquen.
 
 1. Abre SIYS.net en Chrome o Edge con tu sesión y entra al módulo de equipos de
    **Coopidrogas Barranquilla** (D-05).
