@@ -37,11 +37,4 @@ export const HTTP_TIMEOUT_MS = timeoutFromEnvironment('SIYS_HTTP_TIMEOUT_MS', 30
 export const IMAGE_TIMEOUT_MS = 60_000;
 export const OPENAI_TIMEOUT_MS = 120_000;
 
-export const moduleLabels = {
-  orders: /orden(?:es)?/i,
-  quotes: /cotizaci[oó]n(?:es)?/i,
-  clients: /cliente(?:s)?/i,
-  equipment: /equipo(?:s)?|activo(?:s)?/i,
-} as const;
-
 export const sensitiveKeys = /password|passwd|clave|token|authorization|authentication|cookie|secret|credential|api.?key|private.?key|signature|signed.?url|presigned|sas.?token/i;

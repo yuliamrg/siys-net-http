@@ -88,23 +88,6 @@ async function runDownload(rawOptions: {
   }
 }
 
-async function runCapture(): Promise<void> {
-  const { captureAssisted } = await import('./capture.js');
-  await captureAssisted();
-}
-
-async function runExplore(rawOptions: { json?: boolean }): Promise<void> {
-  const { exploreAutonomously } = await import('./explore.js');
-  const result = await exploreAutonomously(rawOptions);
-  if (rawOptions.json) console.log(JSON.stringify(result, null, 2));
-}
-
-async function runInventory(rawOptions: { json?: boolean }): Promise<void> {
-  const { buildInventory } = await import('./inventory.js');
-  const result = await buildInventory(rawOptions);
-  if (rawOptions.json) console.log(JSON.stringify(result, null, 2));
-}
-
 async function runOrderInspect(code: string, rawOptions: {
   output?: string;
   outDir?: string;
@@ -272,7 +255,7 @@ async function runQuoteInspect(code: string, rawOptions: {
 function addDownloadOptions(command: Command): Command {
   return command
     .option('-m, --module <module>', 'Modulo(s): all, orders, quotes, clients, users, sites, equipment. Se puede repetir o separar por coma.', collect, [])
-    .option('-f, --format <format>', 'Formato(s): json, csv, xlsx, parquet. Se puede repetir o separar por coma.', collect, [])
+    .option('-f, --format <format>', 'Formato(s): json, csv, xlsx. Se puede repetir o separar por coma.', collect, [])
     .option('-p, --param <key=value>', 'Parametro o filtro; se puede repetir. Solo para un modulo.', collect, [])
     .option('--order-code <numero>', 'Filtro de órdenes: número/código.')
     .option('--order-type <id>', 'Filtro de órdenes: ID de tipo.')
@@ -320,9 +303,6 @@ addCacheCommands(program);
 program.command('login').description('Autentica por HTTP directo y guarda la sesion local sin abrir navegador.').action(runLogin);
 addDownloadOptions(program.command('download').description('Exporta módulos usando primero la caché local vigente; --refresh fuerza SIYS.')).action(runDownload);
 addDownloadOptions(program.command('export').description('Alias compatible de download con caché local.')).action(runDownload);
-program.command('capture').description('Abre Chromium para captura asistida y guarda la sesion local.').action(runCapture);
-program.command('explore').description('Recorre en modo lectura los módulos visibles y guarda una captura técnica.').option('--json', 'Imprime el resultado en JSON.').action(runExplore);
-program.command('inventory').description('Genera inventario sanitizado y candidatos de endpoints.').option('--json', 'Imprime el inventario en JSON.').action(runInventory);
 const order = program.command('order').description('Inspecciona, simula la creacion o aplica una revision aprobada de una orden.');
 order.command('create <file>')
   .description('Valida y simula una orden manual; solo escribe con aprobación, contrato y --confirm.')

@@ -88,7 +88,7 @@ Endpoints auxiliares observados: `/api/subsidiary` y `/api/crud/findOne`.
 
 ## Exportación validada
 
-El consumidor HTTP funciona sin depender de la interfaz después de obtener una sesión válida. Se validaron JSON y XLSX, y existen exportadores probados para CSV y Parquet.
+El consumidor HTTP funciona sin depender de la interfaz después de obtener una sesión válida. Se validaron JSON y XLSX, y existe un exportador probado para CSV. El exportador Parquet se retiró en 0.7.0.
 
 ### Extracción directa sin UI
 
@@ -126,9 +126,7 @@ Las cantidades dependen de la fecha, los filtros y los permisos de la cuenta. Ó
 
 - `.env`, `private/` y `exports/` están excluidos de Git.
 - `private/storage-state.json` contiene el estado autenticado y debe tratarse como secreto.
-- Las capturas NDJSON redactan claves como contraseña, token, autorización, cookies y secretos.
-- No se genera HAR durante el login porque podría incluir la contraseña.
-- `artifacts/endpoint-inventory.json` conserva solamente un inventario sanitizado de rutas y estados.
+- Las capturas NDJSON, el inventario local de endpoints y los comandos con navegador (`capture`, `explore`, `inventory`) se retiraron en 0.8.0.
 
 ## Limitaciones pendientes
 
