@@ -133,6 +133,20 @@ propuesta está aprobada.
 
 ### Fase 2: base Go
 
+Avance (rama `change/fase-2-go-base`, apilada sobre la fase 0):
+
+- [x] Scaffold: `go.mod`, `cmd/siys`, `internal/cli` (raíz Cobra, `--version`, errores JSON con
+      los mismos códigos de salida), `internal/clierr`, `internal/version`, job `quality-go`.
+- [x] `internal/config`, `internal/security`, `internal/httpclient` (delegado a Sonnet: el
+      Harness bloqueó DeepSeek por evidencia de disponibilidad de la ruta vencida). Paridad con
+      TypeScript: validación de URLs, timeout, ruta de caché (mismo hash), OneDrive desde
+      `%OneDriveCommercial%`, redact y clasificación de errores HTTP.
+- [ ] Ubicación de configuración y sesión del binario Go (pendiente, ver D-12 propuesta).
+- [ ] Login, caché SQLite compatible, `download` y `cache`.
+
+Nota: `go test ./...` entra a `node_modules` (trae un paquete Go de terceros); mientras exista
+TypeScript, los comandos se limitan a `./cmd/... ./internal/...`.
+
 - Scaffold Go/Cobra en el mismo repositorio (`go.mod`, `cmd/siys`, `internal/`).
 - Config, login HTTP, cliente HTTP con errores tipados, redact.
 - Caché SQLite que lee y escribe el esquema actual en `%LOCALAPPDATA%\SIYS\cache`.

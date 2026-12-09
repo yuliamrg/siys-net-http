@@ -75,6 +75,23 @@ Consecuencias para el diseño:
 - [ ] Vínculo con planes o frecuencias de mantenimiento.
 - [ ] Cómo se actualiza `dateLastMaintenance`.
 
+## Cómo grabar el HAR de la investigación
+
+1. Abre SIYS.net en Chrome o Edge con tu sesión y entra al módulo de equipos de
+   **Coopidrogas Barranquilla** (D-05).
+2. Abre las herramientas de desarrollo (F12) → pestaña **Red** → marca **Conservar registro**
+   y filtra por **Fetch/XHR**.
+3. Recorre en orden, sin prisa: listar equipos, abrir la ficha de uno, abrir el formulario de
+   edición, ver fotos y archivos, y abrir el formulario de crear equipo. **No guardes** nada en
+   esta primera grabación: solo lectura.
+4. Clic derecho en la lista de peticiones → **Guardar todo como HAR con contenido**, en una
+   carpeta temporal fuera del repositorio y de OneDrive (por ejemplo `%TEMP%\siys-har\`).
+5. Entrega la ruta. El HAR contiene el token y datos personales: se analiza con un script local,
+   se conserva solo el inventario saneado (métodos, rutas, campos y tipos) y el original se borra.
+
+Las escrituras (crear, editar, mover, borrar) se graban después, una por una, con aprobación
+explícita y sobre un equipo de prueba.
+
 ## Preguntas abiertas
 
 - Formato de entrada de la actualización masiva: como no hay planillas fuente, el archivo lo

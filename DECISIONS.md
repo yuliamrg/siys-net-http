@@ -101,3 +101,16 @@ se marca la anterior como reemplazada. El plan vigente está en [`PLAN.md`](PLAN
 - **Hallazgo:** en `%TEMP%` hay unas 200 carpetas `siys-*` que dejaron pruebas de otros proyectos
   (`siys-skill-project-*` de las pruebas de lifecycle del harness, `siys-flow15/16/17-*` y otras).
   No se borraron porque no pertenecen a este repositorio.
+
+## D-12 — 2026-12-09 — Ubicación de configuración y sesión del binario Go (propuesta)
+
+- **Estado:** pendiente de decisión del usuario.
+- **Contexto:** TypeScript lee `.env`, `private/storage-state.json` (sesión) y los contratos de
+  escritura desde la carpeta del repositorio donde está instalado. Un binario portable no debe
+  depender de dónde esté clonado el repositorio.
+- **Propuesta:** una carpeta de configuración por usuario, `%APPDATA%\SIYS\` (sobrescribible con
+  `SIYS_CONFIG_DIR`), con `.env`, `session.json` y `contracts\`. Las variables de entorno
+  siguen teniendo prioridad sobre `.env`. Durante la convivencia, el binario Go puede leer también
+  `private/` del repositorio para no duplicar contratos.
+- **Coexistencia:** el binario Go se compila en `bin/siys.exe` (ignorado por Git) y no se pone en
+  el `PATH` hasta el corte de la fase 6; el `siys` instalado sigue siendo TypeScript.
