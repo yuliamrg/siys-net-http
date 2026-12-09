@@ -27,3 +27,22 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: node dist/cli.js --help
       - run: node dist/cli.js --version
+
+  go:
+    name: quality-go
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      # node_modules contiene paquetes Go de terceros; se limitan los paquetes al código propio.
+      - name: gofmt
+        shell: pwsh
+        run: |
+          $unformatted = gofmt -l cmd internal
+          if ($unformatted) { $unformatted; exit 1 }
+      - run: go vet ./cmd/... ./internal/...
+      - run: go test ./cmd/... ./internal/...
+      - run: go build -o bin/siys.exe ./cmd/siys
+      - run: bin/siys.exe --version
