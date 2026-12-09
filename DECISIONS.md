@@ -1,0 +1,103 @@
+# Decisiones
+
+Registro de decisiones de rumbo del proyecto. Cada entrada indica fecha, quién decidió, la
+decisión y su motivo. Si una decisión cambia, no se borra: se agrega una nueva que la reemplaza y
+se marca la anterior como reemplazada. El plan vigente está en [`PLAN.md`](PLAN.md).
+
+## D-01 — 2026-12-09 — La reestructuración se hace en Go, no en TypeScript
+
+- **Decidió:** usuario.
+- **Decisión:** no reestructurar el código TypeScript. La separación de responsabilidades, la
+  eliminación de redundancias y la nueva estructura se hacen directamente al migrar a Go.
+  TypeScript queda congelado: solo correcciones de riesgo.
+- **Motivo:** reestructurar TypeScript y luego reescribirlo en Go es hacer el mismo trabajo dos
+  veces.
+
+## D-02 — 2026-12-09 — Se elimina Parquet
+
+- **Decidió:** usuario.
+- **Decisión:** retirar el formato `parquet` de `download` y la dependencia `parquetjs-lite`.
+  Aplicado en 0.7.0.
+- **Motivo:** ningún consumidor lo usa (inventario del 2026-12-09); solo lo mencionaba la
+  documentación de la skill `siys-cli`.
+
+## D-03 — 2026-12-09 — Se eliminan `capture`, `explore` e `inventory`; se usará HAR
+
+- **Decidió:** usuario.
+- **Decisión:** retirar los tres comandos de diagnóstico con navegador (0.8.0) y no portarlos a
+  Go. Para descubrir endpoints se importarán grabaciones HAR del navegador. La importación de
+  HAR se implementa en Go; mientras tanto, un HAR se analiza con un script local y se sanea antes
+  de guardar cualquier cosa.
+- **Pendiente fuera de este repositorio:** la prueba `test_skill_contracts.py` de la skill
+  `siys-cli` del harness exige que `explore --help` e `inventory --help` anuncien `--json`, y la
+  skill documenta esos comandos y `--format parquet`. Hay que actualizarla.
+
+## D-04 — 2026-12-09 — Go en el mismo repositorio, con reemplazo por partes
+
+- **Decidió:** usuario, sobre recomendación de Claude.
+- **Decisión:** el binario Go vive en este mismo repositorio, convive con TypeScript y reemplaza
+  los comandos por grupos, de menor a mayor riesgo. No se reescribe todo de una vez.
+- **Motivo:** el riesgo está en las escrituras reales de `apply-review`. Reemplazar por partes
+  conserva un respaldo funcional en cada paso, y el mismo repositorio conserva documentación,
+  contratos, historial y fixtures.
+
+## D-05 — 2026-12-09 — Entorno de pruebas para escrituras de equipos
+
+- **Decidió:** usuario.
+- **Decisión:** las validaciones en producción de escrituras de equipos se hacen sobre
+  **Coopidrogas Barranquilla**.
+- **Motivo:** el preventivo ahí todavía no ha empezado, así que el riesgo es bajo por ahora.
+- **Vigencia:** revisar antes de cada validación; deja de ser adecuado cuando arranque el
+  preventivo en esa sede.
+
+## D-06 — 2026-12-09 — Uso de modelos en subagentes
+
+- **Decidió:** usuario.
+- **Decisión:** delegar en subagentes con modelos más baratos (Sonnet, Haiku) las tareas que lo
+  ameriten: barridos de archivos, inventarios, borradores mecánicos o traducciones de pruebas.
+  El diseño, las decisiones de riesgo y la revisión de escrituras los hace el agente principal.
+
+## D-07 — 2026-12-09 — El plan es un documento vivo
+
+- **Decidió:** usuario.
+- **Decisión:** `PLAN.md` es la guía de referencia pero no es rígido. Se actualiza con lo que se
+  descubra en la investigación y con cada cambio de decisión, registrado primero aquí.
+
+## D-08 — 2026-12-09 — Subagentes con OpenCode y DeepSeek
+
+- **Decidió:** usuario.
+- **Decisión:** además de Sonnet y Haiku, usar OpenCode con DeepSeek V4.1 Flash como
+  subagente, también para implementación, para gastar menos suscripción de Claude.
+- **Cómo:** por el Router del harness (`siys-harness workflow-route` y luego `delegate` con
+  `-RequestedRole implementation_build`). La política del harness ya asigna
+  `deepseek-v4.1-flash` como primera opción de ese rol. El agente principal entrega un encargo
+  cerrado (alcance, lo que no se toca, verificación obligatoria) y revisa el diff antes de
+  aceptarlo.
+- **Primera prueba:** retiro de `capture`, `explore` e `inventory` (D-03).
+
+## D-09 — 2026-12-09 — SIYS es la única fuente de verdad de los equipos
+
+- **Decidió:** usuario.
+- **Decisión:** SIYS es la fuente de verdad. Base Operativa guarda una réplica de lectura más
+  accesible, con reglas de refresco propias. No hay otras fuentes: planillas y esquemas antiguos
+  (como los de `repuestos-hvac-siys`) son documentación histórica y no se usan.
+
+## D-10 — 2026-12-09 — Rutas de OneDrive desde variable de entorno
+
+- **Decidió:** usuario.
+- **Decisión:** ninguna ruta se escribe con el nombre del usuario ni con la ubicación física de
+  OneDrive. La raíz del OneDrive empresarial se toma de la variable de entorno de usuario
+  `%OneDriveCommercial%` y de ahí se construyen todas las rutas (por ejemplo,
+  `%OneDriveCommercial%\ordenes-siys`).
+- **Motivo:** una actualización de Windows movió OneDrive de `C:\Users\CoordServicio\...` a otra
+  ubicación; con la variable no hay que corregir rutas cada vez que eso cambie.
+
+## D-11 — 2026-12-09 — Las pruebas no dejan residuos
+
+- **Decidió:** usuario.
+- **Decisión:** las pruebas no deben dejar archivos en el repositorio ni en el temporal. El runner
+  de Playwright escribe en el temporal del sistema y las pruebas borran lo que crean. En Go se
+  usará `t.TempDir()`.
+- **Hallazgo:** en `%TEMP%` hay unas 200 carpetas `siys-*` que dejaron pruebas de otros proyectos
+  (`siys-skill-project-*` de las pruebas de lifecycle del harness, `siys-flow15/16/17-*` y otras).
+  No se borraron porque no pertenecen a este repositorio.
