@@ -4,7 +4,9 @@
 > falta observar. Se actualiza en cada sesión de investigación. No incluye datos personales,
 > tokens ni respuestas completas de SIYS.
 
-Estado al 2026-12-09: **solo se conoce la lectura.** No hay ninguna escritura de equipos observada.
+Estado al 2026-12-09: **inventario completo deducido del código del frontend** (sección
+«Hallazgos del frontend»). Falta confirmar respuestas y reglas del servidor con un HAR. Ninguna
+escritura se ha ejecutado todavía.
 
 ## Lo que ya se sabe
 
@@ -58,22 +60,136 @@ Consecuencias para el diseño:
 - Los campos que Base Operativa proyecta (`serial`, `brand`, `model`, `capacity`, `location`)
   sirven como pista de lo que trae SIYS, pero el contrato se define con lo observado en SIYS.
 
-## Lo que falta observar en la UI
+## Hallazgos del frontend (2026-12-09)
 
-- [ ] Crear equipo: método, ruta, cuerpo, campos obligatorios, validaciones.
-- [ ] Editar equipo: ¿PUT completo o PATCH parcial? ¿Qué campos acepta?
-- [ ] Eliminar o desactivar: ¿qué hacen `valid` y `state`? ¿Qué pasa si el equipo tiene
-      mantenimientos u órdenes?
-- [ ] Mover entre sedes o clientes.
-- [ ] Fotos y archivos del equipo: subida, formato de `files` y `photos`, eliminación.
-- [ ] Ficha técnica: tipo de dato de `brand`, `model`, `serial`, `capacity`, `location`,
-      refrigerante; existencia de `code`.
-- [ ] Significado de `bands`, `capacitors`, `filters`, `materials` y `obsum`.
-- [ ] Endpoint de los catálogos de tipo y subtipo; qué hace `/crud/findOne`.
-- [ ] Paginación y filtros de `/equipment` (`active`, `type`, otros).
-- [ ] Reglas del servidor: unicidad de nombre o serie por sede.
-- [ ] Vínculo con planes o frecuencias de mantenimiento.
-- [ ] Cómo se actualiza `dateLastMaintenance`.
+Fuente: el JavaScript público de `app.siys.net` (bundle principal y 57 chunks), leído como datos,
+sin ejecutarlo y sin sesión. Los archivos descargados se borraron al terminar. Muestra lo que la UI
+**llama**, no lo que el servidor **acepta**: todo lo marcado «por confirmar» se valida con HAR.
+
+### Endpoints de equipos
+
+Rutas relativas a `https://api.siys.net/api`.
+
+| Operación | Método y ruta | Cuerpo o query | Permiso en la UI |
+|---|---|---|---|
+| Listar por sede (incluye dados de baja) | `GET equipment?subsidiary={id}` | — | `equipment:view` |
+| Listar activos de una sede | `GET equipment?subsidiary={id}&active=1` | — | — |
+| Listar por cliente | `GET equipment` | `customer`, opcional `subsidiaries` (arreglo) | — |
+| «Mis equipos» (portal del cliente) | `GET equipment/me` | `state`, `subsidiary` | — |
+| Detalle (hoja de vida) | `GET equipment/{id}/detail` | — | — |
+| Estadísticas por estado | `GET equipment/customer/{id}/statistic` | devuelve `[{_id: state, count}]` | — |
+| Crear | `POST equipment` | campos del formulario + `subsidiary` + `customer` | `equipment:create` |
+| Editar | `PUT equipment` | **objeto completo con `_id` en el cuerpo** | `equipment:edit` |
+| Mover de locación o padre | `PUT equipment/set-location` | `{location, equipment, father}` | — |
+| Dar de baja (`state` → 4) | `DELETE equipment/{id}/down` | — | `equipment:delete` |
+| Reactivar | `POST equipment/{id}/up` | — | `equipment:delete` |
+| Borrar | `DELETE equipment/{id}` | — | `equipment:delete` |
+| Importación masiva | `POST equipment/import` | `{data: [ {customer, subsidiary, location, name, supply_zone, type, sub_type, model, model_condenser, brand, serial, refrigerant, control, plate_voltage, plate_phases, plate_amperage, capacity, observations} ]}` | `equipment:create` |
+| Exportar a Excel | `POST equipment/export` | arreglo de equipos; responde un `.xlsx` | — |
+| Listar archivos | `GET equipment/{id}/files` | — | — |
+| Subir archivo | `POST equipment/{id}/file` | `{content: base64 sin prefijo, fileName}` | oculto a rol cliente |
+| Borrar archivo | `DELETE equipment/{id}/file/{fileId}` | — | oculto a rol cliente |
+| Subir foto | `POST equipment/{id}/photo` | `{file: base64, name}` (otros nombres que en archivos) | `equipment:edit` |
+| Borrar foto | `DELETE equipment/{id}/photo/{photoId}` | — | `equipment:edit` |
+| Historial de mantenimientos | `GET maintenance/by-filter?equipment={id}&start=&end=` | — | — |
+| Resolver fotos a archivos | `POST file/by-id` | `{ids: [...]}` | — |
+| Ficha o lista en PDF | `POST html-to-pdf` | `{tpl: "equipmentDetail" \| "equipmentList", data}` | `equipment:download` (lista) |
+
+Catálogos que usa el formulario: `GET location?subsidiary={id}` (locaciones), `GET refrigerante`
+(`{data: [{_id, nombre}]}`) y `GET equipment-type` (tipos con subtipos incrustados).
+
+`GET crud/findOne?c={colección}&f={filtro JSON}&p={proyección JSON}` es un lector genérico de
+MongoDB que la UI usa solo para mostrar nombres (`customers`, `subsidiaries`, `users`,
+`warehouses`). No se usa para equipos.
+
+### Ficha técnica (formulario de crear y editar)
+
+| Campo | Etiqueta | Tipo | Obligatorio | Valores |
+|---|---|---|---|---|
+| `name` | Nombre | texto | **sí** | — |
+| `type` | Tipo | `_id` | **sí** | `GET equipment-type` |
+| `sub_type` | Sub tipo | `_id` | no | subtipos del tipo elegido |
+| `instalacion` | Año de instalación | entero | no | — |
+| `state` | Estado | 1, 2, 3 | no | ver «Estados» |
+| `qr` | QR code | texto libre | no | la UI solo lo dibuja |
+| `location` | Locación | `_id` | no | `GET location?subsidiary=` |
+| `supply_zone` | Zona de suministro | texto | no | — |
+| `valid` | Válido | booleano | no | «los no válidos los valida el administrador» |
+| `model` | Modelo evaporador | texto | no | — |
+| `model_condenser` | Modelo condensador | texto | no | — |
+| `brand` | Marca | texto | no | — |
+| `serial` | Serial | texto | no | — |
+| `refrigerant` | Refrigerante | `_id` | no | `GET refrigerante` (en la importación va como texto) |
+| `control` | Control | texto de lista fija | no | Termostato programable, Termostato no programable, Termostato análogo, Centralizado, Tablero, PLC, Control remoto |
+| `plate_voltage` | Placa voltaje | texto | no | — |
+| `plate_phases` | Placa fases | entero ≥ 1 | no | — |
+| `plate_amperage` | Placa amperaje | texto | no | — |
+| `capacity` | Capacidad | texto | no | — |
+| `observations` | Observaciones | texto | no | — |
+
+Listas de la ficha (cada fila con todos sus campos obligatorios):
+
+- `filters`: `width`, `height`, `thinkness` (sic), `quantity`, `type`; medidas en pulgadas.
+- `bands` (correas): `ref`, `qty`.
+- `capacitors`: `uf`, `voltage` (número).
+- `materials` (repuestos): `name`, `ref`, `qty`, `obs`.
+
+Campos que calcula el servidor (solo lectura): `father`, `dateLastMaintenance`, `obsum`, `um`,
+`usuario_um`, `photos`, `files`, `countFiles`, `created_by`, `created_at`, `update_at`.
+
+### Estados
+
+| `state` | Etiqueta |
+|---|---|
+| 1 | Funcionando correctamente |
+| 2 | Con novedad |
+| 3 | Fuera de funcionamiento |
+| 4 | Dado de baja (solo por `down`/`up`, no desde el formulario) |
+
+`equipmentState` (1 Operando, 2 Con novedad, 3 Fuera de funcionamiento) es del **mantenimiento**.
+La UI no muestra que el servidor lo copie a `equipment.state` (por confirmar).
+
+`active=1` es solo un filtro de consulta; no existe un campo `active` en el equipo.
+
+### Tipos y subtipos
+
+- `GET equipment-type`, `POST equipment-type`, `PUT equipment-type/{id}`, `DELETE equipment-type/{id}`.
+- Cuerpo `{name, subtypes: [{_id?, name}]}`: los subtipos van **dentro** del tipo, sin endpoint propio.
+- Ícono en dos pasos: `POST file` con `{content, folder: "equipment-type", fileName, miniatura: "1"}`
+  y luego `POST equipment-type/icono` con `{type, file}`. Lectura: `GET equipment-type/{id}/icono`.
+
+### Operaciones especiales y riesgos
+
+- **Editar es un PUT del objeto completo.** Mandar un objeto parcial podría borrar campos. La CLI
+  debe partir de la lectura viva, cambiar solo lo aprobado y enviar el resto intacto (mismo
+  patrón que `orderFormPutBody` en órdenes).
+- **No hay traslado entre sedes ni entre clientes** en la UI. Solo se mueve de locación o de
+  equipo padre dentro de la sede. Si el servidor acepta cambiar `subsidiary` por `PUT` está por
+  confirmar, y no se habilita sin validarlo.
+- **«Hacer hijo de otro equipo» está roto en la UI** (llama a una función inexistente). El
+  endpoint real, si existe, solo se verá en un HAR.
+- **Clonar** copia también `photos` y `files` (mismo `POST equipment`). La CLI no debe clonar
+  adjuntos sin decidirlo explícitamente.
+- **Borrar** no advierte nada aunque el equipo tenga mantenimientos. **Dar de baja** (`down`) es
+  reversible con `up`; borrar probablemente no. La CLI preferirá dar de baja y exigirá una
+  confirmación reforzada para borrar.
+- **Importación masiva:** la UI arma el JSON en el cliente desde un CSV de 16 columnas, resuelve
+  `location`, `type` y `sub_type` por nombre y luego hace un solo `POST equipment/import`. No
+  maneja comillas ni comas dentro de campos.
+
+## Lo que falta confirmar con HAR
+
+- [ ] Forma completa de la respuesta de `GET equipment/{id}/detail` y de la lista: cómo vienen
+      `type`, `sub_type`, `location`, `refrigerant`, `father`, `photos` y `files`.
+- [ ] Cuerpo exacto que acepta `PUT equipment`: si rechaza o ignora campos calculados, y si exige
+      el objeto completo.
+- [ ] Respuesta de `POST equipment`, `POST equipment/import`, `POST .../file` y `POST .../photo`.
+- [ ] Semántica en el servidor de `DELETE equipment/{id}` (físico o lógico) frente a `down`/`up`,
+      y qué pasa con equipos que tienen mantenimientos u órdenes.
+- [ ] Si cambiar `subsidiary` o `customer` por `PUT` funciona (traslado entre sedes).
+- [ ] Qué incluye y excluye `active=1`, y si el servidor propaga `equipmentState` a `state`.
+- [ ] Quién puede poner `valid = true`.
+- [ ] Permisos reales del servidor y mensajes de error.
 
 ## Cómo grabar el HAR de la investigación
 
@@ -81,19 +197,43 @@ Consecuencias para el diseño:
    **Coopidrogas Barranquilla** (D-05).
 2. Abre las herramientas de desarrollo (F12) → pestaña **Red** → marca **Conservar registro**
    y filtra por **Fetch/XHR**.
-3. Recorre en orden, sin prisa: listar equipos, abrir la ficha de uno, abrir el formulario de
-   edición, ver fotos y archivos, y abrir el formulario de crear equipo. **No guardes** nada en
-   esta primera grabación: solo lectura.
+3. Recorre, **sin guardar nada**: la lista de equipos de la sede; la hoja de vida de dos
+   equipos (uno con fotos o archivos y otro sin ellos), incluida la pestaña «Mantenimientos»; el
+   formulario de **editar** de uno (ábrelo y ciérralo sin guardar); el formulario de **crear**
+   (ábrelo y ciérralo); y la vista de árbol de locaciones.
 4. Clic derecho en la lista de peticiones → **Guardar todo como HAR con contenido**, en una
    carpeta temporal fuera del repositorio y de OneDrive (por ejemplo `%TEMP%\siys-har\`).
 5. Entrega la ruta. El HAR contiene el token y datos personales: se analiza con un script local,
    se conserva solo el inventario saneado (métodos, rutas, campos y tipos) y el original se borra.
 
-Las escrituras (crear, editar, mover, borrar) se graban después, una por una, con aprobación
-explícita y sobre un equipo de prueba.
+Las escrituras (crear, editar, mover, dar de baja, reactivar, borrar, fotos y archivos) se
+validan después, una por una, con aprobación explícita y sobre un equipo de prueba creado para
+eso en Coopidrogas Barranquilla. Esa validación ya la puede hacer la CLI directamente, sin HAR.
+
+## Propuesta de interfaz (borrador para aprobar al cerrar la fase 1)
+
+```text
+siys equipment list   --customer|--subsidiary [--active] [--json]
+siys equipment show   <id> [--json]                 hoja de vida (detalle, fotos, archivos)
+siys equipment history <id> [--start --end]         mantenimientos del equipo
+siys equipment types  [--json]                      tipos, subtipos, refrigerantes, controles
+siys equipment create <archivo.json> [--confirm]
+siys equipment update <archivo.json> [--confirm]    diff contra la lectura viva; PUT completo
+siys equipment move   <id> --location|--father [--confirm]
+siys equipment retire|restore <id> [--confirm]      dar de baja / reactivar
+siys equipment delete <id> --confirm --i-understand-delete
+siys equipment photo|file add|remove ... [--confirm]
+siys equipment import <archivo.json|csv> [--confirm] actualización masiva con vista previa
+```
+
+Sin `--confirm`, todo comando de escritura solo simula y muestra el diff. Cada escritura pasa
+por el motor común (relectura previa, escritura sin reintento, relectura posterior, auditoría).
 
 ## Preguntas abiertas
 
 - Formato de entrada de la actualización masiva: como no hay planillas fuente, el archivo lo
-  prepararía un agente o una persona a partir de evidencia (fotos de placa, informes). Definir
-  si es JSON, CSV o ambos al cerrar la fase 1.
+  prepararía un agente o una persona a partir de evidencia (fotos de placa, informes). Propuesta:
+  JSON con `_id` y solo los campos a cambiar, para `update` masivo; CSV de 16 columnas compatible
+  con la UI solo para `import` de equipos nuevos.
+- ¿La importación masiva de la UI (`equipment/import`) crea siempre equipos nuevos o también
+  actualiza existentes? Si solo crea, la actualización masiva será una serie de `PUT` controlados.

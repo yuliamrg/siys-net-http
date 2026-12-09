@@ -131,6 +131,13 @@ logró con Elevare. Se registra en [`docs/equipment-research.md`](docs/equipment
 Criterio de cierre: cada operación tiene un contrato observado y documentado, y la interfaz
 propuesta está aprobada.
 
+Avance:
+
+- [x] Inventario completo de endpoints, ficha técnica, estados, tipos, fotos, archivos,
+      importación y riesgos, deducido del frontend público (2026-12-09).
+- [ ] HAR de solo lectura para confirmar respuestas (pasos en la bitácora).
+- [ ] Aprobar la interfaz `siys equipment ...` propuesta en la bitácora.
+
 ### Fase 2: base Go
 
 Avance (rama `change/fase-2-go-base`, apilada sobre la fase 0):
