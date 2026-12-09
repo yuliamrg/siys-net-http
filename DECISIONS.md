@@ -121,3 +121,14 @@ se marca la anterior como reemplazada. El plan vigente está en [`PLAN.md`](PLAN
 - **Decisión:** no se le pide al usuario grabar HAR. El inventario sale del JavaScript público de
   la web y las respuestas se confirman con lecturas `GET` directas, guardando solo su forma. Las
   escrituras se validan con la propia CLI sobre un equipo de prueba, una por una y con aprobación.
+
+## D-14 — 2026-12-09 — Delegación libre (reemplaza el «Cómo» de D-08)
+
+- **Decidió:** usuario (ADR-0036 del harness, integrado el 2026-12-09).
+- **Decisión:** el trabajo local y reversible se delega libremente con subagentes nativos o
+  `opencode run -m <modelo>`, sin pasar por `workflow-route`/`delegate`. El modelo de la política
+  del harness es una recomendación. Cada worker que escribe trabaja en su propia rama o worktree
+  y su resultado se acepta solo tras revisar el diff y correr las pruebas del proyecto.
+- **Se conservan las fronteras duras:** producción (incluidas las escrituras reales en SIYS),
+  push, `main`, releases, credenciales, configuración global y trabajo ajeno requieren aprobación
+  humana explícita.
