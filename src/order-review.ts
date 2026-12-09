@@ -5,6 +5,7 @@ import { fetchApiJson, sendApiJson } from './api.js';
 import { getAuthenticatedToken, loginDirect } from './auth.js';
 import { ensureDir, timestamp } from './utils.js';
 import { readJsonFile } from './json-file.js';
+import { CliError } from './errors.js';
 
 type JsonRecord = Record<string, unknown>;
 type EntityType = 'maintenance' | 'task' | 'activity';
@@ -226,16 +227,15 @@ function string(value: unknown): string | undefined { return typeof value === 's
 function bool(value: unknown, label: string): boolean { if (typeof value !== 'boolean') throw new Error(`${label} debe ser booleano.`); return value; }
 function equal(a: unknown, b: unknown): boolean { return JSON.stringify(a) === JSON.stringify(b); }
 function equalFieldValue(a: unknown, b: unknown): boolean { return (a === null && b === undefined) || (a === undefined && b === null) || equal(a, b); }
-function isAuthError(error: unknown): boolean { return error instanceof Error && /\b(401|403)\b/.test(error.message); }
-function isNotFound(error: unknown): boolean { return error instanceof Error && /\b404\b/.test(error.message); }
-function errorCode(error: unknown): string | undefined { return error && typeof error === 'object' ? (error as { code?: string }).code : undefined; }
-function isTimeout(error: unknown): boolean { return error instanceof Error && error.message.includes('Tiempo de espera al escribir'); }
+// Las decisiones de reconciliación se basan en el código y el estado HTTP
+// tipados de CliError, nunca en el texto del mensaje.
+function isAuthError(error: unknown): boolean { return error instanceof CliError && error.category === 'auth'; }
+function isNotFound(error: unknown): boolean { return error instanceof CliError && error.httpStatus === 404; }
 /** Una escritura cuyo resultado no puede deducirse solo de la respuesta HTTP. */
 function isAmbiguousWrite(error: unknown): boolean {
-  const code = errorCode(error);
-  if (code === 'timeout' || code === 'transport_error' || code === 'invalid_response') return true;
-  if (code === 'http_error' && error instanceof Error && /\b5\d\d\b/.test(error.message)) return true;
-  return isTimeout(error);
+  if (!(error instanceof CliError)) return false;
+  if (error.code === 'timeout' || error.code === 'transport_error' || error.code === 'invalid_response') return true;
+  return error.code === 'http_error' && error.httpStatus !== undefined && error.httpStatus >= 500;
 }
 function idOf(value: unknown): string | undefined { return string(value) ?? (value && typeof value === 'object' ? string((value as JsonRecord)._id) : undefined); }
 function getPath(value: unknown, fieldPath: string): unknown { return fieldPath.split('.').reduce<unknown>((current, key) => current && typeof current === 'object' ? (current as JsonRecord)[key] : undefined, value); }

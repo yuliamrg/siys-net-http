@@ -10,8 +10,14 @@ const EXIT_CODES: Record<ErrorCategory, number> = {
   cancelled: 130,
 };
 
+export interface CliErrorOptions extends ErrorOptions {
+  /** Estado HTTP de la respuesta que originó el error, cuando existe. */
+  httpStatus?: number;
+}
+
 export class CliError extends Error {
   readonly exitCode: number;
+  readonly httpStatus?: number;
 
   constructor(
     message: string,
@@ -20,11 +26,12 @@ export class CliError extends Error {
     readonly operation?: string,
     readonly requestId?: string,
     readonly retryable = false,
-    options?: ErrorOptions,
+    options?: CliErrorOptions,
   ) {
     super(message, options);
     this.name = 'CliError';
     this.exitCode = EXIT_CODES[category];
+    this.httpStatus = options?.httpStatus;
   }
 }
 
