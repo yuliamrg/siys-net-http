@@ -217,9 +217,9 @@ Campos de salida de los que dependen los consumidores:
 
 ## Riesgos abiertos
 
-- `npm audit` marca `unzipper` (dependencia de `exceljs`) como alto. Existía antes de 0.7.0 y la
-  integración continua lo reporta. Desaparece con la migración; mientras tanto, evaluar si
-  `exceljs` tiene una versión corregida.
+- ~~`npm audit` marca `unzipper` como alto~~: resuelto en 0.8.0 con `overrides` a `^0.12.5`.
+  Queda un aviso moderado de `glob` (vía `archiver`, también de `exceljs`) que no bloquea la
+  integración continua y desaparece con la migración.
 - La API móvil se documentó solo por HTTP; hay que confirmar si existe HTTPS antes de portarla.
 - La paridad del esquema SQLite entre TypeScript y Go debe probarse antes de que ambos escriban
   en la misma caché.

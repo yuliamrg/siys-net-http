@@ -14,6 +14,10 @@ Todos los cambios relevantes de este proyecto se documentan aquí. Mientras la C
 - El runner de pruebas escribe sus artefactos en el temporal del sistema; las pruebas ya no dejan `test-results/` en el repositorio.
 - La documentación construye las rutas de OneDrive desde la variable de entorno `%OneDriveCommercial%` en lugar de una ruta fija con el nombre del usuario.
 
+### Seguridad
+
+- `unzipper`, dependencia de `exceljs`, se fuerza a `^0.12.5` mediante `overrides` para corregir GHSA-2756-j7rr-9464 (Zip Slip). La CLI solo escribe XLSX, no los lee.
+
 ## [0.7.0] - 2026-12-09
 
 ### Eliminado
