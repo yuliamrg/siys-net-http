@@ -1,0 +1,4 @@
+# gofmt exige LF; evita falsos positivos en checkouts de Windows con autocrlf.
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
