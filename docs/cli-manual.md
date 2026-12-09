@@ -17,7 +17,7 @@ Para mantener el proyecto limpio, usa preferiblemente una carpeta temporal fuera
 siys download --module all --format xlsx --out-dir "$env:TEMP\siys-net-http-exports"
 ```
 
-Las exportaciones pueden existir localmente, pero nunca deben versionarse. Las ordenes, snapshots, evidencias, revisiones y auditorias son persistentes y deben guardarse exclusivamente en `C:\Users\CoordServicio\OneDrive - Siys\ordenes-siys`.
+Las exportaciones pueden existir localmente, pero nunca deben versionarse. Las ordenes, snapshots, evidencias, revisiones y auditorias son persistentes y deben guardarse exclusivamente en `%OneDriveCommercial%\ordenes-siys`.
 
 ## Modulos Disponibles
 
@@ -38,14 +38,13 @@ Las exportaciones pueden existir localmente, pero nunca deben versionarse. Las o
 | Excel | `xlsx` | Revision manual y analisis operativo. |
 | JSON | `json` | Integracion con scripts o aplicaciones. |
 | CSV | `csv` | Carga en hojas de calculo o herramientas BI. |
-| Parquet | `parquet` | Procesos analiticos y almacenamiento tabular. |
 
 ## Opciones de `download`
 
 | Opcion | Descripcion |
 | --- | --- |
 | `--module <value>` | `all`, `orders`, `quotes`, `clients`, `equipment`. Se puede repetir o separar por coma. Default: `all`. |
-| `--format <value>` | `json`, `csv`, `xlsx`, `parquet`. Se puede repetir o separar por coma. Default: `xlsx`. |
+| `--format <value>` | `json`, `csv`, `xlsx`. Se puede repetir o separar por coma. Default: `xlsx`. |
 | `--out-dir <dir>` | Carpeta destino cuando se generan uno o varios archivos. Default: `exports`. |
 | `--output <file>` | Archivo exacto de salida. Solo valido con un modulo y un formato. |
 | `--param <key=value>` | Filtro observado en SIYS. Solo valido con un modulo. Se puede repetir. |
@@ -77,12 +76,6 @@ Descargar varios modulos y formatos:
 
 ```powershell
 siys download --module orders,quotes --format json,csv --out-dir data
-```
-
-Descargar equipos en Parquet:
-
-```powershell
-siys download --module equipment --format parquet --out-dir warehouse
 ```
 
 Generar salida legible por otra aplicacion:

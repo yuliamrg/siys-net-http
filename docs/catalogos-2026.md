@@ -31,7 +31,7 @@ Las filas de `sites` y `equipment` incluyen `_customerId`. No se debe convertir 
 
 El libro publicado de referencia es:
 
-`C:\Users\CoordServicio\OneDrive - Siys\Referencias\SIYS\Catalogo_SIYS_2026.xlsx`
+`%OneDriveCommercial%\Referencias\SIYS\Catalogo_SIYS_2026.xlsx`
 
 Se trata como documento nuevo/versionado. No se modifica `Base_operativa_HVAC_SIYS.xlsx` para almacenar este catálogo. Antes de publicar se clasifica la ruta, se hace preflight, se valida el libro y se publica con política `Version`.
 

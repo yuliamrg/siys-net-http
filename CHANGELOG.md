@@ -2,6 +2,37 @@
 
 Todos los cambios relevantes de este proyecto se documentan aquí. Mientras la CLI permanezca en `0.x`, una versión minor puede ajustar contratos visibles; cada ajuste se documentará antes del release.
 
+## [0.8.0] - 2026-12-09
+
+### Eliminado
+
+- Se retiraron los comandos de diagnóstico con navegador `capture`, `explore` e `inventory`, junto con `docs/diagnostics.md`, `artifacts/endpoint-inventory.json` y el código que solo ellos usaban (`isAllowedRequest`, `parseBody`, `redactUrl`, `moduleLabels` y las rutas `private/captures` y `private/responses`). El descubrimiento de endpoints se hará importando grabaciones HAR en la versión Go (D-03).
+- Los scripts npm `capture`, `explore` e `inventory`. `@playwright/test` se conserva como runner de pruebas.
+
+### Cambiado
+
+- El runner de pruebas escribe sus artefactos en el temporal del sistema; las pruebas ya no dejan `test-results/` en el repositorio.
+- La documentación construye las rutas de OneDrive desde la variable de entorno `%OneDriveCommercial%` en lugar de una ruta fija con el nombre del usuario.
+
+### Seguridad
+
+- `unzipper`, dependencia de `exceljs`, se fuerza a `^0.12.5` mediante `overrides` para corregir GHSA-2756-j7rr-9464 (Zip Slip). La CLI solo escribe XLSX, no los lee.
+
+## [0.7.0] - 2026-12-09
+
+### Eliminado
+
+- Se retiró el formato `parquet` de `download` y la dependencia `parquetjs-lite`. `--format parquet` ahora falla con un error de uso. Los formatos disponibles son `json`, `csv` y `xlsx`.
+
+### Corregido
+
+- `order apply-review` decide la reconciliación de escrituras (autenticación, 404 y respuestas ambiguas por timeout, transporte o 5xx) por el código y el estado HTTP tipados de `CliError`, no por el texto del mensaje. `CliError` expone ahora `httpStatus`.
+- Se restauró `artifacts/endpoint-inventory.json`, que una corrida de `inventory` había dejado vacío.
+
+### Proyecto
+
+- Se agregan `PLAN.md` (migración a Go y módulo completo de equipos), `DECISIONS.md` y `docs/equipment-research.md`. Desde esta versión el código TypeScript solo recibe correcciones de riesgo.
+
 ## [0.6.0] - 2026-12-02
 
 ### Añadido

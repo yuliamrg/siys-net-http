@@ -1,6 +1,6 @@
 {
   "name": "siys-explorer",
-  "version": "0.6.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "Exploracion autorizada y exportacion de datos de SIYS.",
@@ -13,9 +13,6 @@
   "scripts": {
     "login": "tsx src/cli.ts login",
     "download": "tsx src/cli.ts download",
-    "capture": "tsx src/cli.ts capture",
-    "explore": "tsx src/cli.ts explore",
-    "inventory": "tsx src/cli.ts inventory",
     "export": "tsx src/cli.ts download",
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",
@@ -27,8 +24,7 @@
     "better-sqlite3": "^12.4.1",
     "commander": "^14.0.2",
     "dotenv": "^17.2.3",
-    "exceljs": "^4.4.0",
-    "parquetjs-lite": "^0.8.7"
+    "exceljs": "^4.4.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -41,7 +37,7 @@
     "typescript-eslint": "8.65.0"
   },
   "overrides": {
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "unzipper": "^0.12.5"
   }
 }
-

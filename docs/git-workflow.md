@@ -65,7 +65,7 @@ No usar `git reset --hard` ni `git checkout --` sobre un árbol compartido: pued
 
 ## Qué no se versiona
 
-`.env`, `private/`, `.playwright-cli/` y `.wacli/` pueden contener credenciales o sesiones. Los snapshots, evidencias, revisiones y auditorías de órdenes deben quedar en `C:\Users\CoordServicio\OneDrive - Siys\ordenes-siys`, no en el repositorio ni en commits de código.
+`.env`, `private/`, `.playwright-cli/` y `.wacli/` pueden contener credenciales o sesiones. Los snapshots, evidencias, revisiones y auditorías de órdenes deben quedar en `%OneDriveCommercial%\ordenes-siys`, no en el repositorio ni en commits de código.
 
 ## Skills globales
 

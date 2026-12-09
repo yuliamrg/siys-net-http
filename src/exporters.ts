@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import ExcelJS from 'exceljs';
-import parquet from 'parquetjs-lite';
 import type { ExportFormat } from './types.js';
 import { ensureDir } from './utils.js';
 
@@ -48,24 +47,11 @@ export async function exportRows(
     await fs.writeFile(outputFile, `\uFEFF${lines.join('\r\n')}\r\n`, 'utf8');
     return;
   }
-  if (format === 'xlsx') {
-    const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('Datos');
-    sheet.columns = columns.map((column) => ({ header: column, key: column, width: Math.min(Math.max(column.length + 2, 12), 40) }));
-    for (const row of flatRows) sheet.addRow(row);
-    sheet.views = [{ state: 'frozen', ySplit: 1 }];
-    sheet.autoFilter = { from: 'A1', to: `${sheet.getColumn(columns.length || 1).letter}1` };
-    await workbook.xlsx.writeFile(outputFile);
-    return;
-  }
-
-  const schema = new parquet.ParquetSchema(Object.fromEntries(columns.map((column) => [column, { type: 'UTF8', optional: true }])));
-  const writer = await parquet.ParquetWriter.openFile(schema, outputFile);
-  try {
-    for (const row of flatRows) {
-      await writer.appendRow(Object.fromEntries(columns.map((column) => [column, row[column] == null ? undefined : String(row[column])])));
-    }
-  } finally {
-    await writer.close();
-  }
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet('Datos');
+  sheet.columns = columns.map((column) => ({ header: column, key: column, width: Math.min(Math.max(column.length + 2, 12), 40) }));
+  for (const row of flatRows) sheet.addRow(row);
+  sheet.views = [{ state: 'frozen', ySplit: 1 }];
+  sheet.autoFilter = { from: 'A1', to: `${sheet.getColumn(columns.length || 1).letter}1` };
+  await workbook.xlsx.writeFile(outputFile);
 }

@@ -1,6 +1,6 @@
 # SIYS HTTP Downloader
 
-CLI para descargar informacion de SIYS por HTTP directo en formatos de analisis: JSON, CSV, XLSX y Parquet.
+CLI para descargar informacion de SIYS por HTTP directo en formatos de analisis: JSON, CSV y XLSX.
 
 El flujo operativo no usa navegador. La UI de SIYS queda solo como respaldo para diagnostico o descubrimiento de endpoints.
 
@@ -19,7 +19,7 @@ siys cache search users --text "Yuliam Rivera"
 
 La skill global `$siys-cli` documenta el uso operativo de este comando desde cualquier carpeta, incluidos filtros, inspección de órdenes y la integración con `$mejorar-ordenes-siys-net`.
 
-Las ordenes, snapshots, evidencias, revisiones y auditorias se guardan fuera del repositorio, exclusivamente en `C:\Users\CoordServicio\OneDrive - Siys\ordenes-siys`.
+Las ordenes, snapshots, evidencias, revisiones y auditorias se guardan fuera del repositorio, exclusivamente en `%OneDriveCommercial%\ordenes-siys`.
 
 Las exportaciones son salidas generadas y temporales. Para mantener limpio el proyecto, usa preferiblemente una carpeta temporal fuera del repositorio:
 
@@ -39,13 +39,15 @@ Si se usa `exports/` dentro del proyecto, esa carpeta debe permanecer ignorada y
 | [Catálogo local SQLite](docs/catalog-cache.md) | Frescura, actualización y búsqueda local de registros descargados y respuestas JSON GET archivadas. |
 | [Integracion con otras aplicaciones](docs/integration.md) | Como ejecutar la CLI desde otros procesos y consumir la salida `--json`. |
 | [Seguridad y datos locales](docs/security-and-storage.md) | Manejo de credenciales, token, archivos temporales y carpetas no versionadas. |
-| [Comandos de diagnostico](docs/diagnostics.md) | Uso de `capture`, `explore` e `inventory` cuando sea necesario revisar SIYS. |
 | [Informe tecnico](docs/technical-findings.md) | Arquitectura observada, endpoints, autenticacion y hallazgos de exploracion. |
 | [Investigación para crear órdenes](docs/order-creation-research.md) | Contrato HTTP observado, validaciones, riesgos y diseño propuesto para `order create`. |
 | [Creación manual segura de órdenes](docs/order-create.md) | Esquema, simulación, contrato, confirmación, auditoría y verificación de `order create`. |
 | [Inspeccion interna de cotizaciones](docs/quote-inspection.md) | Articulos, desgloses, calculos, historial y saneamiento de cotizaciones. |
 | [Estructura del informe de orden](docs/order-report-structure.md) | Relacion entre la orden, mantenimientos, actividades, fotografias y el PDF de servicio. |
 | [Aplicación segura de revisiones](docs/order-review-write-contract.md) | Simulación, confirmación, contratos HTTP y auditoría para mejorar textos de órdenes. |
+| [Plan del proyecto](PLAN.md) | Migración a Go, módulo completo de equipos, fases y contrato a preservar. |
+| [Decisiones](DECISIONS.md) | Registro fechado de decisiones de rumbo. |
+| [Investigación de equipos](docs/equipment-research.md) | Lo conocido y lo pendiente de observar del módulo de equipos. |
 
 ## Comandos Principales
 

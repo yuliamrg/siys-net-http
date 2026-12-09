@@ -26,10 +26,10 @@ function requestIdOf(response: Response): string | undefined {
 function httpError(response: HttpResponse, operation: string): CliError {
   const suffix = response.requestId ? ` Solicitud: ${response.requestId}.` : '';
   if (response.status === 401 || response.status === 403) {
-    return new CliError(`SIYS rechazó la autenticación o autorización (HTTP ${response.status}).${suffix}`, 'auth', response.status === 401 ? 'unauthorized' : 'forbidden', operation, response.requestId);
+    return new CliError(`SIYS rechazó la autenticación o autorización (HTTP ${response.status}).${suffix}`, 'auth', response.status === 401 ? 'unauthorized' : 'forbidden', operation, response.requestId, false, { httpStatus: response.status });
   }
   const retryable = response.status === 429 || response.status >= 500;
-  return new CliError(`El servicio respondió HTTP ${response.status} ${response.statusText} durante ${operation}.${suffix}`, 'network', response.status === 429 ? 'rate_limited' : 'http_error', operation, response.requestId, retryable);
+  return new CliError(`El servicio respondió HTTP ${response.status} ${response.statusText} durante ${operation}.${suffix}`, 'network', response.status === 429 ? 'rate_limited' : 'http_error', operation, response.requestId, retryable, { httpStatus: response.status });
 }
 
 export async function requestHttp(url: string | URL, options: HttpRequestOptions): Promise<HttpResponse> {

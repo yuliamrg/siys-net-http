@@ -9,11 +9,9 @@ La CLI trabaja con informacion sensible. Estas reglas evitan subir credenciales,
 | `.env` | Credenciales, URLs y token opcional. | No |
 | `private/storage-state.json` | Token vigente guardado por login HTTP. | No |
 | `private/endpoints.json` | Override local de endpoints observados. | No |
-| `private/captures/` | Capturas privadas de exploracion. | No |
-| `private/responses/` | Respuestas privadas de API. | No |
 | `exports/` | Datos descargados de SIYS. | No |
 | `%LOCALAPPDATA%\SIYS\cache\*.sqlite3` | Catálogo local con registros personales y comerciales y respuestas JSON GET saneadas; no guarda contraseñas, tokens ni credenciales. | No |
-| `C:\Users\CoordServicio\OneDrive - Siys\ordenes-siys\` | Snapshots, evidencia, revisiones y auditorias de ordenes. | No |
+| `%OneDriveCommercial%\ordenes-siys\` | Snapshots, evidencia, revisiones y auditorias de ordenes. | No |
 
 Estas rutas estan cubiertas por `.gitignore`.
 
@@ -30,8 +28,10 @@ Usa `siys cache status` para ver la ruta y frescura. Para buscar sin red, `siys 
 El proyecto no conserva carpetas de ordenes. Las ordenes y sus artefactos deben guardarse exclusivamente en:
 
 ```text
-C:\Users\CoordServicio\OneDrive - Siys\ordenes-siys
+%OneDriveCommercial%\ordenes-siys
 ```
+
+`%OneDriveCommercial%` es la variable de entorno de usuario con la carpeta raíz del OneDrive empresarial. Windows cambió esa ubicación en una actualización, así que todas las rutas de OneDrive se construyen a partir de la variable y nunca se escriben con el nombre del usuario o la carpeta física.
 
 No crear nuevas carpetas de ordenes dentro del repositorio. Al inspeccionar o mejorar una orden, usar una subcarpeta identificada por codigo, sede y fecha dentro de la biblioteca de OneDrive.
 
@@ -61,14 +61,7 @@ siys download --module all --format xlsx
 
 ## UI y Navegador
 
-El flujo normal no usa navegador. Los comandos con navegador solo deben usarse para diagnostico:
-
-```powershell
-siys capture
-siys explore
-```
-
-Durante navegacion de diagnostico, el proyecto bloquea metodos potencialmente mutantes salvo el login requerido.
+El flujo normal no usa navegador. Los comandos `capture`, `explore` e `inventory`, que abrían Chromium para diagnosticar SIYS, se retiraron en 0.8.0.
 
 ## Exportaciones
 
@@ -80,7 +73,7 @@ Ejemplo recomendado:
 siys download --module all --format xlsx --out-dir "$env:TEMP\siys-net-http-exports"
 ```
 
-Si se usa `exports/` dentro del proyecto, esa carpeta esta ignorada y nunca debe versionarse. Las ordenes, snapshots, evidencias, revisiones y auditorias no son exportaciones temporales: deben guardarse exclusivamente en `C:\Users\CoordServicio\OneDrive - Siys\ordenes-siys`.
+Si se usa `exports/` dentro del proyecto, esa carpeta esta ignorada y nunca debe versionarse. Las ordenes, snapshots, evidencias, revisiones y auditorias no son exportaciones temporales: deben guardarse exclusivamente en `%OneDriveCommercial%\ordenes-siys`.
 
 ## Validación de configuración
 

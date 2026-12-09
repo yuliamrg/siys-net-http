@@ -1,5 +1,11 @@
 # Instrucciones del proyecto
 
+## Rumbo del proyecto
+
+- El proyecto migra a Go y amplía el módulo de equipos. Antes de cualquier cambio estructural, lee `PLAN.md` y `DECISIONS.md`; si una decisión cambia, regístrala en `DECISIONS.md` y actualiza `PLAN.md`.
+- El código TypeScript está congelado: solo correcciones de riesgo. Las funciones nuevas, incluido equipos, se escriben en Go.
+- Las validaciones en producción de escrituras de equipos se hacen sobre Coopidrogas Barranquilla mientras D-05 siga vigente.
+
 ## Catálogo local de SIYS
 
 - Antes de implementar otra consulta tabular de los módulos `orders`, `quotes`, `clients`, `users`, `sites` o `equipment`, reutiliza la infraestructura en `src/cache.ts`; evita crear un segundo almacén local.

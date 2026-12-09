@@ -4,7 +4,7 @@
 
 Antes de habilitar una ruta de escritura, capturar una edición equivalente en SIYS y validar manualmente el método, URL y cuerpo. Guardar el resultado en una ruta privada; la CLI no trae un contrato activo ni adivina endpoints.
 
-Para capturar sin modificar producción, ejecutar `siys capture`, abrir una orden de prueba, editar un único campo existente e intentar guardar. El guard de captura aborta la solicitud mutante pero conserva en `private/captures/` la URL, método y cuerpo saneado que la app intentó enviar. Confirmar el contrato contra el equipo de SI&S antes de habilitarlo.
+Para capturar sin modificar producción, abre una orden de prueba en SIYS, edita un único campo existente e intenta guardar observando el tráfico en las herramientas de desarrollo del navegador. La CLI ya no registra capturas locales; solo consume el contrato saneado que confirmes contra el equipo de SI&S antes de habilitarlo.
 
 ## Contrato local
 
