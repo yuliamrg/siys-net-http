@@ -57,9 +57,13 @@ func Delete(env Env, id string, flags DeleteFlags) (mutation.Operation, error) {
 					if isNotFound(err) {
 						return mutation.Check{Verdict: mutation.Applied, Details: map[string]any{"detail": "404"}}, nil
 					}
-					return mutation.Check{}, err
-				}
-				if raw == nil {
+					// SIYS responde a un equipo inexistente con HTTP 500 («Cannot read properties of
+					// null»), no con 404 (observado el 2026-12-11). Ante cualquier error del detalle,
+					// la lista de la sede decide.
+					if subsidiary == "" {
+						return mutation.Check{}, err
+					}
+				} else if raw == nil {
 					return mutation.Check{Verdict: mutation.Applied, Details: map[string]any{"detail": "vacío"}}, nil
 				}
 				if subsidiary == "" {

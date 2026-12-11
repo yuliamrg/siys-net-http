@@ -361,3 +361,17 @@ func TestFileAddAndRemove(t *testing.T) {
 		t.Fatalf("exit %d %s", code, stdout)
 	}
 }
+
+// SIYS responde al detalle de un equipo borrado con HTTP 500, no con 404 (observado en
+// producción el 2026-12-11); la lista de la sede debe confirmar el borrado.
+func TestDeleteVerifiesThroughListWhenDetailFailsWith500(t *testing.T) {
+	_, w := authedWorld(t)
+	w.readFailsAfterWrite["/api/equipment/"+equipmentID+"/detail"] = true
+	stdout, stderr, code := run(t, "equipment", "delete", equipmentID, "--confirm", "--i-understand-delete", "--json")
+	if code != 0 {
+		t.Fatalf("exit %d: %s\n%s", code, stderr, stdout)
+	}
+	if item := itemsOf(decodeResult(t, stdout))[0]; item["status"] != "completed" {
+		t.Fatalf("%v", item)
+	}
+}
