@@ -213,7 +213,7 @@ Calidad de datos en Regional Barranquilla (lo que la actualización masiva debe 
 
 Con autorización del usuario (D-15) se crearon en Metroparque los 9 equipos reales de la
 cotización C20261119 y se probaron todas las escrituras sobre dos equipos de prueba, que se
-borraron al final. Auditorías en `%LOCALAPPDATA%\SIYSudit\`.
+borraron al final. Auditorías en `%LOCALAPPDATA%\SIYS\audit\`.
 
 | Operación | Resultado | Hallazgo del servidor |
 |---|---|---|
