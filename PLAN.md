@@ -104,10 +104,11 @@ Las fases 1 y 2 pueden avanzar en paralelo.
       `git fetch`.
 - [x] Rutas de OneDrive en la documentación construidas desde `%OneDriveCommercial%` (D-10).
 - [x] El runner de pruebas escribe en el temporal del sistema; el repositorio queda limpio (D-11).
-- [ ] **Actualizar la skill `siys-cli` del harness** para 0.8.0: quitar `--format parquet`,
+- [x] **Actualizar la skill `siys-cli` del harness** para 0.8.0: quitar `--format parquet`,
       `capture`, `explore` e `inventory` de su documentación y de `test_skill_contracts.py`
       (hoy esa prueba falla contra 0.8.0). Se hace en el repositorio del harness, con su flujo
       de lifecycle de skills, después del merge de este PR.
+      Hecho en siys-ai-harness#125 y proyectado a Claude, Codex y OpenCode (2026-12-11).
 
 ### Fase 1: investigación de equipos (solo lectura)
 

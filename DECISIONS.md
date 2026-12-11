@@ -132,3 +132,16 @@ se marca la anterior como reemplazada. El plan vigente está en [`PLAN.md`](PLAN
 - **Se conservan las fronteras duras:** producción (incluidas las escrituras reales en SIYS),
   push, `main`, releases, credenciales, configuración global y trabajo ajeno requieren aprobación
   humana explícita.
+
+## D-15 — 2026-12-11 — Pruebas de escritura de equipos en Metroparque (reemplaza la sede de D-05)
+
+- **Decidió:** usuario.
+- **Decisión:** las escrituras de equipos se prueban en la sede **Metroparque** de Coopidrogas
+  (Barranquilla), que tenía 0 equipos. Se crean ahí sus 9 equipos reales tomados de la cotización
+  **C20261119** «correctivos metroparque»: torre de enfriamiento, mini split 1 a 3, paquetes 4, 5
+  y 7 y motobombas 1 y 2. El usuario autorizó probar todas las funciones de escritura.
+- **Regla:** los equipos reales quedan creados; las pruebas destructivas (borrar, importar de
+  prueba, fotos y archivos) se hacen sobre equipos o adjuntos creados solo para la prueba y se
+  revierten al terminar.
+- **Datos pendientes:** la cotización no dice el subtipo de los paquetes (condensado por aire o
+  por agua) ni de las motobombas (dual o sencilla); quedan vacíos hasta tener el dato.
