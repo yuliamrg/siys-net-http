@@ -137,18 +137,19 @@ func EquipmentHistory(w io.Writer, items []map[string]any) {
 	rows := make([][]string, 0, len(items))
 	for _, m := range items {
 		state := equipment.MaintenanceStateLabel(equipment.Text(m, "equipmentState"))
+		// Columnas confirmadas con la respuesta real de maintenance/by-filter y con la pestaña
+		// «Mantenimientos» de la hoja de vida en la web de SIYS.
 		rows = append(rows, []string{
-			Cell(equipment.Text(m, "_id"), 24),
+			Cell(equipment.Text(m, "consecutive"), 10),
 			Cell(equipment.Text(m, "start"), 24),
 			Cell(equipment.Text(m, "end"), 24),
-			Cell(equipment.Text(m, "status"), 8),
 			Cell(state, 24),
 			Cell(equipment.Ref(m["user"]), 24),
 			Cell(equipment.Text(m, "observations"), 60),
 		})
 	}
 	if len(rows) > 0 {
-		Table(w, []string{"ID", "INICIO", "FIN", "ESTADO MANT.", "ESTADO EQUIPO", "TÉCNICO", "OBSERVACIONES"}, rows)
+		Table(w, []string{"CONSECUTIVO", "INICIO", "FIN", "ESTADO EQUIPO", "TÉCNICO", "OBSERVACIONES"}, rows)
 	}
 	fmt.Fprintf(w, "Total: %s\n", plural(len(items), "mantenimiento", "mantenimientos"))
 }

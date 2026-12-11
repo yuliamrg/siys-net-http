@@ -135,12 +135,12 @@ func TestEquipmentShowJSON(t *testing.T) {
 
 func TestEquipmentHistory(t *testing.T) {
 	f, _ := authedSession(t)
-	f.Routes["/api/maintenance/by-filter"] = `[{"_id":"m1","start":"2026-03-01T08:00:00Z","end":"2026-03-01T10:00:00Z","status":2,"equipmentState":1,"user":{"_id":"u1","name":"Técnico Uno"},"observations":"Limpieza completa"}]`
+	f.Routes["/api/maintenance/by-filter"] = `[{"_id":"m1","consecutive":59893,"start":"2026-03-01T08:00:00Z","end":"2026-03-01T10:00:00Z","status":2,"equipmentState":1,"user":{"_id":"u1","name":"Técnico Uno"},"observations":"Limpieza completa"}]`
 	stdout, stderr, code := run(t, "equipment", "history", equipmentID, "--start", "2026-01-01", "--end", "2026-06-30")
 	if code != 0 {
 		t.Fatalf("exit %d: %s", code, stderr)
 	}
-	for _, want := range []string{"m1", "2026-03-01T08:00:00Z", "Operando", "Técnico Uno", "Limpieza completa", "Total: 1 mantenimiento"} {
+	for _, want := range []string{"59893", "2026-03-01T08:00:00Z", "Operando", "Técnico Uno", "Limpieza completa", "Total: 1 mantenimiento"} {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("falta %q en:\n%s", want, stdout)
 		}
