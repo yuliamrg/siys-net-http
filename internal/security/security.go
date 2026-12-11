@@ -1,7 +1,11 @@
 // Package security redacta secretos antes de exportar o persistir datos (src/security.ts).
 package security
 
-import "regexp"
+import (
+	"bytes"
+	"encoding/json"
+	"regexp"
+)
 
 const redacted = "[REDACTED]"
 
@@ -37,4 +41,22 @@ func Redact(value any) any {
 	default:
 		return value
 	}
+}
+
+// RedactJSON pasa value por una ronda JSON (sin escapar <, > ni &) para que Redact vea
+// mapas y listas genéricos cualquiera sea el tipo de entrada, y devuelve la copia redactada.
+func RedactJSON(value any) (any, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(value); err != nil {
+		return nil, err
+	}
+	dec := json.NewDecoder(&buf)
+	dec.UseNumber()
+	var generic any
+	if err := dec.Decode(&generic); err != nil {
+		return nil, err
+	}
+	return Redact(generic), nil
 }

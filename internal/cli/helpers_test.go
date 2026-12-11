@@ -30,6 +30,10 @@ type fakeSIYS struct {
 	Valid    string // token aceptado en la cabecera authentication
 	DenyAll  bool   // rechaza todo GET con 401
 	Routes   map[string]string
+	AuditDir string // SIYS_AUDIT_DIR de la prueba
+	// Custom atiende rutas con estado (escrituras); devuelve true si respondió. Se llama con el
+	// token ya validado y con el candado tomado.
+	Custom func(w http.ResponseWriter, r *http.Request) bool
 }
 
 func testJWT(exp int64) string {
@@ -52,6 +56,8 @@ func newFake(t *testing.T) (*fakeSIYS, string, string) {
 	cacheDir := filepath.Join(t.TempDir(), "cache")
 	t.Setenv("SIYS_CONFIG_DIR", configDir)
 	t.Setenv("SIYS_CACHE_DIR", cacheDir)
+	f.AuditDir = filepath.Join(t.TempDir(), "audit")
+	t.Setenv("SIYS_AUDIT_DIR", f.AuditDir)
 	t.Setenv("SIYS_API_URL", f.URL+"/api")
 	t.Setenv("SIYS_LOGIN_URL", f.URL+"/login")
 	for _, name := range []string{"SIYS_TOKEN", "SIYS_EMAIL", "SIYS_PASSWORD", "SIYS_CACHE_PROFILE", "SIYS_BASE_URL", "SIYS_HTTP_TIMEOUT_MS"} {
@@ -77,6 +83,9 @@ func (f *fakeSIYS) handle(w http.ResponseWriter, r *http.Request) {
 	}
 	if f.DenyAll || r.Header.Get("authentication") != "Bearer "+f.Valid || r.Header.Get("accept") != "application/json" {
 		http.Error(w, "no autorizado", http.StatusUnauthorized)
+		return
+	}
+	if f.Custom != nil && f.Custom(w, r) {
 		return
 	}
 	body, ok := f.Routes[r.URL.Path]

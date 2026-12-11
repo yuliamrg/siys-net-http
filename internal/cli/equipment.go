@@ -11,9 +11,10 @@ import (
 func newEquipmentCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "equipment",
-		Short: "Consulta equipos de SIYS (solo lectura).",
+		Short: "Consulta y modifica equipos de SIYS (las escrituras simulan salvo --confirm).",
 	}
 	cmd.AddCommand(newEquipmentListCmd(), newEquipmentShowCmd(), newEquipmentHistoryCmd(), newEquipmentTypesCmd())
+	cmd.AddCommand(newEquipmentWriteCmds()...)
 	return cmd
 }
 
