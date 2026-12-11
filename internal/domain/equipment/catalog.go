@@ -146,10 +146,10 @@ func resolveByName(list []map[string]any, what, nameKey, input string) (string, 
 		}
 		return "", nil, clierr.Newf(clierr.Usage, "equipment.catalog.unknown", "El _id %s no existe en el catálogo de %s.", input, what)
 	}
-	want := Fold(input)
+	want := CatalogKey(input)
 	var matches []map[string]any
 	for _, item := range list {
-		if Fold(Text(item, nameKey)) == want {
+		if CatalogKey(Text(item, nameKey)) == want {
 			matches = append(matches, item)
 		}
 	}

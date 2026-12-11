@@ -43,3 +43,11 @@ func Fold(s string) string {
 	}
 	return strings.Trim(strings.Join(strings.Fields(b.String()), " "), " -_")
 }
+
+// CatalogKey es una comparación más laxa para catálogos (tipos, subtipos, refrigerantes):
+// además de Fold, ignora espacios, guiones y guiones bajos internos, para que «R-410A»
+// coincida con «R410A» y «Mini Split» con «MiniSplit». Una coincidencia múltiple sigue
+// siendo un error de ambigüedad en resolveByName.
+func CatalogKey(s string) string {
+	return strings.NewReplacer(" ", "", "-", "", "_", "").Replace(Fold(s))
+}
