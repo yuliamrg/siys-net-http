@@ -31,7 +31,7 @@ func TestImportSimulationAndConfirm(t *testing.T) {
 		t.Fatalf("filas %v", rows)
 	}
 	row := rows[0].(map[string]any)
-	for k, want := range map[string]any{"customer": customerID, "subsidiary": subsidiaryID, "type": typeChilID, "sub_type": subAirID, "refrigerant": "R410A", "location": locationID, "name": "Chiller Uno"} {
+	for k, want := range map[string]any{"customer": customerID, "subsidiary": subsidiaryID, "type": typeChilID, "sub_type": subAirID, "refrigerant": refR410ID, "location": locationID, "name": "Chiller Uno"} {
 		if row[k] != want {
 			t.Errorf("fila[%s] = %v, quiero %v", k, row[k], want)
 		}

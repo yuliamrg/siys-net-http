@@ -69,7 +69,7 @@ func Move(env Env, id, location, father string) (mutation.Operation, error) {
 				}
 				item.Changes = append(item.Changes, mutation.Change{Field: "father", Before: nullable(currentFather), After: father})
 			} else if currentFather != "" {
-				item.Notes = append(item.Notes, "no indicaste --father: se envía null y el servidor podría quitar el padre actual; la verificación lo detecta")
+				item.Notes = append(item.Notes, "se envía father null: el servidor podría quitar el padre actual; la verificación lo detecta")
 			}
 			item.Write = &mutation.Write{Method: "PUT", Path: "equipment/set-location", Body: map[string]any{
 				"location": nullable(location), "equipment": id, "father": nullable(father),

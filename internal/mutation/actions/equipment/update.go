@@ -17,7 +17,9 @@ func Edit(env Env, updates []Update) mutation.Operation {
 		Name:   "equipment-update",
 		Params: map[string]any{"count": len(updates)},
 		Plan: func(ctx context.Context) (mutation.Plan, error) {
-			needTypes, needRefrigerants := false, false
+			// El catálogo de refrigerantes se carga siempre: hace falta para reparar refrigerantes
+			// guardados como texto, que el servidor rechaza en el PUT.
+			needTypes, needRefrigerants := false, true
 			for _, u := range updates {
 				t, r := domain.NeedsCatalog(u.Set)
 				needTypes, needRefrigerants = needTypes || t, needRefrigerants || r
@@ -54,6 +56,9 @@ func (e Env) planUpdate(ctx context.Context, catalog domain.Catalog, u Update) (
 	currentSub, _ := before["sub_type"].(string)
 	resolved, err := catalog.Resolve(u.Set, currentType, currentSub)
 	if err != nil {
+		return mutation.Item{}, err
+	}
+	if err := repairLegacyRefrigerant(catalog, before, resolved); err != nil {
 		return mutation.Item{}, err
 	}
 	if loc, _ := resolved.Fields["location"].(string); loc != "" {
@@ -162,4 +167,28 @@ func verifyUpdated(e Env, id string, before, want map[string]any, changes []muta
 		}
 		return mutation.Check{Verdict: mutation.Unexpected, Reason: reason}, nil
 	}
+}
+
+// repairLegacyRefrigerant corrige el refrigerante guardado como texto (lo deja así la
+// importación masiva de la web). El modelo del servidor lo define como ObjectId, así que un PUT
+// con ese texto falla con CastError. Si el texto existe en el catálogo se reemplaza por su _id;
+// si no existe, se exige indicar refrigerant en set antes de escribir.
+func repairLegacyRefrigerant(catalog domain.Catalog, before map[string]any, resolved domain.Resolved) error {
+	if _, inSet := resolved.Fields["refrigerant"]; inSet {
+		return nil
+	}
+	current, _ := before["refrigerant"].(string)
+	if current == "" || domain.ValidateID("refrigerant", current) == nil {
+		return nil
+	}
+	fixed, err := catalog.Resolve(map[string]any{"refrigerant": current}, "", "")
+	if err != nil {
+		return clierr.Newf(clierr.Usage, "equipment.update.legacy_refrigerant",
+			"El refrigerante guardado «%s» es texto y no existe en el catálogo; SIYS rechaza editar el equipo así. Indica \"refrigerant\" en set con un nombre del catálogo (siys equipment types) o null.", current)
+	}
+	resolved.Fields["refrigerant"] = fixed.Fields["refrigerant"]
+	if resolved.Names != nil {
+		resolved.Names["refrigerant"] = fixed.Names["refrigerant"]
+	}
+	return nil
 }

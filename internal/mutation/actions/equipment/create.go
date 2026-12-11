@@ -41,12 +41,10 @@ func (e Env) prepare(ctx context.Context, subsidiary string, fichas []map[string
 				fields[k] = v
 			}
 		}
-		if forImport {
-			// La UI manda el refrigerante como texto en la importación masiva.
-			if name, ok := resolved.Names["refrigerant"]; ok {
-				fields["refrigerant"] = name
-			}
-		}
+		// La UI manda el refrigerante como texto en la importación masiva, pero el modelo del
+		// servidor lo define como ObjectId: el texto queda guardado y luego hace fallar todo PUT
+		// del equipo (CastError observado el 2026-12-11). Por eso se envía siempre el _id.
+		_ = forImport
 		if loc, _ := fields["location"].(string); loc != "" && !locationChecked[loc] {
 			if err := e.checkLocation(ctx, subsidiary, loc); err != nil {
 				return nil, withContext(err, label)

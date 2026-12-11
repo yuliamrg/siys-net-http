@@ -40,14 +40,13 @@ func TestMoveSimulationAndConfirm(t *testing.T) {
 	}
 }
 
-func TestMoveFatherAndValidation(t *testing.T) {
+func TestMoveLocationAndValidation(t *testing.T) {
 	_, w := authedWorld(t)
 	w.add(t, `{"_id":"`+equipmentB+`","name":"Chiller A","type":{"_id":"`+typeChilID+`","name":"Chiller"},"state":1,"subsidiary":{"_id":"`+subsidiaryID+`","customer":"`+customerID+`"}}`)
 	for name, args := range map[string][]string{
 		"sin destino":        {"equipment", "move", equipmentID, "--confirm"},
 		"locación ajena":     {"equipment", "move", equipmentID, "--location", "5f0000000000000000000999", "--confirm"},
-		"padre inexistente":  {"equipment", "move", equipmentID, "--father", "5f0000000000000000000999", "--confirm"},
-		"padre es el mismo":  {"equipment", "move", equipmentID, "--father", equipmentID, "--confirm"},
+		"--father retirado":  {"equipment", "move", equipmentID, "--father", equipmentB, "--confirm"},
 		"id inválido":        {"equipment", "move", "xx", "--location", locationID, "--confirm"},
 		"locación inválida":  {"equipment", "move", equipmentID, "--location", "zz", "--confirm"},
 		"equipo inexistente": {"equipment", "move", "5f0000000000000000000999", "--location", locationID, "--confirm"},
@@ -59,11 +58,11 @@ func TestMoveFatherAndValidation(t *testing.T) {
 	if len(w.Log) != 0 {
 		t.Fatalf("no debe escribir: %v", w.Log)
 	}
-	_, stderr, code := run(t, "equipment", "move", equipmentID, "--father", equipmentB, "--confirm")
+	_, stderr, code := run(t, "equipment", "move", equipmentID, "--location", locationID, "--confirm")
 	if code != 0 || len(w.Log) != 1 {
 		t.Fatalf("exit %d: %s", code, stderr)
 	}
-	if w.Log[0].Body["father"] != equipmentB || w.Log[0].Body["location"] != nil {
+	if w.Log[0].Body["location"] != locationID || w.Log[0].Body["father"] != nil {
 		t.Fatalf("body %v", w.Log[0].Body)
 	}
 }
@@ -82,7 +81,7 @@ func TestMoveVerificationDetectsServerIgnoringOrClearing(t *testing.T) {
 		w.records[equipmentID]["father"] = map[string]any{"_id": equipmentB}
 		w.fail["PUT /api/equipment/set-location"] = &failure{Side: func(rec map[string]any) { rec["father"] = nil }}
 		stdout, _, code := run(t, "equipment", "move", equipmentID, "--location", locationID, "--confirm")
-		if code != 6 || !strings.Contains(stdout, "no indicaste --father") {
+		if code != 6 || !strings.Contains(stdout, "padre") {
 			t.Fatalf("exit %d\n%s", code, stdout)
 		}
 	})

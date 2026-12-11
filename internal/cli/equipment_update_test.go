@@ -54,7 +54,7 @@ func TestUpdateConfirmSendsFullBodyAndVerifies(t *testing.T) {
 	want := map[string]any{
 		"_id": equipmentID, "subsidiary": subsidiaryID, "customer": customerID,
 		"name": "Evaporadora 1", "type": typeChilID, "sub_type": subAirID, "brand": "Trane", "serial": "S-777",
-		"model": "X1", "capacity": "20100 Btu/h", "refrigerant": "R-410A", "control": "PLC", "supply_zone": "Piso 2", "observations": "obs",
+		"model": "X1", "capacity": "20100 Btu/h", "refrigerant": refR410ID, "control": "PLC", "supply_zone": "Piso 2", "observations": "obs",
 		"state": float64(1), "valid": false, "instalacion": float64(2019), "plate_phases": float64(1),
 	}
 	for k, v := range want {
@@ -78,6 +78,8 @@ func TestUpdateConfirmSendsFullBodyAndVerifies(t *testing.T) {
 
 func TestUpdateAlreadyApplied(t *testing.T) {
 	_, w := authedWorld(t)
+	// Con el refrigerante ya guardado como _id no hay nada que reparar.
+	w.records[equipmentID]["refrigerant"] = refR410ID
 	file := updateFile(t, equipmentID, map[string]any{"brand": "Carrier", "plate_phases": "1", "type": "expansion directa", "serial": " S-001 "})
 	stdout, stderr, code := run(t, "equipment", "update", file, "--confirm", "--json")
 	if code != 0 {
@@ -206,4 +208,14 @@ func TestUpdateReconcilesAmbiguousWrites(t *testing.T) {
 			t.Fatalf("exit %d %v", code, item)
 		}
 	})
+}
+
+func TestUpdateRejectsLegacyRefrigerantMissingFromCatalog(t *testing.T) {
+	_, w := authedWorld(t)
+	w.records[equipmentID]["refrigerant"] = "R-1234ze"
+	file := updateFile(t, equipmentID, map[string]any{"brand": "Trane"})
+	_, stderr, code := run(t, "equipment", "update", file, "--confirm")
+	if code != 2 || !strings.Contains(stderr, "R-1234ze") || len(w.Log) != 0 {
+		t.Fatalf("exit %d: %s %v", code, stderr, w.Log)
+	}
 }

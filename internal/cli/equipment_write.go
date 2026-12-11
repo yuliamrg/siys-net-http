@@ -105,20 +105,24 @@ func newEquipmentUpdateCmd() *cobra.Command {
 
 func newEquipmentMoveCmd() *cobra.Command {
 	var f writeFlags
-	var location, father string
+	var location string
 	cmd := &cobra.Command{
-		Use:   "move <id> [--location <id>] [--father <id>]",
-		Short: "Cambia la locación o el equipo padre de un equipo (simula salvo --confirm).",
-		Args:  cobra.ExactArgs(1),
+		Use:   "move <id> --location <id>",
+		Short: "Cambia la locación de un equipo dentro de su sede (simula salvo --confirm; sin validar en producción).",
+		Long: "Cambia la locación de un equipo dentro de su sede con PUT equipment/set-location.\n\n" +
+			"Hacer a un equipo hijo de otro (equipo padre) no está soportado: SIYS lo rechazó en producción " +
+			"(CastError en father, 2026-12-11) y la web tampoco lo permite. Mover entre locaciones aún no se " +
+			"validó en producción porque las sedes de prueba no tienen locaciones.",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return writeRun(cmd, &f, func(w application.EquipmentWriter) (mutation.Result, error) {
-				return w.Move(cmd.Context(), args[0], location, father, f.options())
+				return w.Move(cmd.Context(), args[0], location, "", f.options())
 			})
 		},
 	}
 	f.bind(cmd)
 	cmd.Flags().StringVar(&location, "location", "", "ID de la locación destino (dentro de la sede).")
-	cmd.Flags().StringVar(&father, "father", "", "ID del equipo padre (de la misma sede).")
+	_ = cmd.MarkFlagRequired("location")
 	return cmd
 }
 
