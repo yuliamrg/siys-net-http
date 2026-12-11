@@ -87,13 +87,18 @@ func SameValue(a, b any) bool {
 		if !ok {
 			return false
 		}
+		// SIYS agrega un _id a cada elemento de las listas (filters, bands, capacitors,
+		// materials); si solo un lado lo trae, no es una diferencia de contenido.
 		for k, v := range x {
+			if _, ok := y[k]; !ok && k == "_id" {
+				continue
+			}
 			if !SameValue(v, y[k]) {
 				return false
 			}
 		}
 		for k, v := range y {
-			if _, ok := x[k]; !ok && !IsEmpty(v) {
+			if _, ok := x[k]; !ok && k != "_id" && !IsEmpty(v) {
 				return false
 			}
 		}
