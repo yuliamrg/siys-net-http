@@ -128,3 +128,21 @@ func TestOneDrive(t *testing.T) {
 		t.Fatalf("%v %s", err, dir)
 	}
 }
+
+func TestAuditDir(t *testing.T) {
+	override := filepath.Join(t.TempDir(), "auditorias")
+	got, err := AuditDir(env(map[string]string{"SIYS_AUDIT_DIR": override, "LOCALAPPDATA": "C:/ignorado"}))
+	if err != nil || got != override {
+		t.Fatalf("%q %v", got, err)
+	}
+	local := filepath.Join(t.TempDir(), "Local")
+	got, err = AuditDir(env(map[string]string{"LOCALAPPDATA": local}))
+	if err != nil || got != filepath.Join(local, "SIYS", "audit") {
+		t.Fatalf("%q %v", got, err)
+	}
+	xdg := filepath.Join(t.TempDir(), "xdg")
+	got, err = AuditDir(env(map[string]string{"XDG_CACHE_HOME": xdg}))
+	if err != nil || got != filepath.Join(xdg, "SIYS", "audit") {
+		t.Fatalf("%q %v", got, err)
+	}
+}

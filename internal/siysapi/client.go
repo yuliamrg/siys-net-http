@@ -166,6 +166,59 @@ func (c *Client) get(ctx context.Context, path, token, operation string) (*httpc
 	})
 }
 
+// Receipt es el acuse de una escritura 2xx. El cuerpo no se interpreta: las formas de
+// respuesta de las escrituras no están confirmadas y la verdad es siempre la relectura.
+type Receipt struct {
+	Status    int
+	RequestID string
+}
+
+// Send ejecuta una mutación (POST, PUT, PATCH o DELETE) contra APIURL+path. NUNCA reintenta:
+// ni tras 401 ni tras timeout o 5xx; el motor de escritura reconcilia por relectura. El token
+// se resuelve igual que en las lecturas (puede hacer login si no hay sesión, que no es una
+// mutación). Las mutaciones no se archivan en la caché. body nil no envía cuerpo.
+func (c *Client) Send(ctx context.Context, method, path string, body any) (Receipt, error) {
+	switch method {
+	case "POST", "PUT", "PATCH", "DELETE":
+	default:
+		return Receipt{}, clierr.Newf(clierr.Internal, "send.method", "Método de escritura no soportado: %s.", method)
+	}
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	operation := method + " " + strings.SplitN(path, "?", 2)[0]
+	token, err := c.currentToken()
+	if err != nil {
+		return Receipt{}, err
+	}
+	payload := ""
+	if body != nil {
+		var buf bytes.Buffer
+		enc := json.NewEncoder(&buf)
+		enc.SetEscapeHTML(false)
+		if err := enc.Encode(body); err != nil {
+			return Receipt{}, clierr.Newf(clierr.Internal, "send.encode", "No fue posible codificar el cuerpo de %s.", operation)
+		}
+		payload = strings.TrimSuffix(buf.String(), "\n")
+	}
+	resp, err := httpclient.Do(ctx, httpclient.Request{
+		Method: method,
+		URL:    c.Config.APIURL + path,
+		Headers: map[string]string{
+			"accept":         "application/json",
+			"content-type":   "application/json",
+			"authentication": "Bearer " + token,
+		},
+		Body:      payload,
+		Timeout:   c.Config.HTTPTimeout,
+		Operation: operation,
+	})
+	if err != nil {
+		return Receipt{}, err
+	}
+	return Receipt{Status: resp.Status, RequestID: resp.RequestID}, nil
+}
+
 func (c *Client) archive(path, text string) {
 	if c.Archive == nil {
 		return

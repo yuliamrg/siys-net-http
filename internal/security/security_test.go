@@ -53,3 +53,19 @@ func TestRedactScalarsAndNil(t *testing.T) {
 		t.Fatal("escalares deben pasar intactos")
 	}
 }
+
+func TestRedactJSONRedactsTypedValues(t *testing.T) {
+	type row struct {
+		Name  string `json:"name"`
+		Token string `json:"token"`
+		URL   string `json:"url"`
+	}
+	got, err := RedactJSON(map[string]any{"rows": []row{{Name: "a <b> & c", Token: "jwt", URL: "https://h/f?sig=1"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{"rows": []any{map[string]any{"name": "a <b> & c", "token": "[REDACTED]", "url": "[REDACTED]"}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %#v", got)
+	}
+}

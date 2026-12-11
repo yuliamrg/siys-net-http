@@ -177,6 +177,28 @@ func CacheDatabasePath(env Env, apiURL string) (string, error) {
 	return filepath.Join(root, "SIYS", "cache", name), nil
 }
 
+// AuditDir devuelve la carpeta de auditorías de escritura: SIYS_AUDIT_DIR o
+// <raíz local>/SIYS/audit (%LOCALAPPDATA% en Windows). No la crea.
+func AuditDir(env Env) (string, error) {
+	if dir := strings.TrimSpace(env("SIYS_AUDIT_DIR")); dir != "" {
+		abs, err := filepath.Abs(dir)
+		if err != nil {
+			return "", clierr.New(clierr.IO, "audit.dir.invalid", "SIYS_AUDIT_DIR no es una ruta válida.")
+		}
+		return abs, nil
+	}
+	var root string
+	var err error
+	if local := strings.TrimSpace(env("LOCALAPPDATA")); local != "" {
+		root = local
+	} else if xdg := strings.TrimSpace(env("XDG_CACHE_HOME")); xdg != "" {
+		root = xdg
+	} else if root, err = platformCacheHome(); err != nil {
+		return "", err
+	}
+	return filepath.Join(root, "SIYS", "audit"), nil
+}
+
 // OneDriveRoot devuelve OneDriveCommercial o, si falta, OneDrive.
 func OneDriveRoot(env Env) (string, error) {
 	for _, name := range []string{"OneDriveCommercial", "OneDrive"} {
