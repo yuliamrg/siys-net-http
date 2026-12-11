@@ -209,15 +209,45 @@ Calidad de datos en Regional Barranquilla (lo que la actualización masiva debe 
   tipo. `valid` es `false` en 114 de 115.
 - `capacity` es texto libre con unidad (`20100 Btu/h`).
 
+## Validación en producción (2026-12-11, Metroparque)
+
+Con autorización del usuario (D-15) se crearon en Metroparque los 9 equipos reales de la
+cotización C20261119 y se probaron todas las escrituras sobre dos equipos de prueba, que se
+borraron al final. Auditorías en `%LOCALAPPDATA%\SIYSudit\`.
+
+| Operación | Resultado | Hallazgo del servidor |
+|---|---|---|
+| `create` (9 equipos) | completado; repetirlo no duplica | — |
+| `import` | completado | Guarda el refrigerante **tal como llega**: si llega texto, queda texto |
+| `update` | completado tras dos correcciones | El modelo define `refrigerant` como **ObjectId**: un PUT con texto falla con `CastError` (HTTP 500). Agrega `_id` a cada elemento de las listas y guarda medidas numéricas como texto |
+| `retire` / `restore` | completados; idempotentes | `state` pasa a 4 y vuelve |
+| `photo add/remove`, `file add/remove` | completados | Las fotos quedan en `equipment.photos` como objetos con `path`, `name`, `originalName`, `size` |
+| `delete` | completado | El detalle de un equipo borrado responde **HTTP 500** («Cannot read properties of null»), no 404 |
+| `move --father` | **rechazado por SIYS** | `CastError` en `father`; la web tampoco lo permite. Se retiró la opción |
+| `move --location` | sin validar | Ninguna sede de prueba tiene locaciones |
+
+Consecuencias en la CLI:
+
+- `create`, `import` y `update` envían siempre el `_id` del refrigerante.
+- `update` repara el refrigerante guardado como texto (lo deja así la importación de la web)
+  cuando existe en el catálogo; si no existe (por ejemplo `R-1234ze`), exige indicarlo.
+- Los catálogos se comparan ignorando espacios y guiones internos (`R-410A` = `R410A`).
+
+**Implicación para Regional Barranquilla:** sus equipos con refrigerante en texto no se pueden
+editar desde la web ni desde la CLI hasta normalizar ese campo. `R-1234ze` no existe en el
+catálogo de SIYS: hay que crearlo en SIYS o decidir otro valor.
+
 ## Lo que falta confirmar
 
 - [x] Forma de la lista y del detalle (lectura en vivo). Falta ver `father`, `photos` y `files`
       con contenido: ningún equipo de la sede tiene adjuntos.
 - [ ] Cuerpo exacto que acepta `PUT equipment`: si rechaza o ignora campos calculados, y si exige
       el objeto completo.
-- [ ] Respuesta de `POST equipment`, `POST equipment/import`, `POST .../file` y `POST .../photo`.
-- [ ] Semántica en el servidor de `DELETE equipment/{id}` (físico o lógico) frente a `down`/`up`,
-      y qué pasa con equipos que tienen mantenimientos u órdenes.
+- [x] `POST equipment`, `POST equipment/import`, `POST .../file` y `POST .../photo` funcionan
+      (validado por relectura).
+- [x] `DELETE equipment/{id}` borra (el equipo desaparece de la lista); `down`/`up` es
+      reversible. Falta ver qué pasa al borrar uno con mantenimientos: la CLI lo bloquea salvo
+      `--force-with-history`.
 - [ ] Si cambiar `subsidiary` o `customer` por `PUT` funciona (traslado entre sedes).
 - [ ] Qué incluye y excluye `active=1`, y si el servidor propaga `equipmentState` a `state`.
 - [ ] Quién puede poner `valid = true`.

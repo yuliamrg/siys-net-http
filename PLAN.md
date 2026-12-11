@@ -136,8 +136,13 @@ Avance:
 
 - [x] Inventario completo de endpoints, ficha técnica, estados, tipos, fotos, archivos,
       importación y riesgos, deducido del frontend público (2026-12-09).
-- [ ] HAR de solo lectura para confirmar respuestas (pasos en la bitácora).
-- [ ] Aprobar la interfaz `siys equipment ...` propuesta en la bitácora.
+- [x] Lectura en vivo en lugar de HAR (D-13).
+- [x] Interfaz `siys equipment ...` aprobada («adelante con los comandos»).
+- [x] Comandos de lectura y escritura en Go, validados en producción en Metroparque (D-15):
+      9 equipos reales creados; todas las escrituras probadas y revertidas en equipos de prueba.
+- [ ] Mover por locación: sin validar (no hay locaciones en las sedes de prueba).
+- [ ] Normalizar el refrigerante en texto de Regional Barranquilla (requiere decidir qué hacer
+      con `R-1234ze`, que no existe en el catálogo).
 
 ### Fase 2: base Go
 
