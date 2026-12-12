@@ -375,3 +375,21 @@ func TestDeleteVerifiesThroughListWhenDetailFailsWith500(t *testing.T) {
 		t.Fatalf("%v", item)
 	}
 }
+
+func TestRefrigerantAddIsIdempotentAndVerifies(t *testing.T) {
+	_, w := authedWorld(t)
+	stdout, stderr, code := run(t, "equipment", "refrigerant", "add", "R-410A", "--confirm", "--json")
+	if code != 0 || len(w.Log) != 0 {
+		t.Fatalf("exit %d: %s %v", code, stderr, w.Log)
+	}
+	if item := itemsOf(decodeResult(t, stdout))[0]; item["status"] != "alreadyExists" {
+		t.Fatalf("R-410A equivale a R410A: %v", item)
+	}
+	_, stderr, code = run(t, "equipment", "refrigerant", "add", "R1234ze")
+	if code != 0 || len(w.Log) != 0 {
+		t.Fatalf("la simulación no escribe: exit %d: %s", code, stderr)
+	}
+	if _, _, code = run(t, "equipment", "refrigerant", "add", "  "); code != 2 {
+		t.Fatalf("nombre vacío: exit %d", code)
+	}
+}

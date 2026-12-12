@@ -141,8 +141,10 @@ Avance:
 - [x] Comandos de lectura y escritura en Go, validados en producción en Metroparque (D-15):
       9 equipos reales creados; todas las escrituras probadas y revertidas en equipos de prueba.
 - [ ] Mover por locación: sin validar (no hay locaciones en las sedes de prueba).
-- [ ] Normalizar el refrigerante en texto de Regional Barranquilla (requiere decidir qué hacer
-      con `R-1234ze`, que no existe en el catálogo).
+- [x] Subtipos de Metroparque completados: paquetes condensados por agua, motobombas sencillas.
+- [x] `R1234ze` agregado al catálogo de refrigerantes de SIYS (`siys equipment refrigerant add`).
+- [ ] Normalizar el refrigerante en texto de Regional Barranquilla: 21 equipos (15 `R-410A`,
+      6 `R-1234ze`), simulación lista; falta autorización para escribir.
 
 ### Fase 2: base Go
 

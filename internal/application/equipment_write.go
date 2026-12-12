@@ -108,6 +108,15 @@ func (w EquipmentWriter) Retire(ctx context.Context, id string, opts WriteOption
 	return w.run(ctx, op, opts)
 }
 
+// AddRefrigerant agrega un refrigerante al catálogo de SIYS.
+func (w EquipmentWriter) AddRefrigerant(ctx context.Context, name string, opts WriteOptions) (mutation.Result, error) {
+	op, err := actions.AddRefrigerant(w.env(), name)
+	if err != nil {
+		return mutation.Result{}, err
+	}
+	return w.run(ctx, op, opts)
+}
+
 // Restore reactiva un equipo dado de baja.
 func (w EquipmentWriter) Restore(ctx context.Context, id string, opts WriteOptions) (mutation.Result, error) {
 	op, err := actions.Restore(w.env(), id)

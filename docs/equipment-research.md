@@ -98,6 +98,13 @@ Rutas relativas a `https://api.siys.net/api`.
 Catálogos que usa el formulario: `GET location?subsidiary={id}` (locaciones), `GET refrigerante`
 (`{data: [{_id, nombre}]}`) y `GET equipment-type` (tipos con subtipos incrustados).
 
+**Catálogo de refrigerantes** (pantalla Configuración → Refrigerantes, permisos
+`refrigerante:view`, `refrigerante:edit` y `refrigerante:delete`): `GET refrigerante` (lista en
+`data`), `POST refrigerante` con `{nombre}`, `PUT refrigerante/{id}` con `{nombre}` y
+`DELETE refrigerante/{id}`. La CLI expone solo agregar (`siys equipment refrigerant add`), que no
+duplica equivalentes: `R-410A` y `R410A` cuentan como el mismo. El catálogo usa nombres sin guion
+(`R410A`, `R407C`); `R134A` aparece dos veces con IDs distintos. El 2026-12-11 se agregó `R1234ze`.
+
 `GET crud/findOne?c={colección}&f={filtro JSON}&p={proyección JSON}` es un lector genérico de
 MongoDB que la UI usa solo para mostrar nombres (`customers`, `subsidiaries`, `users`,
 `warehouses`). No se usa para equipos.

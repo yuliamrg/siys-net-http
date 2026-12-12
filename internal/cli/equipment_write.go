@@ -60,6 +60,7 @@ func newEquipmentWriteCmds() []*cobra.Command {
 		newEquipmentCreateCmd(), newEquipmentUpdateCmd(), newEquipmentMoveCmd(),
 		newEquipmentRetireCmd(), newEquipmentRestoreCmd(), newEquipmentDeleteCmd(),
 		newEquipmentPhotoCmd(), newEquipmentFileCmd(), newEquipmentImportCmd(),
+		newEquipmentRefrigerantCmd(),
 	}
 }
 
@@ -255,5 +256,26 @@ func newEquipmentImportCmd() *cobra.Command {
 	}
 	f.bind(cmd)
 	cmd.Flags().StringVar(&subsidiary, "subsidiary", "", "ID de la sede donde se importan los equipos.")
+	return cmd
+}
+
+func newEquipmentRefrigerantCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "refrigerant",
+		Short: "Administra el catálogo de refrigerantes de SIYS.",
+	}
+	var f writeFlags
+	add := &cobra.Command{
+		Use:   "add <nombre>",
+		Short: "Agrega un refrigerante al catálogo (no duplica equivalentes). Simula salvo --confirm.",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return writeRun(cmd, &f, func(w application.EquipmentWriter) (mutation.Result, error) {
+				return w.AddRefrigerant(cmd.Context(), args[0], f.options())
+			})
+		},
+	}
+	f.bind(add)
+	cmd.AddCommand(add)
 	return cmd
 }
