@@ -101,3 +101,47 @@ se marca la anterior como reemplazada. El plan vigente está en [`PLAN.md`](PLAN
 - **Hallazgo:** en `%TEMP%` hay unas 200 carpetas `siys-*` que dejaron pruebas de otros proyectos
   (`siys-skill-project-*` de las pruebas de lifecycle del harness, `siys-flow15/16/17-*` y otras).
   No se borraron porque no pertenecen a este repositorio.
+
+## D-12 — 2026-12-09 — Configuración y sesión del binario Go en `%APPDATA%\SIYS\`
+
+- **Decidió:** usuario delegó la decisión en Claude («va donde consideres»); se adopta la propuesta.
+- **Contexto:** TypeScript lee `.env`, `private/storage-state.json` (sesión) y los contratos de
+  escritura desde la carpeta del repositorio donde está instalado. Un binario portable no debe
+  depender de dónde esté clonado el repositorio.
+- **Decisión:** una carpeta de configuración por usuario, `%APPDATA%\SIYS\` (sobrescribible con
+  `SIYS_CONFIG_DIR`), con `.env`, `session.json` y `contracts\`. Las variables de entorno
+  siguen teniendo prioridad sobre `.env`. Durante la convivencia, el binario Go puede leer también
+  `private/` del repositorio para no duplicar contratos.
+- **Coexistencia:** el binario Go se compila en `bin/siys.exe` (ignorado por Git) y no se pone en
+  el `PATH` hasta el corte de la fase 6; el `siys` instalado sigue siendo TypeScript.
+
+## D-13 — 2026-12-09 — Sin HAR: la investigación se hace leyendo código y API
+
+- **Decidió:** usuario («hazlo tú»), sobre propuesta de Claude.
+- **Decisión:** no se le pide al usuario grabar HAR. El inventario sale del JavaScript público de
+  la web y las respuestas se confirman con lecturas `GET` directas, guardando solo su forma. Las
+  escrituras se validan con la propia CLI sobre un equipo de prueba, una por una y con aprobación.
+
+## D-14 — 2026-12-09 — Delegación libre (reemplaza el «Cómo» de D-08)
+
+- **Decidió:** usuario (ADR-0036 del harness, integrado el 2026-12-09).
+- **Decisión:** el trabajo local y reversible se delega libremente con subagentes nativos o
+  `opencode run -m <modelo>`, sin pasar por `workflow-route`/`delegate`. El modelo de la política
+  del harness es una recomendación. Cada worker que escribe trabaja en su propia rama o worktree
+  y su resultado se acepta solo tras revisar el diff y correr las pruebas del proyecto.
+- **Se conservan las fronteras duras:** producción (incluidas las escrituras reales en SIYS),
+  push, `main`, releases, credenciales, configuración global y trabajo ajeno requieren aprobación
+  humana explícita.
+
+## D-15 — 2026-12-11 — Pruebas de escritura de equipos en Metroparque (reemplaza la sede de D-05)
+
+- **Decidió:** usuario.
+- **Decisión:** las escrituras de equipos se prueban en la sede **Metroparque** de Coopidrogas
+  (Barranquilla), que tenía 0 equipos. Se crean ahí sus 9 equipos reales tomados de la cotización
+  **C20261119** «correctivos metroparque»: torre de enfriamiento, mini split 1 a 3, paquetes 4, 5
+  y 7 y motobombas 1 y 2. El usuario autorizó probar todas las funciones de escritura.
+- **Regla:** los equipos reales quedan creados; las pruebas destructivas (borrar, importar de
+  prueba, fotos y archivos) se hacen sobre equipos o adjuntos creados solo para la prueba y se
+  revierten al terminar.
+- **Datos pendientes:** la cotización no dice el subtipo de los paquetes (condensado por aire o
+  por agua) ni de las motobombas (dual o sencilla); quedan vacíos hasta tener el dato.

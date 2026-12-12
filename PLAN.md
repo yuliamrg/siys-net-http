@@ -104,10 +104,11 @@ Las fases 1 y 2 pueden avanzar en paralelo.
       `git fetch`.
 - [x] Rutas de OneDrive en la documentación construidas desde `%OneDriveCommercial%` (D-10).
 - [x] El runner de pruebas escribe en el temporal del sistema; el repositorio queda limpio (D-11).
-- [ ] **Actualizar la skill `siys-cli` del harness** para 0.8.0: quitar `--format parquet`,
+- [x] **Actualizar la skill `siys-cli` del harness** para 0.8.0: quitar `--format parquet`,
       `capture`, `explore` e `inventory` de su documentación y de `test_skill_contracts.py`
       (hoy esa prueba falla contra 0.8.0). Se hace en el repositorio del harness, con su flujo
       de lifecycle de skills, después del merge de este PR.
+      Hecho en siys-ai-harness#125 y proyectado a Claude, Codex y OpenCode (2026-12-11).
 
 ### Fase 1: investigación de equipos (solo lectura)
 
@@ -131,7 +132,35 @@ logró con Elevare. Se registra en [`docs/equipment-research.md`](docs/equipment
 Criterio de cierre: cada operación tiene un contrato observado y documentado, y la interfaz
 propuesta está aprobada.
 
+Avance:
+
+- [x] Inventario completo de endpoints, ficha técnica, estados, tipos, fotos, archivos,
+      importación y riesgos, deducido del frontend público (2026-12-09).
+- [x] Lectura en vivo en lugar de HAR (D-13).
+- [x] Interfaz `siys equipment ...` aprobada («adelante con los comandos»).
+- [x] Comandos de lectura y escritura en Go, validados en producción en Metroparque (D-15):
+      9 equipos reales creados; todas las escrituras probadas y revertidas en equipos de prueba.
+- [ ] Mover por locación: sin validar (no hay locaciones en las sedes de prueba).
+- [x] Subtipos de Metroparque completados: paquetes condensados por agua, motobombas sencillas.
+- [x] `R1234ze` agregado al catálogo de refrigerantes de SIYS (`siys equipment refrigerant add`).
+- [ ] Normalizar el refrigerante en texto de Regional Barranquilla: 21 equipos (15 `R-410A`,
+      6 `R-1234ze`), simulación lista; falta autorización para escribir.
+
 ### Fase 2: base Go
+
+Avance (rama `change/fase-2-go-base`, apilada sobre la fase 0):
+
+- [x] Scaffold: `go.mod`, `cmd/siys`, `internal/cli` (raíz Cobra, `--version`, errores JSON con
+      los mismos códigos de salida), `internal/clierr`, `internal/version`, job `quality-go`.
+- [x] `internal/config`, `internal/security`, `internal/httpclient` (delegado a Sonnet: el
+      Harness bloqueó DeepSeek por evidencia de disponibilidad de la ruta vencida). Paridad con
+      TypeScript: validación de URLs, timeout, ruta de caché (mismo hash), OneDrive desde
+      `%OneDriveCommercial%`, redact y clasificación de errores HTTP.
+- [ ] Ubicación de configuración y sesión del binario Go (pendiente, ver D-12 propuesta).
+- [ ] Login, caché SQLite compatible, `download` y `cache`.
+
+Nota: `go test ./...` entra a `node_modules` (trae un paquete Go de terceros); mientras exista
+TypeScript, los comandos se limitan a `./cmd/... ./internal/...`.
 
 - Scaffold Go/Cobra en el mismo repositorio (`go.mod`, `cmd/siys`, `internal/`).
 - Config, login HTTP, cliente HTTP con errores tipados, redact.
