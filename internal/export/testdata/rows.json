@@ -1,0 +1,53 @@
+[
+  {
+    "2": "idx",
+    "_id": "a1",
+    "name": "Ñandú, \"S.A.\"",
+    "n": 1.5,
+    "big": 12345678901234567000,
+    "b": true,
+    "nil": null,
+    "arr": [
+      1,
+      {
+        "x": "y"
+      }
+    ],
+    "obj": {
+      "z": {
+        "q": 1
+      },
+      "emptyo": {}
+    },
+    "multi": "l1\nl2",
+    "apiKey": "[REDACTED]",
+    "fullName": "Ana Pérez",
+    "customer": {
+      "_id": "c9"
+    },
+    "state": "Activo"
+  },
+  {
+    "10": "ten",
+    "_id": "a2",
+    "extra": "x",
+    "name": "plain",
+    "obj": {
+      "z": {
+        "q": 2
+      }
+    },
+    "url": "[REDACTED]",
+    "e": 1e+21,
+    "f": 0.000001,
+    "nombres": "Luis",
+    "apellidos": "Gómez",
+    "customerId": 7
+  },
+  {
+    "name": "sin id",
+    "password": "hunter2",
+    "list": [],
+    "signed": "https://h/p?sig=abc"
+  }
+]

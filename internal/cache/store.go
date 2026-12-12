@@ -17,7 +17,9 @@ import (
 
 	_ "modernc.org/sqlite" // controlador SQLite en Go puro
 
+	"github.com/yuliamrg/siys-net-http/internal/catalog"
 	"github.com/yuliamrg/siys-net-http/internal/clierr"
+	"github.com/yuliamrg/siys-net-http/internal/jsvalue"
 	"github.com/yuliamrg/siys-net-http/internal/security"
 )
 
@@ -81,6 +83,7 @@ const schemaDDL = `
 type Store struct {
 	db     *sql.DB
 	apiURL string
+	path   string
 }
 
 // Open abre (y crea si falta) la base en path con el mismo procedimiento que openCache.
@@ -93,7 +96,7 @@ func Open(path, apiURL string) (*Store, error) {
 		return nil, clierr.New(clierr.IO, "cache.open", "No fue posible abrir la caché local.")
 	}
 	db.SetMaxOpenConns(1) // los PRAGMA son por conexión
-	store := &Store{db: db, apiURL: apiURL}
+	store := &Store{db: db, apiURL: apiURL, path: path}
 	if err := store.init(); err != nil {
 		db.Close()
 		return nil, clierr.New(clierr.IO, "cache.open", "No fue posible preparar la caché local: "+err.Error())
@@ -168,22 +171,22 @@ func (s *Store) migrateFromV1() error {
 		if err != nil {
 			return err
 		}
-		list := &node{kind: kindArray, arr: []*node{}}
+		list := jsvalue.NewArray()
 		for recs.Next() {
 			var raw string
 			if err := recs.Scan(&raw); err != nil {
 				recs.Close()
 				return err
 			}
-			parsed, err := parseJSON([]byte(raw))
+			parsed, err := jsvalue.Parse([]byte(raw))
 			if err != nil {
 				recs.Close()
 				return err
 			}
-			list.arr = append(list.arr, parsed)
+			list.Arr = append(list.Arr, parsed)
 		}
 		recs.Close()
-		if _, err := tx.Exec("UPDATE cache_snapshots SET rows_json = ? WHERE snapshot_id = ?", stringify(list), id); err != nil {
+		if _, err := tx.Exec("UPDATE cache_snapshots SET rows_json = ? WHERE snapshot_id = ?", jsvalue.Stringify(list), id); err != nil {
 			return err
 		}
 	}
@@ -214,14 +217,12 @@ func (s *Store) SaveAPIRead(apiPath string, responseJSON []byte, fetchedAt time.
 	if err != nil {
 		return err
 	}
-	payload, err := parseJSON(responseJSON)
+	payload, err := jsvalue.Parse(responseJSON)
 	if err != nil {
 		return err
 	}
-	safe := redactNode(payload)
-	var values []string
-	collectSearchValues(safe, &values)
-	searchText := normalizeText(strings.Join(values, " "))
+	safe := security.RedactValue(payload)
+	searchText := catalog.SearchText(safe)
 	_, err = s.db.Exec(`
       INSERT INTO cache_api_reads(endpoint_path, query_key, params_json, fetched_at, response_json, search_text)
       VALUES (?, ?, ?, ?, ?, ?)
@@ -231,7 +232,7 @@ func (s *Store) SaveAPIRead(apiPath string, responseJSON []byte, fetchedAt time.
         response_json = excluded.response_json,
         search_text = excluded.search_text
       WHERE excluded.fetched_at >= cache_api_reads.fetched_at
-    `, request.endpoint, request.queryKey, request.paramsJSON, FormatTimestamp(fetchedAt), stringify(safe), searchText)
+    `, request.endpoint, request.queryKey, request.paramsJSON, FormatTimestamp(fetchedAt), jsvalue.Stringify(safe), searchText)
 	return err
 }
 
@@ -282,26 +283,26 @@ func canonicalAPIRequest(apiURL, apiPath string) (apiRequest, error) {
 		}
 		grouped[key] = append(grouped[key], value)
 	}
-	sort.Slice(keys, func(i, j int) bool { return compareUTF16(keys[i], keys[j]) < 0 })
-	params := map[string]*node{}
+	sort.Slice(keys, func(i, j int) bool { return jsvalue.CompareUTF16(keys[i], keys[j]) < 0 })
+	params := map[string]*jsvalue.Value{}
 	var kept []string
 	for _, key := range keys {
 		if security.SensitiveKeys.MatchString(key) {
 			continue
 		}
-		list := &node{kind: kindArray, arr: []*node{}}
+		list := jsvalue.NewArray()
 		for _, value := range grouped[key] {
 			if security.Redact(value) == "[REDACTED]" {
 				continue
 			}
-			list.arr = append(list.arr, stringNode(value))
+			list.Arr = append(list.Arr, jsvalue.NewString(value))
 		}
-		if len(list.arr) > 0 {
+		if len(list.Arr) > 0 {
 			params[key] = list
 			kept = append(kept, key)
 		}
 	}
-	paramsJSON := stringify(newObject(kept, params))
+	paramsJSON := jsvalue.Stringify(jsvalue.NewObject(kept, params))
 	sum := sha256.Sum256([]byte(u.EscapedPath() + "\n" + paramsJSON))
 	return apiRequest{endpoint: u.EscapedPath(), paramsJSON: paramsJSON, queryKey: hex.EncodeToString(sum[:])}, nil
 }
@@ -334,60 +335,6 @@ func unhex(c byte) byte {
 		return c - 'a' + 10
 	}
 	return c - 'A' + 10
-}
-
-// redactNode replica redact() sobre el árbol ordenado.
-func redactNode(n *node) *node {
-	switch n.kind {
-	case kindString:
-		if security.Redact(n.str) == "[REDACTED]" {
-			return stringNode("[REDACTED]")
-		}
-		return n
-	case kindArray:
-		out := &node{kind: kindArray, arr: make([]*node, len(n.arr))}
-		for i, child := range n.arr {
-			out.arr[i] = redactNode(child)
-		}
-		return out
-	case kindObject:
-		out := &node{kind: kindObject, keys: n.keys, vals: make(map[string]*node, len(n.vals))}
-		for _, key := range n.keys {
-			if security.SensitiveKeys.MatchString(key) {
-				out.vals[key] = stringNode("[REDACTED]")
-			} else {
-				out.vals[key] = redactNode(n.vals[key])
-			}
-		}
-		return out
-	}
-	return n
-}
-
-// collectSearchValues replica collectSearchValues de src/cache.ts.
-func collectSearchValues(n *node, out *[]string) {
-	switch n.kind {
-	case kindString:
-		if trimmed := jsTrim(n.str); trimmed != "" {
-			*out = append(*out, trimmed)
-		}
-	case kindNumber:
-		*out = append(*out, jsNumber(n.num))
-	case kindBool:
-		if n.b {
-			*out = append(*out, "true")
-		} else {
-			*out = append(*out, "false")
-		}
-	case kindArray:
-		for _, child := range n.arr {
-			collectSearchValues(child, out)
-		}
-	case kindObject:
-		for _, key := range n.keys {
-			collectSearchValues(n.vals[key], out)
-		}
-	}
 }
 
 // Archive abre la caché solo el tiempo de cada escritura, como hace saveApiRead.

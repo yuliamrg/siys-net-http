@@ -159,24 +159,6 @@ func TestRejectsNewerSchema(t *testing.T) {
 	}
 }
 
-func TestJSNumber(t *testing.T) {
-	cases := map[float64]string{0: "0", 1: "1", -1.5: "-1.5", 1e21: "1e+21", 1e-7: "1e-7", 0.000001: "0.000001", 123456789012345680000: "123456789012345680000", 1.5e300: "1.5e+300", 100: "100", 0.1: "0.1", 12345678901234567890: "12345678901234567000"}
-	for in, want := range cases {
-		if got := jsNumber(in); got != want {
-			t.Errorf("jsNumber(%v) = %s, want %s", in, got, want)
-		}
-	}
-}
-
-func TestNormalizeText(t *testing.T) {
-	if got := normalizeText("  ÁÉÍÓÚ Ñandú Çe  "); got != "aeiou nandu ce" {
-		t.Fatalf("%q", got)
-	}
-	if got := normalizeText("a\u0301bc"); got != "abc" {
-		t.Fatalf("marcas combinantes: %q", got)
-	}
-}
-
 func TestArchiveOpensAndClosesPerWrite(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "x", "c.sqlite3")
 	a := Archive{Path: path, APIURL: apiURL, Now: func() time.Time { return time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC) }}

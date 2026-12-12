@@ -17,6 +17,8 @@ type Env = func(string) string
 const (
 	// EnvFileName es el archivo de variables dentro de la carpeta de configuración.
 	EnvFileName = ".env"
+	// EndpointsFileName es la definición opcional de endpoints (endpoints.json de TypeScript).
+	EndpointsFileName = "endpoints.json"
 	// SessionFileName es el archivo de sesión.
 	SessionFileName = "session.json"
 	// ContractsDirName es la carpeta de contratos de escritura.
@@ -47,6 +49,9 @@ func Dir(env Env) (string, error) {
 
 // EnvFilePath es la ruta del `.env` dentro de dir.
 func EnvFilePath(dir string) string { return filepath.Join(dir, EnvFileName) }
+
+// EndpointsPath es la ruta de endpoints.json dentro de dir.
+func EndpointsPath(dir string) string { return filepath.Join(dir, EndpointsFileName) }
 
 // SessionPath es la ruta de session.json dentro de dir.
 func SessionPath(dir string) string { return filepath.Join(dir, SessionFileName) }
