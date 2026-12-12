@@ -83,7 +83,7 @@ Decisiones técnicas previstas, pendientes de confirmar al hacer el scaffold:
 | 1 | Investigación de equipos, solo lectura | Bajo | Cerrada (sin HAR, D-13) |
 | 2 | Base Go: config, login, HTTP, redact, caché compatible, `download`, `cache` | Bajo | Cerrada (este PR) |
 | 3 | Equipos en Go: lectura, luego cada escritura con validación en producción | Medio | Cerrada (#17); falta validar mover por locación |
-| 4 | `order inspect`, `quote inspect`, `order create`, `order analyze-images`, comando móvil | Medio | Pendiente |
+| 4 | `order inspect`, `quote inspect`, `order create`, `order analyze-images`, comando móvil | Medio | En curso |
 | 5 | Motor de escritura genérico y `order apply-review` (contratos 1.0 a 1.3) | Alto | Pendiente |
 | 6 | Corte: `siys` pasa a ser el binario Go, se actualizan skills y lanzador, se retira TypeScript | Medio | Pendiente |
 
