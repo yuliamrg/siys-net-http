@@ -92,8 +92,9 @@ func RefreshText(w io.Writer, results []application.RefreshResult) {
 // ttlLabel replica ttlLabel de src/cache-commands.ts (incluida su división entera por 1440).
 func ttlLabel(minutesTotal float64) string {
 	minutes := math.Round(minutesTotal)
-	if minutes >= 1440 {
-		return fmt.Sprintf("%d h", int(math.Round(minutes/1440)))
+	// TypeScript divide entre 1440 y rotula «h» (24 h salía como «1 h»); aquí se corrige.
+	if minutes >= 60 {
+		return fmt.Sprintf("%d h", int(math.Round(minutes/60)))
 	}
 	return fmt.Sprintf("%d min", int(minutes))
 }
