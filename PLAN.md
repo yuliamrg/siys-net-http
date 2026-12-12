@@ -79,10 +79,10 @@ Decisiones técnicas previstas, pendientes de confirmar al hacer el scaffold:
 
 | Fase | Contenido | Riesgo | Estado |
 |---|---|---|---|
-| 0 | Novedades de la revisión en TypeScript y este plan | Bajo | En PR, falta merge |
-| 1 | Investigación de equipos, solo lectura | Bajo | Pendiente |
-| 2 | Base Go: config, login, HTTP, redact, caché compatible, `download`, `cache` | Bajo | Pendiente |
-| 3 | Equipos en Go: lectura, luego cada escritura con validación en producción | Medio | Pendiente |
+| 0 | Novedades de la revisión en TypeScript y este plan | Bajo | Cerrada (#16) |
+| 1 | Investigación de equipos, solo lectura | Bajo | Cerrada (sin HAR, D-13) |
+| 2 | Base Go: config, login, HTTP, redact, caché compatible, `download`, `cache` | Bajo | En curso: falta `download` y `cache` |
+| 3 | Equipos en Go: lectura, luego cada escritura con validación en producción | Medio | Cerrada (#17); falta validar mover por locación |
 | 4 | `order inspect`, `quote inspect`, `order create`, `order analyze-images`, comando móvil | Medio | Pendiente |
 | 5 | Motor de escritura genérico y `order apply-review` (contratos 1.0 a 1.3) | Alto | Pendiente |
 | 6 | Corte: `siys` pasa a ser el binario Go, se actualizan skills y lanzador, se retira TypeScript | Medio | Pendiente |
@@ -143,8 +143,8 @@ Avance:
 - [ ] Mover por locación: sin validar (no hay locaciones en las sedes de prueba).
 - [x] Subtipos de Metroparque completados: paquetes condensados por agua, motobombas sencillas.
 - [x] `R1234ze` agregado al catálogo de refrigerantes de SIYS (`siys equipment refrigerant add`).
-- [ ] Normalizar el refrigerante en texto de Regional Barranquilla: 21 equipos (15 `R-410A`,
-      6 `R-1234ze`), simulación lista; falta autorización para escribir.
+- [x] Refrigerante normalizado en Regional Barranquilla (2026-12-12, autorizado): 21 equipos
+      pasaron de texto a ID del catálogo (15 R410A, 6 R1234ze); ya no queda ninguno en texto.
 
 ### Fase 2: base Go
 
