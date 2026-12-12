@@ -28,7 +28,7 @@ func newRoot(stdout, stderr io.Writer) *cobra.Command {
 	root.SetErr(stderr)
 	root.SetVersionTemplate("{{.Version}}\n")
 	root.PersistentFlags().Bool("debug", false, "Muestra detalles internos de errores en stderr.")
-	root.AddCommand(newLoginCmd(), newEquipmentCmd())
+	root.AddCommand(newLoginCmd(), newDownloadCmd(), newExportCmd(), newCacheCmd(), newEquipmentCmd())
 	return root
 }
 

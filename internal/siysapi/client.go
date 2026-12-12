@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/yuliamrg/siys-net-http/internal/clierr"
@@ -22,16 +23,21 @@ type Archiver interface {
 	SaveAPIRead(apiPath string, responseJSON []byte) error
 }
 
-// Client habla con SIYS. No es seguro para uso concurrente.
+// Client habla con SIYS. Las lecturas (GetRaw y GetJSON) pueden usarse en paralelo; el token
+// compartido se protege con un candado y un solo login atiende a todas las lecturas que
+// reciben 401 o 403 a la vez.
 type Client struct {
-	Config  config.Config
-	Env     config.Env
-	Session *session.Store
-	Archive Archiver  // opcional
-	Debug   io.Writer // opcional; avisos de archivo solo con --debug
-	Now     func() time.Time
+	Config      config.Config
+	Env         config.Env
+	Session     *session.Store
+	Archive     Archiver  // opcional
+	Debug       io.Writer // opcional; avisos de archivo solo con --debug
+	Now         func() time.Time
+	NoAutoLogin bool // --no-auto-login: sin sesión o con 401/403 no intenta login
 
-	token string // token vigente en memoria tras un login o una lectura de sesión
+	mu        sync.Mutex
+	archiveMu sync.Mutex // un solo archivo de lectura a la vez
+	token     string     // token vigente en memoria tras un login o una lectura de sesión
 }
 
 func (c *Client) now() time.Time {
@@ -45,6 +51,12 @@ func (c *Client) now() time.Time {
 // es la respuesta (texto), o su campo `token` o `data`, y debe ser un JWT de tres partes.
 // Guarda la sesión y devuelve el token.
 func (c *Client) Login(ctx context.Context, email, password string) (string, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.login(ctx, email, password)
+}
+
+func (c *Client) login(ctx context.Context, email, password string) (string, error) {
 	if email == "" || password == "" {
 		return "", clierr.New(clierr.Usage, "login.credentials_missing", "Define SIYS_EMAIL y SIYS_PASSWORD en .env para login HTTP directo.")
 	}
@@ -104,6 +116,8 @@ func tokenFromLoginResponse(text string) string {
 }
 
 func (c *Client) currentToken() (string, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	if c.token != "" {
 		return c.token, nil
 	}
@@ -112,47 +126,77 @@ func (c *Client) currentToken() (string, error) {
 		c.token = token
 		return token, nil
 	}
+	if c.NoAutoLogin {
+		return "", err
+	}
 	// getAuthenticatedToken: sin sesión, intenta el login directo.
-	return c.Login(context.Background(), c.Env("SIYS_EMAIL"), c.Env("SIYS_PASSWORD"))
+	return c.login(context.Background(), c.Env("SIYS_EMAIL"), c.Env("SIYS_PASSWORD"))
 }
 
 func (c *Client) canRelogin() bool {
-	return c.Env("SIYS_EMAIL") != "" && c.Env("SIYS_PASSWORD") != ""
+	return !c.NoAutoLogin && c.Env("SIYS_EMAIL") != "" && c.Env("SIYS_PASSWORD") != ""
 }
 
-// GetJSON hace GET a APIURL+path y decodifica la respuesta en target (con json.Number para
-// no perder precisión). Ante 401 reintenta una sola vez tras un login nuevo si hay
-// SIYS_EMAIL y SIYS_PASSWORD. Cada lectura exitosa se archiva sin poder hacerla fallar.
-func (c *Client) GetJSON(ctx context.Context, path string, target any) error {
+// refreshToken hace un login nuevo, salvo que otra lectura ya haya renovado el token que
+// esta usó (stale): entonces reutiliza el nuevo.
+func (c *Client) refreshToken(ctx context.Context, stale string) (string, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.token != "" && c.token != stale {
+		return c.token, nil
+	}
+	return c.login(ctx, c.Env("SIYS_EMAIL"), c.Env("SIYS_PASSWORD"))
+}
+
+// GetRaw hace GET a APIURL+path y devuelve el cuerpo JSON tal cual lo envió SIYS. Ante 401 o
+// 403 reintenta una sola vez tras un login nuevo si hay SIYS_EMAIL y SIYS_PASSWORD y no se
+// pidió --no-auto-login. Cada lectura exitosa se archiva sin poder hacerla fallar.
+func (c *Client) GetRaw(ctx context.Context, path string) ([]byte, error) {
 	if !strings.HasPrefix(path, "/") {
 		path = "/" + path
 	}
 	operation := "GET " + strings.SplitN(path, "?", 2)[0]
 	token, err := c.currentToken()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	resp, err := c.get(ctx, path, token, operation)
 	if err != nil {
 		typed := clierr.As(err)
-		if typed.HTTPStatus != 401 || !c.canRelogin() {
-			return err
+		if (typed.HTTPStatus != 401 && typed.HTTPStatus != 403) || !c.canRelogin() {
+			return nil, err
 		}
-		if token, err = c.Login(ctx, c.Env("SIYS_EMAIL"), c.Env("SIYS_PASSWORD")); err != nil {
-			return err
+		if token, err = c.refreshToken(ctx, token); err != nil {
+			return nil, err
 		}
 		if resp, err = c.get(ctx, path, token, operation); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	dec := json.NewDecoder(strings.NewReader(resp.Text))
-	dec.UseNumber()
-	if err := dec.Decode(target); err != nil {
+	if !json.Valid([]byte(resp.Text)) {
 		e := clierr.Newf(clierr.Network, "invalid_response", "El servicio devolvió JSON inválido durante %s.", operation)
-		e.Operation, e.RequestID, e.Err = operation, resp.RequestID, err
-		return e
+		e.Operation, e.RequestID = operation, resp.RequestID
+		return nil, e
 	}
 	c.archive(path, resp.Text)
+	return []byte(resp.Text), nil
+}
+
+// GetJSON hace GET como GetRaw y decodifica la respuesta en target (con json.Number para no
+// perder precisión).
+func (c *Client) GetJSON(ctx context.Context, path string, target any) error {
+	raw, err := c.GetRaw(ctx, path)
+	if err != nil {
+		return err
+	}
+	dec := json.NewDecoder(strings.NewReader(string(raw)))
+	dec.UseNumber()
+	if err := dec.Decode(target); err != nil {
+		operation := "GET " + strings.SplitN(path, "?", 2)[0]
+		e := clierr.Newf(clierr.Network, "invalid_response", "El servicio devolvió JSON inválido durante %s.", operation)
+		e.Operation, e.Err = operation, err
+		return e
+	}
 	return nil
 }
 
@@ -223,6 +267,8 @@ func (c *Client) archive(path, text string) {
 	if c.Archive == nil {
 		return
 	}
+	c.archiveMu.Lock()
+	defer c.archiveMu.Unlock()
 	if err := c.Archive.SaveAPIRead(path, []byte(text)); err != nil && c.Debug != nil {
 		fmt.Fprintf(c.Debug, "aviso: no se archivó la lectura %s: %v\n", strings.SplitN(path, "?", 2)[0], err)
 	}

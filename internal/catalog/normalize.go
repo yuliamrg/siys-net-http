@@ -1,4 +1,4 @@
-package cache
+package catalog
 
 import (
 	"strings"
@@ -43,8 +43,8 @@ var decompositions = func() map[rune]rune {
 	return out
 }()
 
-// jsTrim equivale a String.prototype.trim (espacios Unicode, terminadores de línea y BOM).
-func jsTrim(s string) string {
+// JSTrim equivale a String.prototype.trim (espacios Unicode, terminadores de línea y BOM).
+func JSTrim(s string) string {
 	return strings.TrimFunc(s, func(r rune) bool {
 		if r == 0x85 { // NEL no cuenta como espacio en JS
 			return false
@@ -53,8 +53,8 @@ func jsTrim(s string) string {
 	})
 }
 
-// normalizeText replica normalizeText de src/cache.ts.
-func normalizeText(value string) string {
+// NormalizeText replica NormalizeText de src/cache.ts.
+func NormalizeText(value string) string {
 	var b strings.Builder
 	for _, r := range value {
 		if r >= 0x300 && r <= 0x36f {
@@ -65,5 +65,5 @@ func normalizeText(value string) string {
 		}
 		b.WriteRune(r)
 	}
-	return jsTrim(strings.ToLower(b.String()))
+	return JSTrim(strings.ToLower(b.String()))
 }

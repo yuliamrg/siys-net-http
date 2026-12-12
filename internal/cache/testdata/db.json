@@ -1,0 +1,161 @@
+{
+ "path": "ref-86f4175d359f0caf.sqlite3",
+ "records": [
+  {
+   "module": "orders",
+   "record_id": "a1",
+   "display_name": "Ana Pérez",
+   "customer_id": "c9",
+   "state": "Activo",
+   "search_text": "idx a1 nandu, \"s.a.\" 1.5 12345678901234567000 true 1 y 1 l1\nl2 [redacted] ana perez c9 activo",
+   "record_json": "{\"2\":\"idx\",\"_id\":\"a1\",\"name\":\"Ñandú, \\\"S.A.\\\"\",\"n\":1.5,\"big\":12345678901234567000,\"b\":true,\"nil\":null,\"arr\":[1,{\"x\":\"y\"}],\"obj\":{\"z\":{\"q\":1},\"emptyo\":{}},\"multi\":\"l1\\nl2\",\"apiKey\":\"[REDACTED]\",\"fullName\":\"Ana Pérez\",\"customer\":{\"_id\":\"c9\"},\"state\":\"Activo\"}",
+   "fetched_at": "2026-12-09T10:11:12.345Z"
+  },
+  {
+   "module": "orders",
+   "record_id": "a2",
+   "display_name": "Luis Gómez",
+   "customer_id": "7",
+   "state": null,
+   "search_text": "ten a2 x plain 2 [redacted] 1e+21 0.000001 luis gomez 7",
+   "record_json": "{\"10\":\"ten\",\"_id\":\"a2\",\"extra\":\"x\",\"name\":\"plain\",\"obj\":{\"z\":{\"q\":2}},\"url\":\"[REDACTED]\",\"e\":1e+21,\"f\":0.000001,\"nombres\":\"Luis\",\"apellidos\":\"Gómez\",\"customerId\":7}",
+   "fetched_at": "2026-12-09T10:11:12.345Z"
+  },
+  {
+   "module": "quotes",
+   "record_id": "6f7ebf8e48c4b440e3bb8edb31eab620ce6b10cd4b6006437121b55e38e73a4d",
+   "display_name": "sin id",
+   "customer_id": null,
+   "state": null,
+   "search_text": "sin id [redacted] [redacted]",
+   "record_json": "{\"name\":\"sin id\",\"password\":\"[REDACTED]\",\"list\":[],\"signed\":\"[REDACTED]\"}",
+   "fetched_at": "2026-12-09T10:11:12.345Z"
+  },
+  {
+   "module": "quotes",
+   "record_id": "a2",
+   "display_name": "Luis Gómez",
+   "customer_id": "7",
+   "state": null,
+   "search_text": "ten a2 x plain 2 [redacted] 1e+21 0.000001 luis gomez 7",
+   "record_json": "{\"10\":\"ten\",\"_id\":\"a2\",\"extra\":\"x\",\"name\":\"plain\",\"obj\":{\"z\":{\"q\":2}},\"url\":\"[REDACTED]\",\"e\":1e+21,\"f\":0.000001,\"nombres\":\"Luis\",\"apellidos\":\"Gómez\",\"customerId\":7}",
+   "fetched_at": "2026-12-09T10:11:12.345Z"
+  },
+  {
+   "module": "users",
+   "record_id": "5bdcace81f1264386a2b82268f54915446a2efbc2cad6a232e78397daaba99c8",
+   "display_name": "sin id",
+   "customer_id": null,
+   "state": null,
+   "search_text": "sin id [redacted] [redacted]",
+   "record_json": "{\"name\":\"sin id\",\"password\":\"[REDACTED]\",\"list\":[],\"signed\":\"[REDACTED]\"}",
+   "fetched_at": "2026-12-09T10:11:12.345Z"
+  },
+  {
+   "module": "users",
+   "record_id": "a1",
+   "display_name": "Ana Pérez",
+   "customer_id": "c9",
+   "state": "Activo",
+   "search_text": "idx a1 nandu, \"s.a.\" 1.5 12345678901234567000 true 1 y 1 l1\nl2 [redacted] ana perez c9 activo",
+   "record_json": "{\"2\":\"idx\",\"_id\":\"a1\",\"name\":\"Ñandú, \\\"S.A.\\\"\",\"n\":1.5,\"big\":12345678901234567000,\"b\":true,\"nil\":null,\"arr\":[1,{\"x\":\"y\"}],\"obj\":{\"z\":{\"q\":1},\"emptyo\":{}},\"multi\":\"l1\\nl2\",\"apiKey\":\"[REDACTED]\",\"fullName\":\"Ana Pérez\",\"customer\":{\"_id\":\"c9\"},\"state\":\"Activo\"}",
+   "fetched_at": "2026-12-09T10:11:12.345Z"
+  },
+  {
+   "module": "users",
+   "record_id": "a2",
+   "display_name": "Luis Gómez",
+   "customer_id": "7",
+   "state": null,
+   "search_text": "ten a2 x plain 2 [redacted] 1e+21 0.000001 luis gomez 7",
+   "record_json": "{\"10\":\"ten\",\"_id\":\"a2\",\"extra\":\"x\",\"name\":\"plain\",\"obj\":{\"z\":{\"q\":2}},\"url\":\"[REDACTED]\",\"e\":1e+21,\"f\":0.000001,\"nombres\":\"Luis\",\"apellidos\":\"Gómez\",\"customerId\":7}",
+   "fetched_at": "2026-12-09T10:11:12.345Z"
+  }
+ ],
+ "snapshots": [
+  {
+   "snapshot_id": 1,
+   "module": "users",
+   "query_key": "6801898b9443c854e702b3431d1135181861885337bf0c2de28c8b43cd010218",
+   "snapshot_kind": "complete",
+   "params_json": "{}",
+   "fetched_at": "2026-12-09T10:11:12.345Z",
+   "record_count": 3,
+   "pages_fetched": 2,
+   "total_available": 3,
+   "truncated": 0,
+   "rows_json": "[{\"2\":\"idx\",\"_id\":\"a1\",\"name\":\"Ñandú, \\\"S.A.\\\"\",\"n\":1.5,\"big\":12345678901234567000,\"b\":true,\"nil\":null,\"arr\":[1,{\"x\":\"y\"}],\"obj\":{\"z\":{\"q\":1},\"emptyo\":{}},\"multi\":\"l1\\nl2\",\"apiKey\":\"[REDACTED]\",\"fullName\":\"Ana Pérez\",\"customer\":{\"_id\":\"c9\"},\"state\":\"Activo\"},{\"10\":\"ten\",\"_id\":\"a2\",\"extra\":\"x\",\"name\":\"plain\",\"obj\":{\"z\":{\"q\":2}},\"url\":\"[REDACTED]\",\"e\":1e+21,\"f\":0.000001,\"nombres\":\"Luis\",\"apellidos\":\"Gómez\",\"customerId\":7},{\"name\":\"sin id\",\"password\":\"[REDACTED]\",\"list\":[],\"signed\":\"[REDACTED]\"}]"
+  },
+  {
+   "snapshot_id": 2,
+   "module": "orders",
+   "query_key": "6fa7183cfddc12cd515f6aab9d4e43337223b3bf95b7b8bdcfaecfb9f8e4e8e2",
+   "snapshot_kind": "complete",
+   "params_json": "{\"code\":\"\",\"end\":\"2026-12-09\",\"range[]\":[\"\\\"2026-01-01T05:00:00.000Z\\\"\",\"\\\"2026-12-10T04:59:59.999Z\\\"\"],\"start\":\"2026-01-01\"}",
+   "fetched_at": "2026-12-09T10:11:12.345Z",
+   "record_count": 2,
+   "pages_fetched": 1,
+   "total_available": null,
+   "truncated": 0,
+   "rows_json": "[{\"2\":\"idx\",\"_id\":\"a1\",\"name\":\"Ñandú, \\\"S.A.\\\"\",\"n\":1.5,\"big\":12345678901234567000,\"b\":true,\"nil\":null,\"arr\":[1,{\"x\":\"y\"}],\"obj\":{\"z\":{\"q\":1},\"emptyo\":{}},\"multi\":\"l1\\nl2\",\"apiKey\":\"[REDACTED]\",\"fullName\":\"Ana Pérez\",\"customer\":{\"_id\":\"c9\"},\"state\":\"Activo\"},{\"10\":\"ten\",\"_id\":\"a2\",\"extra\":\"x\",\"name\":\"plain\",\"obj\":{\"z\":{\"q\":2}},\"url\":\"[REDACTED]\",\"e\":1e+21,\"f\":0.000001,\"nombres\":\"Luis\",\"apellidos\":\"Gómez\",\"customerId\":7}]"
+  },
+  {
+   "snapshot_id": 3,
+   "module": "quotes",
+   "query_key": "fb5ba98c1ac440186a49091526231e322e83d03dffd205e8f8993b4b5c9bbc96",
+   "snapshot_kind": "partial",
+   "params_json": "{\"fecha_busqueda\":\"1\",\"fin\":\"2026-12-09T10:15:00.000Z\",\"inicio\":\"2026-01-01T05:00:00.000Z\"}",
+   "fetched_at": "2026-12-09T10:11:12.345Z",
+   "record_count": 2,
+   "pages_fetched": 1,
+   "total_available": null,
+   "truncated": 1,
+   "rows_json": "[{\"10\":\"ten\",\"_id\":\"a2\",\"extra\":\"x\",\"name\":\"plain\",\"obj\":{\"z\":{\"q\":2}},\"url\":\"[REDACTED]\",\"e\":1e+21,\"f\":0.000001,\"nombres\":\"Luis\",\"apellidos\":\"Gómez\",\"customerId\":7},{\"name\":\"sin id\",\"password\":\"[REDACTED]\",\"list\":[],\"signed\":\"[REDACTED]\"}]"
+  }
+ ],
+ "members": [
+  {
+   "snapshot_id": 1,
+   "ordinal": 0,
+   "module": "users",
+   "record_id": "a1"
+  },
+  {
+   "snapshot_id": 1,
+   "ordinal": 1,
+   "module": "users",
+   "record_id": "a2"
+  },
+  {
+   "snapshot_id": 1,
+   "ordinal": 2,
+   "module": "users",
+   "record_id": "5bdcace81f1264386a2b82268f54915446a2efbc2cad6a232e78397daaba99c8"
+  },
+  {
+   "snapshot_id": 2,
+   "ordinal": 0,
+   "module": "orders",
+   "record_id": "a1"
+  },
+  {
+   "snapshot_id": 2,
+   "ordinal": 1,
+   "module": "orders",
+   "record_id": "a2"
+  },
+  {
+   "snapshot_id": 3,
+   "ordinal": 0,
+   "module": "quotes",
+   "record_id": "a2"
+  },
+  {
+   "snapshot_id": 3,
+   "ordinal": 1,
+   "module": "quotes",
+   "record_id": "6f7ebf8e48c4b440e3bb8edb31eab620ce6b10cd4b6006437121b55e38e73a4d"
+  }
+ ],
+ "keysEndpointRevision": "canonical-or-hash-of-private/endpoints.json"
+}
