@@ -83,7 +83,7 @@ Decisiones técnicas previstas, pendientes de confirmar al hacer el scaffold:
 | 1 | Investigación de equipos, solo lectura | Bajo | Cerrada (sin HAR, D-13) |
 | 2 | Base Go: config, login, HTTP, redact, caché compatible, `download`, `cache` | Bajo | Cerrada (este PR) |
 | 3 | Equipos en Go: lectura, luego cada escritura con validación en producción | Medio | Cerrada (#17); falta validar mover por locación |
-| 4 | `order inspect`, `quote inspect`, `order create`, `order analyze-images`, comando móvil | Medio | En curso |
+| 4 | `order inspect`, `quote inspect`, `order create`, `order analyze-images`, comando móvil | Medio | Cerrada (este PR); escrituras sin probar en producción |
 | 5 | Motor de escritura genérico y `order apply-review` (contratos 1.0 a 1.3) | Alto | Pendiente |
 | 6 | Corte: `siys` pasa a ser el binario Go, se actualizan skills y lanzador, se retira TypeScript | Medio | Pendiente |
 
@@ -193,6 +193,21 @@ TypeScript, los comandos se limitan a `./cmd/... ./internal/...`.
 - `quote inspect`, `order create`, `order analyze-images`, `build-vision-review`, `review-images`.
 - Reemplazo de `scripts/mobile-complete-activity.ps1` por un comando Go, con HTTPS si la API
   móvil lo admite.
+
+Resultado (2026-12-14):
+
+- [x] `order inspect`, `quote inspect`, `analyze-images`, `build-vision-review` y `review-images`
+      en Go. En vivo, la orden 007644 y la cotización C20261119 salen idénticas a TypeScript salvo
+      la fecha de extracción; `analyze-images` descarga las mismas 16 fotos con el mismo SHA-256.
+- [x] `order create` en Go: simulación, auditoría y resumen idénticos byte a byte a TypeScript
+      en pruebas con servidor simulado (simulación, verificada, verificación fallida, 400 y 500).
+      Sin probar en producción: crearía una orden real.
+- [x] `siys mobile complete-activity` reemplaza al script PowerShell (D-16). Sin probar en
+      producción: marcaría una actividad real.
+- Diferencias conscientes: los errores de validación de `order create` salen siempre con código 2;
+      el recibo anti-repetición de Go vive en `%APPDATA%\SIYS\order-create-receipts\`, separado del
+      de TypeScript; el snapshot de `order inspect` no se redacta, igual que en TypeScript, porque
+      las actas usan campos como `signature`.
 
 ### Fase 5: `order apply-review`
 
