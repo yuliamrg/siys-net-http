@@ -168,3 +168,15 @@ se marca la anterior como reemplazada. El plan vigente está en [`PLAN.md`](PLAN
 - **Retiro de TypeScript:** en un PR aparte, cuando el binario Go haya funcionado en el trabajo
   diario sin necesitar `SIYS_ENGINE=ts`. Ese PR quita `src/`, `tests/`, `package*.json`, los jobs de
   Node en la integración continua y la rama `ts` del lanzador.
+
+## D-18 — 2026-12-14 — Registros anti-repetición de `order create` en la carpeta de Go
+
+- **Contexto:** `order create` guarda, por cada solicitud aprobada que crea una orden, un registro
+  con la huella SHA-256 del archivo de solicitud. Si se vuelve a ejecutar la misma solicitud, la CLI
+  lo encuentra y no crea la orden otra vez. TypeScript los guardaba en `private/order-create-receipts\`
+  y Go los busca en `%APPDATA%\SIYS\order-create-receipts\` (D-12).
+- **Decisión:** al hacer el corte se copiaron los 79 registros existentes (todos `verified`) a la
+  carpeta de Go, junto con los contratos. Desde el corte, Go es el único motor que crea órdenes.
+- **Riesgo residual:** si se vuelve a TypeScript con `SIYS_ENGINE=ts`, TypeScript no ve los registros
+  que Go cree después del corte. Mientras dure la convivencia, antes de repetir una creación con
+  TypeScript hay que comprobar en SIYS que la orden no exista. Desaparece al retirar TypeScript.
