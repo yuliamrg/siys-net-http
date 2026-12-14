@@ -84,7 +84,7 @@ Decisiones técnicas previstas, pendientes de confirmar al hacer el scaffold:
 | 2 | Base Go: config, login, HTTP, redact, caché compatible, `download`, `cache` | Bajo | Cerrada (este PR) |
 | 3 | Equipos en Go: lectura, luego cada escritura con validación en producción | Medio | Cerrada (#17); falta validar mover por locación |
 | 4 | `order inspect`, `quote inspect`, `order create`, `order analyze-images`, comando móvil | Medio | Cerrada (este PR); escrituras sin probar en producción |
-| 5 | Motor de escritura genérico y `order apply-review` (contratos 1.0 a 1.3) | Alto | En curso |
+| 5 | Motor de escritura genérico y `order apply-review` (contratos 1.0 a 1.3) | Alto | Cerrada (este PR) |
 | 6 | Corte: `siys` pasa a ser el binario Go, se actualizan skills y lanzador, se retira TypeScript | Medio | Pendiente |
 
 Las fases 1 y 2 pueden avanzar en paralelo.
@@ -214,6 +214,21 @@ Resultado (2026-12-14):
 - Motor de escritura genérico y una acción por archivo.
 - Compatibilidad con contratos y borradores 1.0, 1.1, 1.2 y 1.3, y con `--resume-audit`.
 - Portar todos los escenarios de `tests/order-review.spec.ts`.
+
+Resultado (2026-12-14):
+
+- [x] `order apply-review` en Go: núcleo en `internal/orderreview` con una acción por archivo (15
+      acciones; el archivo más grande tiene 453 líneas frente a las 1.793 de `order-review.ts`).
+- [x] Los 104 escenarios de `tests/order-review.spec.ts` portados, más 161 fixtures generados con
+      el TypeScript real que comparan byte a byte auditoría, salida, stderr, código de salida y la
+      secuencia exacta de peticiones.
+- [x] Simulación en vivo (solo lectura) de las 34 revisiones aprobadas de las 8 órdenes más
+      recientes: 79 de 79 salidas, errores y auditorías idénticos a TypeScript, incluidos los
+      conflictos con el estado actual de la orden.
+- Diferencias conscientes: `--no-auto-login` ahora se respeta (TypeScript lo ignoraba por un
+      error de nombre); un 401 sin credenciales sale como error de autenticación (código 3).
+- Riesgo heredado, sin cambiar para conservar la paridad: la visibilidad no se vuelve a comprobar
+      entre el plan y la escritura.
 
 ### Fase 6: corte
 
