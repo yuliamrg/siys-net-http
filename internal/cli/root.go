@@ -31,6 +31,7 @@ func newRoot(stdout, stderr io.Writer) *cobra.Command {
 	root.AddCommand(newLoginCmd(), newDownloadCmd(), newExportCmd(), newCacheCmd(), newEquipmentCmd(), newOrderCmd(), newQuoteCmd())
 	// order create se cuelga del grupo «order» ya registrado (ensureGroup lo busca antes de crear).
 	registerOrderCreate(root)
+	registerOrderApplyReview(root)
 	registerMobile(root)
 	return root
 }
