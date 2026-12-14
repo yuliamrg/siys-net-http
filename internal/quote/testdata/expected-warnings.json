@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.0",
+  "extractedAt": "2026-07-15T12:00:00.000Z",
+  "code": "C20260734",
+  "quoteId": "q-warn",
+  "source": {
+    "detailPath": "/cotizacion/q%20warn%2F1"
+  },
+  "quote": {
+    "id": "q-warn",
+    "fullCode": "C20260734",
+    "codigo": null,
+    "numericCode": null,
+    "title": null,
+    "type": null,
+    "businessUnit": null,
+    "status": null,
+    "statusHistory": [],
+    "spendPlan": null,
+    "mode": null,
+    "client": null,
+    "subsidiary": null,
+    "observations": null,
+    "date": null,
+    "year": null,
+    "month": null,
+    "createdBy": null,
+    "items": [
+      {
+        "index": 0,
+        "kind": "line",
+        "type": 1,
+        "description": null,
+        "unit": "UND",
+        "quantity": 2,
+        "factorVenta": 80,
+        "costs": {
+          "equipos": {
+            "value": null,
+            "breakdown": []
+          },
+          "materiales": {
+            "value": 40,
+            "breakdown": []
+          },
+          "contratista": {
+            "value": null,
+            "breakdown": []
+          },
+          "mano_de_obra": {
+            "value": null,
+            "breakdown": []
+          },
+          "transporte": {
+            "value": null,
+            "breakdown": []
+          },
+          "viaticos": {
+            "value": null,
+            "breakdown": []
+          }
+        },
+        "baseCostPerUnit": 40,
+        "baseCostTotal": 80,
+        "unitPrice": 50,
+        "lineTotal": 100
+      },
+      {
+        "index": 1,
+        "kind": "line",
+        "type": 1,
+        "description": null,
+        "unit": "UND",
+        "quantity": 1,
+        "factorVenta": null,
+        "costs": {
+          "equipos": {
+            "value": null,
+            "breakdown": []
+          },
+          "materiales": {
+            "value": null,
+            "breakdown": []
+          },
+          "contratista": {
+            "value": null,
+            "breakdown": []
+          },
+          "mano_de_obra": {
+            "value": null,
+            "breakdown": []
+          },
+          "transporte": {
+            "value": null,
+            "breakdown": []
+          },
+          "viaticos": {
+            "value": null,
+            "breakdown": []
+          }
+        },
+        "baseCostPerUnit": null,
+        "baseCostTotal": null,
+        "unitPrice": null,
+        "lineTotal": null
+      }
+    ],
+    "totals": {
+      "subtotal": null,
+      "discountRate": null,
+      "discountRateUsed": 0,
+      "discountAmount": null,
+      "subtotalAfterDiscount": null,
+      "vatRate": null,
+      "vatAmount": null,
+      "total": null,
+      "warnings": [
+        "Hay lineas cobrables sin factorVenta, costo base o cantidad suficiente para calcular su total.",
+        "descuento no informado; se uso 0 % para completar el calculo.",
+        "IVA no informado; no se calculo el total final."
+      ]
+    },
+    "raw": {
+      "id": "q-warn",
+      "fullCode": "C20260734",
+      "articulos": [
+        {
+          "tipo": 1,
+          "unidad": "UND",
+          "cantidad": 2,
+          "factorVenta": 80,
+          "materiales": {
+            "valor": 40
+          }
+        },
+        {
+          "tipo": 1,
+          "unidad": "UND",
+          "cantidad": 1
+        }
+      ],
+      "descuento": null,
+      "tipo": {
+        "x": 1
+      },
+      "modo": null
+    }
+  }
+}

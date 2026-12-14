@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "1.0",
+  "orderCode": "007403",
+  "generatedAt": "2026-07-15T12:00:00.000Z",
+  "sourceSnapshot": "snapshot.json",
+  "evidence": [
+    {
+      "maintenanceId": "m1",
+      "equipmentId": "e1",
+      "equipmentName": "Mini Split 1",
+      "equipmentType": "MiniSplit",
+      "taskId": "t1",
+      "activityId": "a1",
+      "activityName": "Mantenimiento preventivo",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/ev1.jpg",
+      "localFile": "out-pending\\images\\a1-0.jpg",
+      "sha256": "8c3853f84e1fe50180abd09d9e7816515076839dfed97d328c03a1ea9a24d016"
+    },
+    {
+      "maintenanceId": "m1",
+      "equipmentId": "e1",
+      "equipmentName": "Mini Split 1",
+      "equipmentType": "MiniSplit",
+      "taskId": "t1",
+      "activityId": "a1",
+      "activityName": "Mantenimiento preventivo",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/ev1b.PNG",
+      "localFile": "out-pending\\images\\a1-1.PNG",
+      "sha256": "e2a19907a57f5b3355a655d1710d499cc1bfcdca7c99a019e5a0d2cacad6247d"
+    },
+    {
+      "maintenanceId": "m1",
+      "equipmentId": "e1",
+      "equipmentName": "Mini Split 1",
+      "equipmentType": "MiniSplit",
+      "taskId": "t1",
+      "activityId": "a1",
+      "activityName": "Mantenimiento preventivo",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/dup.jpg",
+      "localFile": "out-pending\\images\\a1-2.jpg",
+      "sha256": "8c3853f84e1fe50180abd09d9e7816515076839dfed97d328c03a1ea9a24d016"
+    },
+    {
+      "maintenanceId": "m1",
+      "equipmentId": "e1",
+      "equipmentName": "Mini Split 1",
+      "equipmentType": "MiniSplit",
+      "taskId": "t1",
+      "activityId": "a1",
+      "activityName": "Mantenimiento preventivo",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/sin extension",
+      "localFile": "out-pending\\images\\a1-4.jpg",
+      "sha256": "34009bbbd0036da37f10568074825b4fbad43495a47eeb17df001d60615bdd21"
+    },
+    {
+      "maintenanceId": "m1",
+      "equipmentId": "e1",
+      "equipmentName": "Mini Split 1",
+      "equipmentType": "MiniSplit",
+      "taskId": "t1",
+      "activityId": "a2",
+      "activityName": "Diagnóstico",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/2/single.jpg",
+      "localFile": "out-pending\\images\\a2-0.jpg",
+      "sha256": "7c429f17f3d71d82962586592a11fa4f4d1e8ebc8b401712d3565460800a7241"
+    },
+    {
+      "maintenanceId": "m1",
+      "equipmentId": "e1",
+      "equipmentName": "Mini Split 1",
+      "equipmentType": "MiniSplit",
+      "taskId": "t1",
+      "activityId": "a4",
+      "activityName": "Cambio filtro",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/4/f.jpg",
+      "localFile": "out-pending\\images\\a4-0.jpg",
+      "sha256": "464e5339d9e95114f9e17d9b87cd66deb020b617822db4608a8779b758513fe1"
+    },
+    {
+      "maintenanceId": "m2",
+      "equipmentName": "Chiller 1",
+      "equipmentType": "",
+      "taskId": "t2",
+      "activityId": "a3",
+      "activityName": "Revision",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/3/c1.jpg",
+      "localFile": "out-pending\\images\\a3-0.jpg",
+      "sha256": "72e21fbcb21ca3f282545deb1d6bd7ae25be16a98aae1afb2350401efedc4997"
+    },
+    {
+      "maintenanceId": "m2",
+      "equipmentName": "Chiller 1",
+      "equipmentType": "",
+      "taskId": "t2",
+      "activityId": "a3",
+      "activityName": "Revision",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/3/c2.jpg",
+      "localFile": "out-pending\\images\\a3-1.jpg",
+      "sha256": "ebb0c8b234661937dc3453da0fc838eaaa84ec71239fb6c0fba5ae7434bc3a14"
+    },
+    {
+      "maintenanceId": "m2",
+      "equipmentName": "Chiller 1",
+      "equipmentType": "",
+      "taskId": "t2",
+      "activityId": "a5",
+      "activityName": "Otra",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/5/o.jpg",
+      "localFile": "out-pending\\images\\a5-0.jpg",
+      "sha256": "129438f6c16f5d6a5fb5c6f88d5e6c42f7694aae850d09f9a299b93504430104"
+    },
+    {
+      "maintenanceId": "m3",
+      "equipmentId": "e3",
+      "equipmentName": "Equipo sin nombre",
+      "equipmentType": "Fan Coil",
+      "taskId": "t3",
+      "activityId": "a6",
+      "activityName": "Corregida",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/6/g.jpg",
+      "localFile": "out-pending\\images\\a6-0.jpg",
+      "sha256": "9bc81d7f82cb311553627895515d41875d7f50a55ba32f5f19fcdcfcbedf6264"
+    },
+    {
+      "maintenanceId": "m3",
+      "equipmentId": "e3",
+      "equipmentName": "Equipo sin nombre",
+      "equipmentType": "Fan Coil",
+      "taskId": "t3",
+      "activityId": "a7",
+      "activityName": "Texto libre",
+      "imageUrl": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/7/h.jpg",
+      "localFile": "out-pending\\images\\a7-0.jpg",
+      "sha256": "4894b98a12b6267e2552d51dd1eb88138ad1c6f83299065ebe60d4d83b8e9767"
+    }
+  ],
+  "analyses": [
+    {
+      "activityId": "a1",
+      "status": "pending"
+    },
+    {
+      "activityId": "a2",
+      "status": "pending"
+    },
+    {
+      "activityId": "a4",
+      "status": "pending"
+    },
+    {
+      "activityId": "a3",
+      "status": "pending"
+    },
+    {
+      "activityId": "a5",
+      "status": "pending"
+    },
+    {
+      "activityId": "a6",
+      "status": "pending"
+    },
+    {
+      "activityId": "a7",
+      "status": "pending"
+    }
+  ]
+}

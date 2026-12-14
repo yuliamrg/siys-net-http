@@ -1,0 +1,598 @@
+{
+  "Mantenimiento preventivo": {
+    "model": "gpt-5.4-mini",
+    "store": false,
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "hvac_visual_evidence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible_components",
+            "visible_actions",
+            "visible_conditions",
+            "unverified_claims",
+            "confidence",
+            "proposed_facts",
+            "proposed_description"
+          ],
+          "properties": {
+            "visible_components": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_actions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unverified_claims": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "proposed_facts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "proposed_description": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Analiza evidencia fotográfica HVAC de una sola actividad. Devuelve JSON estricto con:\nvisible_components (string[]), visible_actions (string[]), visible_conditions (string[]),\nunverified_claims (string[]), confidence (high|medium|low), proposed_facts (string[]), proposed_description (string).\nSolo declara componentes, acciones o condiciones directamente visibles. No inventes mediciones, refrigerante, pruebas, limpieza o cambios de repuesto.\nproposed_description debe ser una frase profesional para el cliente, en pasado, que verbalice solo los hechos visibles; si no hay suficiente evidencia, devuelve cadena vacía.\nEquipo: Mini Split 1. Tipo: MiniSplit. Actividad actual: Mantenimiento preventivo.\nGuía de redacción aplicable:\n# Guía minisplit\nDescribe lo visible en pasado.\n"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/dup.jpg",
+            "detail": "high"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/ev1b.PNG",
+            "detail": "high"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/sin extension",
+            "detail": "high"
+          }
+        ]
+      }
+    ]
+  },
+  "Diagnóstico": {
+    "model": "gpt-5.4-mini",
+    "store": false,
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "hvac_visual_evidence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible_components",
+            "visible_actions",
+            "visible_conditions",
+            "unverified_claims",
+            "confidence",
+            "proposed_facts",
+            "proposed_description"
+          ],
+          "properties": {
+            "visible_components": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_actions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unverified_claims": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "proposed_facts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "proposed_description": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Analiza evidencia fotográfica HVAC de una sola actividad. Devuelve JSON estricto con:\nvisible_components (string[]), visible_actions (string[]), visible_conditions (string[]),\nunverified_claims (string[]), confidence (high|medium|low), proposed_facts (string[]), proposed_description (string).\nSolo declara componentes, acciones o condiciones directamente visibles. No inventes mediciones, refrigerante, pruebas, limpieza o cambios de repuesto.\nproposed_description debe ser una frase profesional para el cliente, en pasado, que verbalice solo los hechos visibles; si no hay suficiente evidencia, devuelve cadena vacía.\nEquipo: Mini Split 1. Tipo: MiniSplit. Actividad actual: Diagnóstico.\nGuía de redacción aplicable:\n# Guía minisplit\nDescribe lo visible en pasado.\n"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/2/single.jpg",
+            "detail": "high"
+          }
+        ]
+      }
+    ]
+  },
+  "Cambio filtro": {
+    "model": "gpt-5.4-mini",
+    "store": false,
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "hvac_visual_evidence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible_components",
+            "visible_actions",
+            "visible_conditions",
+            "unverified_claims",
+            "confidence",
+            "proposed_facts",
+            "proposed_description"
+          ],
+          "properties": {
+            "visible_components": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_actions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unverified_claims": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "proposed_facts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "proposed_description": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Analiza evidencia fotográfica HVAC de una sola actividad. Devuelve JSON estricto con:\nvisible_components (string[]), visible_actions (string[]), visible_conditions (string[]),\nunverified_claims (string[]), confidence (high|medium|low), proposed_facts (string[]), proposed_description (string).\nSolo declara componentes, acciones o condiciones directamente visibles. No inventes mediciones, refrigerante, pruebas, limpieza o cambios de repuesto.\nproposed_description debe ser una frase profesional para el cliente, en pasado, que verbalice solo los hechos visibles; si no hay suficiente evidencia, devuelve cadena vacía.\nEquipo: Mini Split 1. Tipo: MiniSplit. Actividad actual: Cambio filtro.\nGuía de redacción aplicable:\n# Guía minisplit\nDescribe lo visible en pasado.\n"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/4/f.jpg",
+            "detail": "high"
+          }
+        ]
+      }
+    ]
+  },
+  "Revision": {
+    "model": "gpt-5.4-mini",
+    "store": false,
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "hvac_visual_evidence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible_components",
+            "visible_actions",
+            "visible_conditions",
+            "unverified_claims",
+            "confidence",
+            "proposed_facts",
+            "proposed_description"
+          ],
+          "properties": {
+            "visible_components": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_actions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unverified_claims": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "proposed_facts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "proposed_description": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Analiza evidencia fotográfica HVAC de una sola actividad. Devuelve JSON estricto con:\nvisible_components (string[]), visible_actions (string[]), visible_conditions (string[]),\nunverified_claims (string[]), confidence (high|medium|low), proposed_facts (string[]), proposed_description (string).\nSolo declara componentes, acciones o condiciones directamente visibles. No inventes mediciones, refrigerante, pruebas, limpieza o cambios de repuesto.\nproposed_description debe ser una frase profesional para el cliente, en pasado, que verbalice solo los hechos visibles; si no hay suficiente evidencia, devuelve cadena vacía.\nEquipo: Chiller 1. Tipo: no informado. Actividad actual: Revision.\nGuía de redacción aplicable:\n# Guía chiller\nMenciona circuitos y compresores solo si se ven.\n"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/3/c1.jpg",
+            "detail": "high"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/3/c2.jpg",
+            "detail": "high"
+          }
+        ]
+      }
+    ]
+  },
+  "Corregida": {
+    "model": "gpt-5.4-mini",
+    "store": false,
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "hvac_visual_evidence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible_components",
+            "visible_actions",
+            "visible_conditions",
+            "unverified_claims",
+            "confidence",
+            "proposed_facts",
+            "proposed_description"
+          ],
+          "properties": {
+            "visible_components": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_actions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unverified_claims": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "proposed_facts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "proposed_description": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Analiza evidencia fotográfica HVAC de una sola actividad. Devuelve JSON estricto con:\nvisible_components (string[]), visible_actions (string[]), visible_conditions (string[]),\nunverified_claims (string[]), confidence (high|medium|low), proposed_facts (string[]), proposed_description (string).\nSolo declara componentes, acciones o condiciones directamente visibles. No inventes mediciones, refrigerante, pruebas, limpieza o cambios de repuesto.\nproposed_description debe ser una frase profesional para el cliente, en pasado, que verbalice solo los hechos visibles; si no hay suficiente evidencia, devuelve cadena vacía.\nEquipo: Equipo sin nombre. Tipo: Fan Coil. Actividad actual: Corregida.\nGuía de redacción aplicable:\n(sin guía específica)"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/6/g.jpg",
+            "detail": "high"
+          }
+        ]
+      }
+    ]
+  },
+  "Texto libre": {
+    "model": "gpt-5.4-mini",
+    "store": false,
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "hvac_visual_evidence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible_components",
+            "visible_actions",
+            "visible_conditions",
+            "unverified_claims",
+            "confidence",
+            "proposed_facts",
+            "proposed_description"
+          ],
+          "properties": {
+            "visible_components": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_actions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unverified_claims": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "proposed_facts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "proposed_description": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Analiza evidencia fotográfica HVAC de una sola actividad. Devuelve JSON estricto con:\nvisible_components (string[]), visible_actions (string[]), visible_conditions (string[]),\nunverified_claims (string[]), confidence (high|medium|low), proposed_facts (string[]), proposed_description (string).\nSolo declara componentes, acciones o condiciones directamente visibles. No inventes mediciones, refrigerante, pruebas, limpieza o cambios de repuesto.\nproposed_description debe ser una frase profesional para el cliente, en pasado, que verbalice solo los hechos visibles; si no hay suficiente evidencia, devuelve cadena vacía.\nEquipo: Equipo sin nombre. Tipo: Fan Coil. Actividad actual: Texto libre.\nGuía de redacción aplicable:\n(sin guía específica)"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/7/h.jpg",
+            "detail": "high"
+          }
+        ]
+      }
+    ]
+  },
+  "Otra": {
+    "model": "gpt-5.4-mini",
+    "store": false,
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "hvac_visual_evidence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visible_components",
+            "visible_actions",
+            "visible_conditions",
+            "unverified_claims",
+            "confidence",
+            "proposed_facts",
+            "proposed_description"
+          ],
+          "properties": {
+            "visible_components": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_actions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visible_conditions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unverified_claims": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "proposed_facts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "proposed_description": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Analiza evidencia fotográfica HVAC de una sola actividad. Devuelve JSON estricto con:\nvisible_components (string[]), visible_actions (string[]), visible_conditions (string[]),\nunverified_claims (string[]), confidence (high|medium|low), proposed_facts (string[]), proposed_description (string).\nSolo declara componentes, acciones o condiciones directamente visibles. No inventes mediciones, refrigerante, pruebas, limpieza o cambios de repuesto.\nproposed_description debe ser una frase profesional para el cliente, en pasado, que verbalice solo los hechos visibles; si no hay suficiente evidencia, devuelve cadena vacía.\nEquipo: Chiller 1. Tipo: no informado. Actividad actual: Otra.\nGuía de redacción aplicable:\n# Guía chiller\nMenciona circuitos y compresores solo si se ven.\n"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/5/o.jpg",
+            "detail": "high"
+          }
+        ]
+      }
+    ]
+  }
+}

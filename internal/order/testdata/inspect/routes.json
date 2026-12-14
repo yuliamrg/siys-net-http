@@ -1,0 +1,7 @@
+{
+  "/order/v2?page=1&limit=10&total=0&code=7393": "list.json",
+  "/order/ord-7393/detail?full=true": "detail.json",
+  "/maintenance/maint-1/detail": "maintenance-1.json",
+  "/maintenance/m%202%2F%C3%A9/detail": "maintenance-2.json",
+  "/deliver-order/delivery-1": "delivery.json"
+}

@@ -1,0 +1,5 @@
+{
+  "/cotizacion?fullCode=C20260734": "list.json",
+  "/cotizacion/quote-id": "detail.json",
+  "/cotizacion/q%20warn%2F1": "detail-warnings.json"
+}
