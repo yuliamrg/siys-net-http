@@ -156,3 +156,15 @@ se marca la anterior como reemplazada. El plan vigente está en [`PLAN.md`](PLAN
   sin cifrar. Es el mismo criterio que el script PowerShell que reemplaza.
 - **Recomendación:** usar una cuenta móvil propia y de bajo privilegio (`SIYS_MOBILE_EMAIL`), no la
   cuenta principal, y pedir al proveedor de SIYS un dominio con HTTPS para esa API.
+
+## D-17 — 2026-12-14 — Corte a Go en el lanzador, con vuelta atrás y retiro posterior
+
+- **Decidió:** usuario («continuemos» con la fase 6), sobre propuesta de Claude.
+- **Decisión:** el corte se hace en un solo punto, el lanzador del harness (`invoke_siys.ps1` de la
+  skill `siys-cli`, al que llega `%LOCALAPPDATA%\Codex\bin\siys.cmd`). Con `SIYS_ENGINE` vacío o
+  `go` ejecuta `bin\siys.exe` del repositorio; con `SIYS_ENGINE=ts` vuelve a `node dist\cli.js`.
+  No se toca el `PATH` ni se usa `npm link`.
+- **Versión:** el binario Go es la 1.0.0 (los consumidores exigen un semver ≥ 0.5.0).
+- **Retiro de TypeScript:** en un PR aparte, cuando el binario Go haya funcionado en el trabajo
+  diario sin necesitar `SIYS_ENGINE=ts`. Ese PR quita `src/`, `tests/`, `package*.json`, los jobs de
+  Node en la integración continua y la rama `ts` del lanzador.

@@ -1,5 +1,7 @@
 # SIYS HTTP Downloader
 
+Desde la versión 1.0.0 la CLI es un único ejecutable Go (`bin\siys.exe`); el código TypeScript de `src/` queda solo como respaldo durante la convivencia y se retirará (fase 6 de `PLAN.md`).
+
 CLI para descargar informacion de SIYS por HTTP directo en formatos de analisis: JSON, CSV y XLSX.
 
 El flujo operativo no usa navegador. La UI de SIYS queda solo como respaldo para diagnostico o descubrimiento de endpoints.
@@ -9,9 +11,7 @@ El flujo operativo no usa navegador. La UI de SIYS queda solo como respaldo para
 ```powershell
 git clone https://github.com/yuliamrg/siys-net-http.git
 cd siys-net-http
-npm ci
-npm run build
-npm link
+pwsh -File scripts\build.ps1
 siys --version
 siys download --module all --format xlsx --out-dir exports
 siys cache search users --text "Yuliam Rivera"
