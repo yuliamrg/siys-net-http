@@ -81,9 +81,6 @@ func idsOf(value *jsvalue.Value) []string {
 	return out
 }
 
-// idList compara una lista de IDs contra el arreglo JSON que trae la revisión.
-func idList(ids []string) *jsvalue.Value { return jsvalue.Strings(ids) }
-
 // getPath replica getPath(): recorre una ruta punteada por objetos y arreglos.
 func getPath(value *jsvalue.Value, fieldPath string) *jsvalue.Value {
 	if value == nil {
