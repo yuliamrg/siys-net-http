@@ -169,7 +169,7 @@ func Apply(ctx context.Context, api API, draftPath string, opts Options) (*Resul
 	env := &Env{
 		API: api, Contract: contract, Review: review, Opts: opts,
 		Produced: map[string]ProducedIDs{}, Scratch: map[string]any{},
-		resume: resume, details: map[string]*jsvalue.Value{}, orders: map[string]*jsvalue.Value{},
+		details: map[string]*jsvalue.Value{}, orders: map[string]*jsvalue.Value{},
 	}
 	if resume != nil {
 		env.Produced = producedFromSteps(resume.Steps)

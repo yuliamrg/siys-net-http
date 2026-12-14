@@ -84,7 +84,6 @@ type Env struct {
 	// actividades creadas por tarea); el motor no la lee.
 	Scratch map[string]any
 
-	resume  *resumeAudit
 	details map[string]*jsvalue.Value
 	orders  map[string]*jsvalue.Value
 }
