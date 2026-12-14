@@ -1,0 +1,33 @@
+{
+  "name": "chain-dry-run",
+  "runs": [
+    {
+      "args": [
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": true,\n  \"orderCode\": \"007644\",\n  \"planned\": 4,\n  \"plannedWrites\": 8,\n  \"applied\": 0,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": true,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"equipmentId\": \"eq-1\",\n      \"maintenance\": {\n        \"user\": \"user-1\",\n        \"equipmentState\": 2,\n        \"start\": \"2026-01-01T08:00:00\",\n        \"end\": \"2026-01-01T09:00:00\"\n      },\n      \"original\": {},\n      \"writes\": 2\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"original\": {},\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"original\": {\n        \"activityIds\": []\n      },\n      \"proposed\": {\n        \"name\": \"Nueva\",\n        \"reply\": \"Descripción\"\n      },\n      \"writes\": 3\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-image\",\n      \"action\": \"addImage\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"activityRef\": \"op-activity\",\n      \"source\": {\n        \"path\": \"{{DIRJSON}}\\\\evidence.jpg\",\n        \"sha256\": \"32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af\"\n      },\n      \"original\": {\n        \"fileIds\": []\n      },\n      \"writes\": 2\n    }\n  ],\n  \"applied\": [],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 8,\n  \"steps\": [],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"{{REVIEWSHA}}\",\n    \"orderId\": \"order-1\",\n    \"status\": \"planned\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[{\"_id\":\"eq-0\"}],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

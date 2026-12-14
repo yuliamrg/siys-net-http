@@ -1,0 +1,34 @@
+{
+  "name": "task-general-blocked-by-other-tasks",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"Bloqueado en op-task: generic_task_create_not_supported.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[{\"_id\":\"t1\",\"name\":\"Otra tarea\",\"activitys\":[]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

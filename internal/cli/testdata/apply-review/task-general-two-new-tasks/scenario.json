@@ -1,0 +1,76 @@
+{
+  "name": "task-general-two-new-tasks",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"Se detectaron 2 tareas nuevas; no se puede atribuir la creada. Auditoría parcial: {{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"maintenanceId\": \"m-1\",\n      \"original\": {},\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"step\": \"create\",\n      \"status\": \"ambiguous\",\n      \"maintenanceId\": \"m-1\",\n      \"error\": \"Se detectaron 2 tareas nuevas; no se puede atribuir la creada.\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"7ea0519e60ea1de3b5c515c46ef50ed76ba245d897f41df55e3516ed63bea49d\",\n    \"status\": \"ambiguous\",\n    \"error\": \"Se detectaron 2 tareas nuevas; no se puede atribuir la creada.\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/maintenance/m-1/add-task-general",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "ok",
+            "text": true
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[{\"_id\":\"task-new\",\"name\":\"General\",\"activitys\":[]},{\"_id\":\"task-other\",\"name\":\"Otra\",\"activitys\":[]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

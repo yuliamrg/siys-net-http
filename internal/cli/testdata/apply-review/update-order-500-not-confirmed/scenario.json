@@ -1,0 +1,66 @@
+{
+  "name": "update-order-500-not-confirmed",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"El servicio respondió HTTP 500 Internal Server Error durante PUT /order/order-1. Auditoría parcial: {{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-update-order\",\n      \"action\": \"updateOrder\",\n      \"original\": {},\n      \"proposed\": {\n        \"observations\": \"Nueva\"\n      },\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"op-update-order\",\n      \"action\": \"updateOrder\",\n      \"step\": \"update\",\n      \"status\": \"ambiguous\",\n      \"orderId\": \"order-1\",\n      \"error\": \"El servicio respondió HTTP 500 Internal Server Error durante PUT /order/order-1.\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"49641938edb2224eb5d2798193a0c33c27eb902a6b4c027df96f9d19ec6f28d3\",\n    \"orderId\": \"order-1\",\n    \"status\": \"ambiguous\",\n    \"error\": \"El servicio respondió HTTP 500 Internal Server Error durante PUT /order/order-1.\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}]}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}]}}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/order/order-1",
+          "body": "{\"type\":\"type-live\",\"customer\":\"customer-live\",\"subsidiary\":\"subsidiary-live\",\"material\":\"M\",\"observations\":\"Nueva\",\"users\":[\"user-live\"],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[\"tech-live\"]}],\"equipments\":[]}",
+          "response": {
+            "status": 500,
+            "body": "{\"message\":\"boom\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}]}}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

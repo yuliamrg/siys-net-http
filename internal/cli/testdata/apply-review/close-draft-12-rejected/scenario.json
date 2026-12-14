@@ -1,0 +1,23 @@
+{
+  "name": "close-draft-12-rejected",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": "{\"code\":\"invalid_input\",\"category\":\"usage\",\"message\":\"La acción closeOrder requiere schemaVersion \\\"1.3\\\"; no se reinterpreta un borrador anterior.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

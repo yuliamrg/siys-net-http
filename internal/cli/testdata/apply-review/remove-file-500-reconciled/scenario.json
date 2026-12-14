@@ -1,0 +1,66 @@
+{
+  "name": "remove-file-500-reconciled",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": 1,\n  \"plannedWrites\": 1,\n  \"applied\": 1,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-act\",\n      \"action\": \"removeFile\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-1\",\n      \"original\": {},\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-act\",\n      \"action\": \"removeFile\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-1\",\n      \"original\": {},\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"op-act\",\n      \"action\": \"removeFile\",\n      \"step\": \"remove\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-1\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"a27aee3cd4b372a0b72a1f6d4fa77ae37fbb1f0d1cc1b464e27019660ae30b2e\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\",\"reply\":\"Texto\",\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\",\"reply\":\"Texto\",\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/maintenance/remove-file",
+          "body": "{\"maintenance\":\"maintenance-1\",\"activity\":\"activity-1\",\"task\":\"task-1\",\"file\":\"file-1\"}",
+          "response": {
+            "status": 500,
+            "body": "{\"message\":\"boom\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\",\"reply\":\"Texto\",\"file\":[],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

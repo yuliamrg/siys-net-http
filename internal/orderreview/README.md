@@ -15,7 +15,9 @@ auditoría JSON. Cualquier diferencia con TypeScript es un error, salvo las que 
 | `env.go` | Lecturas vivas, `Send` (una escritura, sin reintento), `SendVerified`, `Progress` |
 | `registry.go`, `items.go` | Interfaz `Action`, registro por nombre y los dos tipos de ítem (`Change`, `ReviewAction`) |
 | `result.go` | `Result`, pasos de auditoría y su forma JSON (orden de claves de TypeScript) |
-| `action_*.go` | Una acción por archivo |
+| `orders.go` | Código, estado, equipos, mantenimientos asociados y cuerpo del PUT de la orden (lo comparten varias acciones) |
+| `support.go`, `transitions.go` | Ficha común (`actionInfo`), registro de pasos fallidos o ambiguos y la lógica de `startOrder`, `finalizeOrder` y `closeOrder` |
+| `action_*.go` | Una acción por archivo: las 15 del catálogo |
 
 ## Agregar una acción
 
@@ -43,11 +45,12 @@ auditoría JSON. Cualquier diferencia con TypeScript es un error, salvo las que 
 Las reglas de lote (`finalizeOrder` última, `closeOrder` única, un solo `startOrder`...) ya están
 en `batch.go` por nombre de acción; no dependen de que la acción esté registrada.
 
-## Acciones sin portar
+## Acciones del catálogo
 
-Una operación cuya acción está en el catálogo pero no registrada falla cerrado antes de cualquier
-HTTP con el error de una acción desconocida (`Operación <id> inválida.`), después de comprobar la
-versión de esquema. Registrarla la habilita.
+Las 15 acciones del catálogo están registradas (`TestEveryCatalogActionHasItsOwnRegisteredImplementation`).
+Una acción que se agregue al catálogo sin implementación falla cerrado antes de cualquier HTTP con
+el error de una acción desconocida (`Operación <id> inválida.`), después de comprobar la versión
+de esquema; registrarla la habilita.
 
 ## Fixtures de paridad
 
@@ -58,4 +61,9 @@ stdout, stderr, archivos de auditoría y la secuencia exacta de peticiones (mét
 respuesta). `TestOrderApplyReviewMatchesTypeScriptFixtures` repite cada una contra el comando Go
 y compara todo byte a byte. El generador no vive en el repositorio; las carpetas temporales se
 sustituyen por `{{DIR}}` y `{{DIRJSON}}`. Los fixtures usan rutas de Windows (se omiten en otros
-sistemas).
+sistemas). Un borrador con una imagen (`source.path`) guarda `{{DIRJSON}}\\evidence.jpg` y la
+imagen junto al fixture; como su ruta cambia el SHA-256 del borrador, la prueba lo normaliza como
+`{{REVIEWSHA}}`.
+
+Cada prueba portada de `tests/order-review.spec.ts` lleva su título en una línea `// spec:`: los
+104 escenarios del spec tienen una prueba Go.

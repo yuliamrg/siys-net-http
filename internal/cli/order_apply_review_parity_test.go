@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"crypto/sha256"
 	"crypto/tls"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -124,7 +126,7 @@ func normalizeDir(text, dir string) string {
 	return strings.ReplaceAll(strings.ReplaceAll(text, string(escaped[1:len(escaped)-1]), "{{DIRJSON}}"), dir, "{{DIR}}")
 }
 
-func collectAudits(t *testing.T, dir string) map[string]string {
+func collectAudits(t *testing.T, dir string, normalize func(string) string) map[string]string {
 	t.Helper()
 	found := map[string]string{}
 	err := filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
@@ -136,7 +138,7 @@ func collectAudits(t *testing.T, dir string) map[string]string {
 			return nil
 		}
 		raw, err := os.ReadFile(path)
-		found[filepath.ToSlash(relative)] = normalizeDir(string(raw), dir)
+		found[filepath.ToSlash(relative)] = normalize(string(raw))
 		return err
 	})
 	if err != nil {
@@ -175,13 +177,31 @@ func TestOrderApplyReviewMatchesTypeScriptFixtures(t *testing.T) {
 				t.Fatal(err)
 			}
 			dir := t.TempDir()
-			for _, file := range []string{"draft.json", "contract.json", "other-draft.json"} {
+			// Un borrador con `{{DIRJSON}}` apunta a una imagen de la carpeta de la ejecución
+			// (evidence.jpg): su ruta, y por tanto su SHA-256, dependen de la carpeta temporal, así
+			// que el SHA-256 del borrador se normaliza como {{REVIEWSHA}}.
+			reviewSHA := ""
+			for _, file := range []string{"draft.json", "contract.json", "other-draft.json", "evidence.jpg"} {
 				data, err := os.ReadFile(filepath.Join(base, file))
-				if err == nil {
-					if err := os.WriteFile(filepath.Join(dir, file), data, 0o600); err != nil {
-						t.Fatal(err)
-					}
+				if err != nil {
+					continue
 				}
+				if file == "draft.json" && strings.Contains(string(data), "{{DIRJSON}}") {
+					escaped, _ := json.Marshal(dir)
+					data = []byte(strings.ReplaceAll(string(data), "{{DIRJSON}}", string(escaped[1:len(escaped)-1])))
+					sum := sha256.Sum256(data)
+					reviewSHA = hex.EncodeToString(sum[:])
+				}
+				if err := os.WriteFile(filepath.Join(dir, file), data, 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			normalize := func(text string) string {
+				text = normalizeDir(text, dir)
+				if reviewSHA != "" {
+					text = strings.ReplaceAll(text, reviewSHA, "{{REVIEWSHA}}")
+				}
+				return text
 			}
 			for index, want := range scenario.Runs {
 				replay.load(want.Exchanges)
@@ -206,13 +226,13 @@ func TestOrderApplyReviewMatchesTypeScriptFixtures(t *testing.T) {
 				if code != want.ExitCode {
 					t.Errorf("%s: código de salida %d, esperado %d\nstderr: %s", label, code, want.ExitCode, stderr)
 				}
-				if got := normalizeDir(stdout, dir); got != want.Stdout {
+				if got := normalize(stdout); got != want.Stdout {
 					t.Errorf("%s: stdout\n obtenido  %q\n esperado  %q", label, got, want.Stdout)
 				}
-				if got := normalizeDir(stderr, dir); got != want.Stderr {
+				if got := normalize(stderr); got != want.Stderr {
 					t.Errorf("%s: stderr\n obtenido  %q\n esperado  %q", label, got, want.Stderr)
 				}
-				if got := collectAudits(t, dir); !sameAudits(got, want.Audits) {
+				if got := collectAudits(t, dir, normalize); !sameAudits(got, want.Audits) {
 					t.Errorf("%s: auditorías distintas\n%s", label, describeAuditDiff(got, want.Audits))
 				}
 				replay.mu.Lock()

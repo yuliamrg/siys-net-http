@@ -1,0 +1,94 @@
+{
+  "name": "image-existing-file-id",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": 1,\n  \"plannedWrites\": 1,\n  \"applied\": 1,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-attach\",\n      \"action\": \"addImage\",\n      \"maintenanceId\": \"m-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-existing\",\n      \"original\": {\n        \"fileIds\": [\n          \"file-1\"\n        ]\n      },\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-attach\",\n      \"action\": \"addImage\",\n      \"maintenanceId\": \"m-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-existing\",\n      \"original\": {\n        \"fileIds\": [\n          \"file-1\"\n        ]\n      },\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"op-attach\",\n      \"action\": \"addImage\",\n      \"step\": \"attach\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-existing\",\n      \"taskIndex\": 0,\n      \"activityIndex\": 0\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"6bd5b411b56d3823fd1dca20d081cfd1aea96365d474d2eae05c92b062e78438\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"\",\"reply\":\"\",\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"\",\"reply\":\"\",\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/maintenance/m-1/task/0/activity/0/add-file/file-existing",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"\",\"reply\":\"\",\"file\":[{\"_id\":\"file-1\"},{\"_id\":\"file-existing\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        }
+      ]
+    },
+    {
+      "args": [
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 6,
+      "stdout": "",
+      "stderr": "{\"code\":\"safety_check_failed\",\"category\":\"safety\",\"message\":\"Conflicto en op-attach: cambió la lista de imágenes.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-attach\",\n      \"action\": \"addImage\",\n      \"maintenanceId\": \"m-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-existing\",\n      \"original\": {\n        \"fileIds\": [\n          \"file-1\"\n        ]\n      },\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-attach\",\n      \"action\": \"addImage\",\n      \"maintenanceId\": \"m-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-existing\",\n      \"original\": {\n        \"fileIds\": [\n          \"file-1\"\n        ]\n      },\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"op-attach\",\n      \"action\": \"addImage\",\n      \"step\": \"attach\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-existing\",\n      \"taskIndex\": 0,\n      \"activityIndex\": 0\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"6bd5b411b56d3823fd1dca20d081cfd1aea96365d474d2eae05c92b062e78438\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"\",\"reply\":\"\",\"file\":[{\"_id\":\"file-1\"},{\"_id\":\"file-existing\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

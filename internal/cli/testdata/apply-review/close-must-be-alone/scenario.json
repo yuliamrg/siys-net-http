@@ -1,0 +1,23 @@
+{
+  "name": "close-must-be-alone",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 6,
+      "stdout": "",
+      "stderr": "{\"code\":\"safety_check_failed\",\"category\":\"safety\",\"message\":\"closeOrder debe ser la única operación del lote: el cierre administrativo exige un lote y una aprobación separados de la mejora.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

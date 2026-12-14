@@ -1,0 +1,34 @@
+{
+  "name": "update-order-blocks-adding-equipment",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"updateOrder no agrega equipos (eq-3); usar ensureEquipmentMaintenance.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-1\"],\"maintenances\":[{\"_id\":\"link-m-1-eq-1\",\"maintenance\":{\"_id\":\"m-1\"},\"equipment\":{\"_id\":\"eq-1\"}}],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}]}}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

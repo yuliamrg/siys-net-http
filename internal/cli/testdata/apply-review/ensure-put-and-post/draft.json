@@ -1,0 +1,1 @@
+{"schemaVersion":"1.2","status":"approved","order":{"code":"007644","orderId":"order-1","approved":{"material":"Material vivo"}},"reviews":[{"original":{},"proposed":{},"operations":[{"operationId":"op-ensure","action":"ensureEquipmentMaintenance","equipmentId":"eq-1","maintenance":{"user":"user-1","equipmentState":2,"start":"2026-01-01T08:00:00","end":"2026-01-01T09:00:00"}}]}]}

@@ -1,0 +1,36 @@
+{
+  "name": "task-general-already-applied",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": 0,\n  \"plannedWrites\": 0,\n  \"applied\": 0,\n  \"alreadyApplied\": 1,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [],\n  \"applied\": [],\n  \"alreadyApplied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"maintenanceId\": \"m-1\",\n      \"original\": {},\n      \"writes\": 0\n    }\n  ],\n  \"plannedWrites\": 0,\n  \"steps\": [\n    {\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"step\": \"task\",\n      \"status\": \"alreadyApplied\",\n      \"maintenanceId\": \"m-1\",\n      \"taskId\": \"t1\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"7ea0519e60ea1de3b5c515c46ef50ed76ba245d897f41df55e3516ed63bea49d\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/m-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-1\",\"tasks\":[{\"_id\":\"t1\",\"name\":\"General\",\"activitys\":[]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

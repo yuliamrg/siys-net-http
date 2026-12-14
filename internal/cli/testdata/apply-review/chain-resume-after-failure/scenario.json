@@ -1,0 +1,290 @@
+{
+  "name": "chain-resume-after-failure",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--audit-output",
+        "{{DIR}}/audits/partial.json"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"El servicio respondió HTTP 429 Too Many Requests durante POST /maintenance/m-2/add-task-general. Auditoría parcial: {{DIRJSON}}\\\\audits\\\\partial.json\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {
+        "audits/partial.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"equipmentId\": \"eq-1\",\n      \"maintenance\": {\n        \"user\": \"user-1\",\n        \"equipmentState\": 2,\n        \"start\": \"2026-01-01T08:00:00\",\n        \"end\": \"2026-01-01T09:00:00\"\n      },\n      \"original\": {},\n      \"writes\": 2\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"original\": {},\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"original\": {\n        \"activityIds\": []\n      },\n      \"proposed\": {\n        \"name\": \"Nueva\",\n        \"reply\": \"Descripción\"\n      },\n      \"writes\": 3\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"equipmentId\": \"eq-1\",\n      \"maintenance\": {\n        \"user\": \"user-1\",\n        \"equipmentState\": 2,\n        \"start\": \"2026-01-01T08:00:00\",\n        \"end\": \"2026-01-01T09:00:00\"\n      },\n      \"original\": {},\n      \"writes\": 2\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 6,\n  \"steps\": [\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"equipmentLink\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\"\n    },\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"createMaintenance\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\",\n      \"maintenanceId\": \"m-2\"\n    },\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"ensure\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\",\n      \"maintenanceId\": \"m-2\"\n    },\n    {\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"step\": \"create\",\n      \"status\": \"failed\",\n      \"maintenanceId\": \"m-2\",\n      \"error\": \"El servicio respondió HTTP 429 Too Many Requests durante POST /maintenance/m-2/add-task-general.\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"63f5939b4461d3c83f839688e19d7c2742890c0cf249ee72c4394a1a94c01740\",\n    \"orderId\": \"order-1\",\n    \"status\": \"failed\",\n    \"error\": \"El servicio respondió HTTP 429 Too Many Requests durante POST /maintenance/m-2/add-task-general.\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[{\"_id\":\"eq-0\"}],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[{\"_id\":\"eq-0\"}],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[{\"_id\":\"eq-0\"}],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/order/order-1",
+          "body": "{\"type\":\"type-live\",\"customer\":\"customer-live\",\"subsidiary\":\"subsidiary-live\",\"material\":\"M\",\"observations\":\"Observación viva\",\"users\":[\"user-live\"],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[\"tech-live\"]}],\"equipments\":[\"eq-0\",\"eq-1\"]}",
+          "response": {
+            "status": 200,
+            "body": "{\"ok\":true}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-0\",\"eq-1\"],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-0\",\"eq-1\"],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/maintenance/empty",
+          "body": "{\"equipment\":\"eq-1\",\"order\":\"order-1\",\"preview\":false,\"user\":\"user-1\",\"equipmentState\":2,\"start\":\"2026-01-01T08:00:00\",\"end\":\"2026-01-01T09:00:00\"}",
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-0\",\"eq-1\"],\"maintenances\":[{\"_id\":\"link-m-2-eq-1\",\"maintenance\":{\"_id\":\"m-2\"},\"equipment\":{\"_id\":\"eq-1\"}}],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/maintenance/m-2/add-task-general",
+          "body": null,
+          "response": {
+            "status": 429,
+            "body": "{\"message\":\"slow down\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[]}",
+            "text": false
+          }
+        }
+      ]
+    },
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--resume-audit",
+        "{{DIR}}/audits/partial.json",
+        "--audit-output",
+        "{{DIR}}/audits/resumed.json"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": 2,\n  \"plannedWrites\": 6,\n  \"applied\": 2,\n  \"alreadyApplied\": 1,\n  \"audit\": \"{{DIRJSON}}\\\\audits\\\\resumed.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "audits/partial.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"equipmentId\": \"eq-1\",\n      \"maintenance\": {\n        \"user\": \"user-1\",\n        \"equipmentState\": 2,\n        \"start\": \"2026-01-01T08:00:00\",\n        \"end\": \"2026-01-01T09:00:00\"\n      },\n      \"original\": {},\n      \"writes\": 2\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"original\": {},\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"original\": {\n        \"activityIds\": []\n      },\n      \"proposed\": {\n        \"name\": \"Nueva\",\n        \"reply\": \"Descripción\"\n      },\n      \"writes\": 3\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"equipmentId\": \"eq-1\",\n      \"maintenance\": {\n        \"user\": \"user-1\",\n        \"equipmentState\": 2,\n        \"start\": \"2026-01-01T08:00:00\",\n        \"end\": \"2026-01-01T09:00:00\"\n      },\n      \"original\": {},\n      \"writes\": 2\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 6,\n  \"steps\": [\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"equipmentLink\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\"\n    },\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"createMaintenance\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\",\n      \"maintenanceId\": \"m-2\"\n    },\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"ensure\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\",\n      \"maintenanceId\": \"m-2\"\n    },\n    {\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"step\": \"create\",\n      \"status\": \"failed\",\n      \"maintenanceId\": \"m-2\",\n      \"error\": \"El servicio respondió HTTP 429 Too Many Requests durante POST /maintenance/m-2/add-task-general.\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"63f5939b4461d3c83f839688e19d7c2742890c0cf249ee72c4394a1a94c01740\",\n    \"orderId\": \"order-1\",\n    \"status\": \"failed\",\n    \"error\": \"El servicio respondió HTTP 429 Too Many Requests durante POST /maintenance/m-2/add-task-general.\"\n  }\n}\n",
+        "audits/resumed.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"original\": {},\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"original\": {\n        \"activityIds\": []\n      },\n      \"proposed\": {\n        \"name\": \"Nueva\",\n        \"reply\": \"Descripción\"\n      },\n      \"writes\": 3\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"original\": {},\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"original\": {\n        \"activityIds\": []\n      },\n      \"proposed\": {\n        \"name\": \"Nueva\",\n        \"reply\": \"Descripción\"\n      },\n      \"writes\": 3\n    }\n  ],\n  \"alreadyApplied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"equipmentId\": \"eq-1\",\n      \"maintenance\": {\n        \"user\": \"user-1\",\n        \"equipmentState\": 2,\n        \"start\": \"2026-01-01T08:00:00\",\n        \"end\": \"2026-01-01T09:00:00\"\n      },\n      \"original\": {}\n    }\n  ],\n  \"plannedWrites\": 6,\n  \"steps\": [\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"equipmentLink\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\"\n    },\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"createMaintenance\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\",\n      \"maintenanceId\": \"m-2\"\n    },\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"ensure\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\",\n      \"maintenanceId\": \"m-2\"\n    },\n    {\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"step\": \"create\",\n      \"status\": \"failed\",\n      \"maintenanceId\": \"m-2\",\n      \"error\": \"El servicio respondió HTTP 429 Too Many Requests durante POST /maintenance/m-2/add-task-general.\"\n    },\n    {\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"step\": \"create\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\"\n    },\n    {\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"step\": \"task\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\"\n    },\n    {\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"step\": \"create\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\",\n      \"activityId\": \"a-2\"\n    },\n    {\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"step\": \"name\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\",\n      \"activityId\": \"a-2\"\n    },\n    {\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"step\": \"reply\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\",\n      \"activityId\": \"a-2\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"63f5939b4461d3c83f839688e19d7c2742890c0cf249ee72c4394a1a94c01740\",\n    \"resumeAuditPath\": \"{{DIRJSON}}\\\\audits\\\\partial.json\",\n    \"orderId\": \"order-1\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/maintenance/m-2/add-task-general",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "ok",
+            "text": true
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/maintenance/m-2/task/t-2/add-activity",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"a-2\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[{\"_id\":\"a-2\",\"name\":\"\",\"reply\":\"\",\"file\":[],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/maintenance/m-2/task/t-2/activity/a-2?field=nameCorrected",
+          "body": "{\"reply\":\"Nueva\"}",
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[{\"_id\":\"a-2\",\"name\":\"\",\"reply\":\"\",\"file\":[],\"hiddenFile\":[],\"nameCorrected\":{\"reply\":\"Nueva\"}}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/maintenance/m-2/task/t-2/activity/a-2?field=replyCorrected",
+          "body": "{\"reply\":\"Descripción\"}",
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[{\"_id\":\"a-2\",\"name\":\"\",\"reply\":\"\",\"file\":[],\"hiddenFile\":[],\"nameCorrected\":{\"reply\":\"Nueva\"},\"replyCorrected\":{\"reply\":\"Descripción\"}}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

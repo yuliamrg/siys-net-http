@@ -1,0 +1,56 @@
+{
+  "name": "ensure-put-without-ids",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"No se puede preparar el PUT de la orden: customer no contiene un ID inequívoco en la lectura viva. Auditoría parcial: {{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"equipmentId\": \"eq-1\",\n      \"maintenance\": {\n        \"user\": \"user-1\",\n        \"equipmentState\": 2,\n        \"start\": \"2026-01-01T08:00:00\",\n        \"end\": \"2026-01-01T09:00:00\"\n      },\n      \"original\": {},\n      \"writes\": 2\n    }\n  ],\n  \"applied\": [],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 2,\n  \"steps\": [\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"operation\",\n      \"status\": \"failed\",\n      \"error\": \"No se puede preparar el PUT de la orden: customer no contiene un ID inequívoco en la lectura viva.\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"0c2658597fe97367308b694f668c87c8549d6168986ef18fef636f793f6330c1\",\n    \"orderId\": \"order-1\",\n    \"status\": \"failed\",\n    \"error\": \"No se puede preparar el PUT de la orden: customer no contiene un ID inequívoco en la lectura viva.\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"name\":\"Cliente sin ID\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}]}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"name\":\"Cliente sin ID\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}]}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"name\":\"Cliente sin ID\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}]}}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

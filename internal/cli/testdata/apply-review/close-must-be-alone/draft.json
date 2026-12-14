@@ -1,0 +1,1 @@
+{"schemaVersion":"1.3","status":"approved","order":{"code":"007644","orderId":"order-1"},"reviews":[{"original":{},"proposed":{},"operations":[{"operationId":"op-task","action":"addTaskGeneral","maintenanceId":"m-1"},{"operationId":"op-close","action":"closeOrder"}]}]}

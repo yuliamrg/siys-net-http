@@ -1,0 +1,1 @@
+{"schemaVersion":"1.1","status":"approved","order":{"code":"007257"},"reviews":[{"maintenanceId":"maintenance-1","original":{},"proposed":{},"operations":[{"operationId":"activity-audit-1","action":"addActivity","taskId":"task-1","original":{"activityIds":["activity-1"]},"proposed":{"name":"Validación de evidencia","reply":"Prueba controlada."}}]}]}

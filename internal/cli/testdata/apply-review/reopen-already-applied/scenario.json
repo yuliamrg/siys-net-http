@@ -1,0 +1,36 @@
+{
+  "name": "reopen-already-applied",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": 0,\n  \"plannedWrites\": 0,\n  \"applied\": 0,\n  \"alreadyApplied\": 1,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [],\n  \"applied\": [],\n  \"alreadyApplied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-reopen\",\n      \"action\": \"reopenOrder\",\n      \"original\": {},\n      \"writes\": 0\n    }\n  ],\n  \"plannedWrites\": 0,\n  \"steps\": [\n    {\n      \"operationId\": \"op-reopen\",\n      \"action\": \"reopenOrder\",\n      \"step\": \"reopen\",\n      \"status\": \"alreadyApplied\",\n      \"orderId\": \"order-1\",\n      \"stateBefore\": 2,\n      \"stateAfter\": 2\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"da830dce6a0b9dbc2bd9196965c9808466b2f8ba741881242e7771e4ca915937\",\n    \"orderId\": \"order-1\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}
