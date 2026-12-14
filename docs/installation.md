@@ -4,31 +4,29 @@ Esta guia deja la CLI `siys` lista para usarse desde la terminal o desde otras a
 
 ## Requisitos
 
-- Node.js 20.19.0 o posterior.
-- npm.
-- Acceso autorizado a SIYS.
-- Credenciales validas de SIYS o un token autorizado.
+- Go 1.27 o posterior (solo para compilar; el binario resultante no necesita nada instalado).
+- Acceso autorizado a SIYS y credenciales válidas o un token autorizado.
+- Durante la convivencia (fase 6 de `PLAN.md`), Node.js 20.19 o posterior solo si se quiere volver
+  a la versión TypeScript con `SIYS_ENGINE=ts`.
 
-## Instalacion Desde GitHub
+## Instalación
 
-Las versiones se publican como GitHub Releases con el código fuente. El paquete conserva `private: true` y no se publica en npm.
+Desde la versión 1.0.0 la CLI es un único ejecutable Go, `bin\siys.exe`.
 
 ```powershell
 git clone https://github.com/yuliamrg/siys-net-http.git
 cd siys-net-http
-npm ci
-npm run build
-npm link
+pwsh -File scripts\build.ps1
+bin\siys.exe --version
 ```
 
-Verifica que el comando quedo disponible:
+El comando `siys` de la terminal y de las skills lo resuelve el lanzador del harness
+(`%LOCALAPPDATA%\Codex\bin\siys.cmd` → skill `siys-cli` → `invoke_siys.ps1`), que ejecuta
+`bin\siys.exe` de este repositorio. No hace falta `npm link` ni tocar el `PATH`.
 
-```powershell
-siys --help
-siys --version
-```
-
-Después de `npm link`, `siys` se puede ejecutar desde cualquier carpeta. Al modificar la CLI, volver a ejecutar `npm run build`; el enlace no necesita recrearse mientras el nombre del binario no cambie.
+La configuración vive en `%APPDATA%\SIYS\` (D-12): `.env` con `SIYS_EMAIL` y `SIYS_PASSWORD`,
+`session.json`, `endpoints.json` y `contracts\`. La caché sigue en `%LOCALAPPDATA%\SIYS\cache` y las
+auditorías de equipos en `%LOCALAPPDATA%\SIYS\audit`.
 
 ## Actualización
 
@@ -37,23 +35,21 @@ Con el árbol de trabajo limpio:
 ```powershell
 git switch main
 git pull --ff-only origin main
-npm ci
-npm run check
-npm link
+pwsh -File scripts\build.ps1
 siys --version
 ```
 
-`npm link` puede repetirse de forma segura para asegurar que el comando global apunte a este checkout.
+## Volver a la versión TypeScript (solo durante la convivencia)
 
-## Desinstalación
-
-Desde el repositorio:
+Si algo falla con el binario Go, se puede volver a la versión TypeScript sin reinstalar nada:
 
 ```powershell
-npm unlink --global siys-explorer
+$env:SIYS_ENGINE = 'ts'      # solo esta sesión
+[Environment]::SetEnvironmentVariable('SIYS_ENGINE', 'ts', 'User')   # permanente
 ```
 
-Esto elimina el enlace global; no borra el repositorio, `.env`, sesiones ni datos operativos.
+Requiere `npm ci` y `npm run build` en este repositorio. Para volver a Go, quitar la variable.
+Esta opción desaparece cuando se retire TypeScript.
 
 ## Uso Sin `npm link`
 

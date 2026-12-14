@@ -2,6 +2,23 @@
 
 Todos los cambios relevantes de este proyecto se documentan aquí. Mientras la CLI permanezca en `0.x`, una versión minor puede ajustar contratos visibles; cada ajuste se documentará antes del release.
 
+## [1.0.0] - 2026-12-14
+
+### Cambiado
+
+- La CLI pasa a ser un único ejecutable Go (`bin\siys.exe`, compilado con `scriptsuild.ps1`) con todos los comandos: `login`, `download`/`export`, `cache`, `equipment`, `order` (`inspect`, `create`, `analyze-images`, `build-vision-review`, `review-images`, `apply-review`), `quote inspect` y `mobile complete-activity`. Ya no requiere Node ni `node_modules`.
+- El lanzador del harness ejecuta el binario Go por defecto; `SIYS_ENGINE=ts` vuelve a la versión TypeScript durante la convivencia.
+- Configuración en `%APPDATA%\SIYS\` (D-12). La caché SQLite es la misma que usaba TypeScript.
+
+### Añadido
+
+- Módulo completo de equipos: `siys equipment list|show|history|types|create|update|move|retire|restore|delete|photo|file|import|refrigerant`.
+- `siys mobile complete-activity` reemplaza `scripts/mobile-complete-activity.ps1`.
+
+### Compatibilidad
+
+- Salidas `--json`, snapshots, auditorías, archivos exportados y códigos de salida idénticos a 0.8.0, comprobados en vivo (descargas, `order inspect`, `quote inspect`, `analyze-images` y 34 simulaciones reales de `apply-review`). Diferencias conscientes en `PLAN.md` (fases 2 a 5).
+
 ## [0.8.0] - 2026-12-09
 
 ### Eliminado

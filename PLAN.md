@@ -85,7 +85,7 @@ Decisiones técnicas previstas, pendientes de confirmar al hacer el scaffold:
 | 3 | Equipos en Go: lectura, luego cada escritura con validación en producción | Medio | Cerrada (#17); falta validar mover por locación |
 | 4 | `order inspect`, `quote inspect`, `order create`, `order analyze-images`, comando móvil | Medio | Cerrada (este PR); escrituras sin probar en producción |
 | 5 | Motor de escritura genérico y `order apply-review` (contratos 1.0 a 1.3) | Alto | Cerrada (este PR) |
-| 6 | Corte: `siys` pasa a ser el binario Go, se actualizan skills y lanzador, se retira TypeScript | Medio | Pendiente |
+| 6 | Corte: `siys` pasa a ser el binario Go, se actualizan skills y lanzador, se retira TypeScript | Medio | En curso |
 
 Las fases 1 y 2 pueden avanzar en paralelo.
 
@@ -231,6 +231,21 @@ Resultado (2026-12-14):
       entre el plan y la escritura.
 
 ### Fase 6: corte
+
+Estrategia (D-17): el corte ocurre en el lanzador del harness, con vuelta atrás por
+`SIYS_ENGINE=ts`; TypeScript se retira después, en un PR aparte.
+
+Pasos:
+
+- [x] Versión 1.0.0 fija en el binario y `scripts/build.ps1` (commit y fecha por `-ldflags`).
+- [x] Documentación de instalación, README, AGENTS.md y CHANGELOG para 1.0.0.
+- [ ] Lanzador `invoke_siys.ps1` con `SIYS_ENGINE` (go por defecto, ts de respaldo), documentación
+      y pruebas de la skill `siys-cli`; proyección a Claude, Codex y OpenCode.
+- [ ] Comprobación posterior al corte: `siys --version`, lecturas reales y `siys-order-improver doctor`.
+- [ ] Periodo de convivencia en el trabajo diario.
+- [ ] PR de retiro de TypeScript.
+
+Detalle original:
 
 - El binario Go pasa a llamarse `siys`.
 - Actualizar `invoke_siys.ps1` para que ejecute el binario Go en lugar de `node dist/cli.js`.
