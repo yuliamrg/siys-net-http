@@ -1,0 +1,66 @@
+{
+  "name": "delete-maintenance-reread-fails",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"El servicio respondió HTTP 500 Internal Server Error durante GET /order/order-1/detail. Auditoría parcial: {{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-del-m\",\n      \"action\": \"deleteMaintenance\",\n      \"maintenanceId\": \"m-1\",\n      \"original\": {},\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"op-del-m\",\n      \"action\": \"deleteMaintenance\",\n      \"step\": \"operation\",\n      \"status\": \"failed\",\n      \"maintenanceId\": \"m-1\",\n      \"error\": \"El servicio respondió HTTP 500 Internal Server Error durante GET /order/order-1/detail.\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"fdc25d062c77c3b1a5ae0554c812029355b7a4f0084be8509a59d695f8343903\",\n    \"orderId\": \"order-1\",\n    \"status\": \"failed\",\n    \"error\": \"El servicio respondió HTTP 500 Internal Server Error durante GET /order/order-1/detail.\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-1\"],\"maintenances\":[{\"_id\":\"link-m-1-eq-1\",\"maintenance\":{\"_id\":\"m-1\"},\"equipment\":{\"_id\":\"eq-1\"}}]}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-1\"],\"maintenances\":[{\"_id\":\"link-m-1-eq-1\",\"maintenance\":{\"_id\":\"m-1\"},\"equipment\":{\"_id\":\"eq-1\"}}]}}",
+            "text": false
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/maintenance/m-1?orderId=order-1",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"ok\":true}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 500,
+            "body": "{\"message\":\"boom\"}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

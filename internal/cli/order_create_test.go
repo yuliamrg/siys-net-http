@@ -224,7 +224,7 @@ func TestOrderCreateRefusesToWriteWithoutApprovalOrContract(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, stderr)
 	}
 	_, stderr, code = run(t, "order", "create", orderRequest(t, "approved"), "--confirm", "--json")
-	if code != 6 || !strings.Contains(stderr, `--contract \u003carchivo\u003e`) || !strings.Contains(stderr, `"category":"safety"`) || !strings.Contains(stderr, `"code":"safety_check_failed"`) {
+	if code != 6 || !strings.Contains(stderr, `--contract <archivo>`) || !strings.Contains(stderr, `"category":"safety"`) || !strings.Contains(stderr, `"code":"safety_check_failed"`) {
 		t.Fatalf("exit %d: %s", code, stderr)
 	}
 	if len(w.posts) != 0 || w.f.Count("GET") != 0 {

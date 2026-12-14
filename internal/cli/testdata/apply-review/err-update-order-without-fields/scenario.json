@@ -1,0 +1,20 @@
+{
+  "name": "err-update-order-without-fields",
+  "runs": [
+    {
+      "args": [
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": "{\"code\":\"invalid_input\",\"category\":\"usage\",\"message\":\"op-update-order.proposed debe contener al menos un campo de la orden.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

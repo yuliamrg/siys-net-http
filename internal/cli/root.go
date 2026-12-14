@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -31,6 +32,7 @@ func newRoot(stdout, stderr io.Writer) *cobra.Command {
 	root.AddCommand(newLoginCmd(), newDownloadCmd(), newExportCmd(), newCacheCmd(), newEquipmentCmd(), newOrderCmd(), newQuoteCmd())
 	// order create se cuelga del grupo «order» ya registrado (ensureGroup lo busca antes de crear).
 	registerOrderCreate(root)
+	registerOrderApplyReview(root)
 	registerMobile(root)
 	return root
 }
@@ -50,8 +52,12 @@ func Execute(args []string, stdout, stderr io.Writer) int {
 		typed = clierr.New(clierr.Usage, "invalid_usage", err.Error())
 	}
 	if slices.Contains(args, "--json") {
-		raw, _ := json.Marshal(typed.ToPayload())
-		fmt.Fprintln(stderr, string(raw))
+		// JSON.stringify no escapa <, > ni & (los mensajes citan opciones como «--contract <file>»).
+		var raw bytes.Buffer
+		encoder := json.NewEncoder(&raw)
+		encoder.SetEscapeHTML(false)
+		_ = encoder.Encode(typed.ToPayload())
+		fmt.Fprint(stderr, raw.String())
 	} else {
 		fmt.Fprintf(stderr, "Error: %s\n", typed.Message)
 	}

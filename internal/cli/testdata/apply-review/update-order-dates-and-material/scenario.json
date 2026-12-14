@@ -1,0 +1,66 @@
+{
+  "name": "update-order-dates-and-material",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": 1,\n  \"plannedWrites\": 1,\n  \"applied\": 1,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-update-order\",\n      \"action\": \"updateOrder\",\n      \"original\": {\n        \"material\": \"M\"\n      },\n      \"proposed\": {\n        \"material\": \"Material nuevo\",\n        \"dates\": [\n          {\n            \"_id\": \"d9\",\n            \"date\": \"2026-02-01\",\n            \"start\": \"09:00\",\n            \"end\": \"11:00\",\n            \"user\": {\n              \"_id\": \"tech-9\"\n            },\n            \"users\": [\n              {\n                \"_id\": \"tech-a\"\n              }\n            ]\n          }\n        ]\n      },\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-update-order\",\n      \"action\": \"updateOrder\",\n      \"original\": {\n        \"material\": \"M\"\n      },\n      \"proposed\": {\n        \"material\": \"Material nuevo\",\n        \"dates\": [\n          {\n            \"_id\": \"d9\",\n            \"date\": \"2026-02-01\",\n            \"start\": \"09:00\",\n            \"end\": \"11:00\",\n            \"user\": {\n              \"_id\": \"tech-9\"\n            },\n            \"users\": [\n              {\n                \"_id\": \"tech-a\"\n              }\n            ]\n          }\n        ]\n      },\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"op-update-order\",\n      \"action\": \"updateOrder\",\n      \"step\": \"update\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"54c0bb9baa1af0b434695988739615b34942d913a56b44aecb0f77ca12c71b03\",\n    \"orderId\": \"order-1\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-1\"],\"maintenances\":[{\"_id\":\"link-m-1-eq-1\",\"maintenance\":{\"_id\":\"m-1\"},\"equipment\":{\"_id\":\"eq-1\"}}],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}]}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-1\"],\"maintenances\":[{\"_id\":\"link-m-1-eq-1\",\"maintenance\":{\"_id\":\"m-1\"},\"equipment\":{\"_id\":\"eq-1\"}}],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}]}}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/order/order-1",
+          "body": "{\"type\":\"type-live\",\"customer\":\"customer-live\",\"subsidiary\":\"subsidiary-live\",\"material\":\"Material nuevo\",\"observations\":\"Observación viva\",\"users\":[\"user-live\"],\"dates\":[{\"_id\":\"d9\",\"date\":\"2026-02-01\",\"start\":\"09:00\",\"end\":\"11:00\",\"user\":\"tech-9\",\"users\":[\"tech-a\"]}],\"equipments\":[\"eq-1\"]}",
+          "response": {
+            "status": 200,
+            "body": "{\"ok\":true}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"Material nuevo\",\"equipments\":[\"eq-1\"],\"maintenances\":[{\"_id\":\"link-m-1-eq-1\",\"maintenance\":{\"_id\":\"m-1\"},\"equipment\":{\"_id\":\"eq-1\"}}],\"type\":\"type-live\",\"customer\":\"customer-live\",\"subsidiary\":\"subsidiary-live\",\"observations\":\"Observación viva\",\"users\":[\"user-live\"],\"dates\":[{\"_id\":\"d9\",\"date\":\"2026-02-01\",\"start\":\"09:00\",\"end\":\"11:00\",\"user\":\"tech-9\",\"users\":[\"tech-a\"]}]}}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

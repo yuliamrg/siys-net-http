@@ -1,0 +1,76 @@
+{
+  "name": "close-flag-true-with-state-3",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": 1,\n  \"plannedWrites\": 1,\n  \"applied\": 1,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-close\",\n      \"action\": \"closeOrder\",\n      \"original\": {},\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-close\",\n      \"action\": \"closeOrder\",\n      \"original\": {},\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"op-close\",\n      \"action\": \"closeOrder\",\n      \"step\": \"close\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\",\n      \"stateBefore\": 3,\n      \"stateAfter\": 6,\n      \"closeBefore\": true,\n      \"closeAfter\": true\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"4a47549fa237291db214359a0b929e1c60ecb53ed129b2679dccc6f82ca3e9cb\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"60e95de507434cee7eaf7d17105006f90a344219a4551715e868ceb3c197f22e\",\n    \"orderId\": \"order-1\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"state\":3,\"close\":true}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"state\":3,\"close\":true}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"state\":3,\"close\":true}}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/order/order-1",
+          "body": "{\"state\":6}",
+          "response": {
+            "status": 200,
+            "body": "{\"ok\":true}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"state\":6,\"close\":true}}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

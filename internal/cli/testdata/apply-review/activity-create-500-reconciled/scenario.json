@@ -1,0 +1,106 @@
+{
+  "name": "activity-create-500-reconciled",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007257\",\n  \"planned\": 1,\n  \"plannedWrites\": 3,\n  \"applied\": 1,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007257-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007257-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007257\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"activity-audit-1\",\n      \"action\": \"addActivity\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"original\": {\n        \"activityIds\": [\n          \"other-activity\",\n          \"activity-1\"\n        ]\n      },\n      \"proposed\": {\n        \"name\": \"Validación de evidencia\",\n        \"reply\": \"Prueba controlada.\"\n      },\n      \"writes\": 3\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"activity-audit-1\",\n      \"action\": \"addActivity\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"original\": {\n        \"activityIds\": [\n          \"other-activity\",\n          \"activity-1\"\n        ]\n      },\n      \"proposed\": {\n        \"name\": \"Validación de evidencia\",\n        \"reply\": \"Prueba controlada.\"\n      },\n      \"writes\": 3\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 3,\n  \"steps\": [\n    {\n      \"operationId\": \"activity-audit-1\",\n      \"action\": \"addActivity\",\n      \"step\": \"create\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-new\"\n    },\n    {\n      \"operationId\": \"activity-audit-1\",\n      \"action\": \"addActivity\",\n      \"step\": \"name\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-new\"\n    },\n    {\n      \"operationId\": \"activity-audit-1\",\n      \"action\": \"addActivity\",\n      \"step\": \"reply\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-new\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"21bb6f7f70a967b9e0f8879c78726d51cc01ea6bc6ffbe06bf6f413a5a52fe45\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"f7fe08309d0dd3b36de4a75a9e0858378bc5cc1078362f6b7542d5ad04fa89ac\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}],\"reads\":1}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}],\"reads\":2}",
+            "text": false
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/maintenance/maintenance-1/task/task-1/add-activity",
+          "body": null,
+          "response": {
+            "status": 500,
+            "body": "{\"message\":\"boom\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]},{\"_id\":\"activity-new\",\"visible\":true,\"file\":[],\"hiddenFile\":[]}]}],\"reads\":3}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/maintenance/maintenance-1/task/task-1/activity/activity-new?field=nameCorrected",
+          "body": "{\"reply\":\"Validación de evidencia\"}",
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]},{\"_id\":\"activity-new\",\"visible\":true,\"file\":[],\"hiddenFile\":[],\"nameCorrected\":{\"reply\":\"Validación de evidencia\"}}]}],\"reads\":4}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/maintenance/maintenance-1/task/task-1/activity/activity-new?field=replyCorrected",
+          "body": "{\"reply\":\"Prueba controlada.\"}",
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]},{\"_id\":\"activity-new\",\"visible\":true,\"file\":[],\"hiddenFile\":[],\"nameCorrected\":{\"reply\":\"Validación de evidencia\"},\"replyCorrected\":{\"reply\":\"Prueba controlada.\"}}]}],\"reads\":5}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

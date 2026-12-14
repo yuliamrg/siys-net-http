@@ -1,0 +1,66 @@
+{
+  "name": "image-visibility",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007257\",\n  \"planned\": 1,\n  \"plannedWrites\": 1,\n  \"applied\": 1,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007257-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007257-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007257\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"image-visible-1\",\n      \"action\": \"setImageVisibility\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-1\",\n      \"original\": {\n        \"visible\": true\n      },\n      \"proposed\": {\n        \"visible\": false\n      },\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"image-visible-1\",\n      \"action\": \"setImageVisibility\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-1\",\n      \"original\": {\n        \"visible\": true\n      },\n      \"proposed\": {\n        \"visible\": false\n      },\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"image-visible-1\",\n      \"action\": \"setImageVisibility\",\n      \"step\": \"visibility\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"fileId\": \"file-1\",\n      \"taskIndex\": 1,\n      \"activityIndex\": 1\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"0a1ca2277164d9f070414c7f075e9a05b27251b76e7883baf45e8f2ea7720d36\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"904c1246d59241bf546fea1aab8bc0de36a0c67122e72c3f19d72ff89ee90027\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/maintenance/maintenance-1/task/1/activity/1/file/file-1/toggle-hidden",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[{\"_id\":\"file-1\"}]}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

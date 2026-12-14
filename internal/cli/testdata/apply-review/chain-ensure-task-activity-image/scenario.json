@@ -1,0 +1,256 @@
+{
+  "name": "chain-ensure-task-activity-image",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": 4,\n  \"plannedWrites\": 8,\n  \"applied\": 4,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007644-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007644-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007644\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"equipmentId\": \"eq-1\",\n      \"maintenance\": {\n        \"user\": \"user-1\",\n        \"equipmentState\": 2,\n        \"start\": \"2026-01-01T08:00:00\",\n        \"end\": \"2026-01-01T09:00:00\"\n      },\n      \"original\": {},\n      \"writes\": 2\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"original\": {},\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"original\": {\n        \"activityIds\": []\n      },\n      \"proposed\": {\n        \"name\": \"Nueva\",\n        \"reply\": \"Descripción\"\n      },\n      \"writes\": 3\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-image\",\n      \"action\": \"addImage\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"activityRef\": \"op-activity\",\n      \"source\": {\n        \"path\": \"{{DIRJSON}}\\\\evidence.jpg\",\n        \"sha256\": \"32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af\"\n      },\n      \"original\": {\n        \"fileIds\": []\n      },\n      \"writes\": 2\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"equipmentId\": \"eq-1\",\n      \"maintenance\": {\n        \"user\": \"user-1\",\n        \"equipmentState\": 2,\n        \"start\": \"2026-01-01T08:00:00\",\n        \"end\": \"2026-01-01T09:00:00\"\n      },\n      \"original\": {},\n      \"writes\": 2\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"original\": {},\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"original\": {\n        \"activityIds\": []\n      },\n      \"proposed\": {\n        \"name\": \"Nueva\",\n        \"reply\": \"Descripción\"\n      },\n      \"writes\": 3\n    },\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"op-image\",\n      \"action\": \"addImage\",\n      \"maintenanceRef\": \"op-ensure\",\n      \"taskRef\": \"op-task\",\n      \"activityRef\": \"op-activity\",\n      \"source\": {\n        \"path\": \"{{DIRJSON}}\\\\evidence.jpg\",\n        \"sha256\": \"32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af\"\n      },\n      \"original\": {\n        \"fileIds\": []\n      },\n      \"writes\": 2\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 8,\n  \"steps\": [\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"equipmentLink\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\"\n    },\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"createMaintenance\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\",\n      \"maintenanceId\": \"m-2\"\n    },\n    {\n      \"operationId\": \"op-ensure\",\n      \"action\": \"ensureEquipmentMaintenance\",\n      \"step\": \"ensure\",\n      \"status\": \"completed\",\n      \"orderId\": \"order-1\",\n      \"maintenanceId\": \"m-2\"\n    },\n    {\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"step\": \"create\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\"\n    },\n    {\n      \"operationId\": \"op-task\",\n      \"action\": \"addTaskGeneral\",\n      \"step\": \"task\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\"\n    },\n    {\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"step\": \"create\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\",\n      \"activityId\": \"a-2\"\n    },\n    {\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"step\": \"name\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\",\n      \"activityId\": \"a-2\"\n    },\n    {\n      \"operationId\": \"op-activity\",\n      \"action\": \"addActivity\",\n      \"step\": \"reply\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\",\n      \"activityId\": \"a-2\"\n    },\n    {\n      \"operationId\": \"op-image\",\n      \"action\": \"addImage\",\n      \"step\": \"upload\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\",\n      \"activityId\": \"a-2\",\n      \"fileId\": \"file-2\"\n    },\n    {\n      \"operationId\": \"op-image\",\n      \"action\": \"addImage\",\n      \"step\": \"attach\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"m-2\",\n      \"taskId\": \"t-2\",\n      \"activityId\": \"a-2\",\n      \"fileId\": \"file-2\",\n      \"taskIndex\": 0,\n      \"activityIndex\": 0\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"ede9af18af0c362f50ecc46cfc67f2c5f82718631e462aacaad76ffcdb753048\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"{{REVIEWSHA}}\",\n    \"orderId\": \"order-1\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[{\"_id\":\"eq-0\"}],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[{\"_id\":\"eq-0\"}],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[{\"_id\":\"eq-0\"}],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/order/order-1",
+          "body": "{\"type\":\"type-live\",\"customer\":\"customer-live\",\"subsidiary\":\"subsidiary-live\",\"material\":\"M\",\"observations\":\"Observación viva\",\"users\":[\"user-live\"],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[\"tech-live\"]}],\"equipments\":[\"eq-0\",\"eq-1\"]}",
+          "response": {
+            "status": 200,
+            "body": "{\"ok\":true}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-0\",\"eq-1\"],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-0\",\"eq-1\"],\"maintenances\":[],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/maintenance/empty",
+          "body": "{\"equipment\":\"eq-1\",\"order\":\"order-1\",\"preview\":false,\"user\":\"user-1\",\"equipmentState\":2,\"start\":\"2026-01-01T08:00:00\",\"end\":\"2026-01-01T09:00:00\"}",
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":\"007644\",\"material\":\"M\",\"equipments\":[\"eq-0\",\"eq-1\"],\"maintenances\":[{\"_id\":\"link-m-2-eq-1\",\"maintenance\":{\"_id\":\"m-2\"},\"equipment\":{\"_id\":\"eq-1\"}}],\"type\":{\"_id\":\"type-live\"},\"customer\":{\"_id\":\"customer-live\"},\"subsidiary\":{\"_id\":\"subsidiary-live\"},\"observations\":\"Observación viva\",\"users\":[{\"_id\":\"user-live\"}],\"dates\":[{\"_id\":\"date-live\",\"date\":\"2026-01-01\",\"start\":\"08:00\",\"end\":\"10:00\",\"users\":[{\"_id\":\"tech-live\"}]}],\"state\":2,\"close\":false}}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[]}",
+            "text": false
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/maintenance/m-2/add-task-general",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "ok",
+            "text": true
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/maintenance/m-2/task/t-2/add-activity",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"a-2\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[{\"_id\":\"a-2\",\"name\":\"\",\"reply\":\"\",\"file\":[],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/maintenance/m-2/task/t-2/activity/a-2?field=nameCorrected",
+          "body": "{\"reply\":\"Nueva\"}",
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[{\"_id\":\"a-2\",\"name\":\"\",\"reply\":\"\",\"file\":[],\"hiddenFile\":[],\"nameCorrected\":{\"reply\":\"Nueva\"}}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/maintenance/m-2/task/t-2/activity/a-2?field=replyCorrected",
+          "body": "{\"reply\":\"Descripción\"}",
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[{\"_id\":\"a-2\",\"name\":\"\",\"reply\":\"\",\"file\":[],\"hiddenFile\":[],\"nameCorrected\":{\"reply\":\"Nueva\"},\"replyCorrected\":{\"reply\":\"Descripción\"}}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/file",
+          "body": "{\"content\":\"/9j/2Q==\",\"folder\":\"maintenance-files\",\"miniatura\":\"1\",\"fileName\":\"evidence.jpg\"}",
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"file-2\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[{\"_id\":\"a-2\",\"name\":\"\",\"reply\":\"\",\"file\":[],\"hiddenFile\":[],\"nameCorrected\":{\"reply\":\"Nueva\"},\"replyCorrected\":{\"reply\":\"Descripción\"}}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/maintenance/m-2/task/0/activity/0/add-file/file-2",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/m-2/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"m-2\",\"tasks\":[{\"_id\":\"t-2\",\"name\":\"General\",\"activitys\":[{\"_id\":\"a-2\",\"name\":\"\",\"reply\":\"\",\"file\":[{\"_id\":\"file-2\"}],\"hiddenFile\":[],\"nameCorrected\":{\"reply\":\"Nueva\"},\"replyCorrected\":{\"reply\":\"Descripción\"}}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "err-visibility-needs-bool",
+  "runs": [
+    {
+      "args": [
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": "{\"code\":\"invalid_input\",\"category\":\"usage\",\"message\":\"activity-visible-9.original.visible debe ser booleano.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

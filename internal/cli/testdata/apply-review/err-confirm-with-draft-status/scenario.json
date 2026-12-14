@@ -1,0 +1,23 @@
+{
+  "name": "err-confirm-with-draft-status",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": "{\"code\":\"invalid_input\",\"category\":\"usage\",\"message\":\"Para escribir, el JSON debe tener status \\\"approved\\\" tras la revisión del coordinador.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

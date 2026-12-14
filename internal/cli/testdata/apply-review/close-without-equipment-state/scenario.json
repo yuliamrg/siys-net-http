@@ -1,0 +1,23 @@
+{
+  "name": "close-without-equipment-state",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"El mantenimiento maintenance-1 no puede cerrarse sin equipmentState (1, 2 o 3).\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

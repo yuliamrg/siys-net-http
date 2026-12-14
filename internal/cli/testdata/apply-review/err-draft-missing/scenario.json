@@ -1,0 +1,20 @@
+{
+  "name": "err-draft-missing",
+  "runs": [
+    {
+      "args": [
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": "no-existe.json",
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"No se pudo leer borrador {{DIRJSON}}\\\\no-existe.json: ENOENT: no such file or directory, open '{{DIRJSON}}\\\\no-existe.json'\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

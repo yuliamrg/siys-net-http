@@ -1,0 +1,34 @@
+{
+  "name": "different-existing-correction",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 6,
+      "stdout": "",
+      "stderr": "{\"code\":\"safety_check_failed\",\"category\":\"safety\",\"message\":\"Conflicto en activity.name (maintenance-1): ya existe una corrección distinta en SIYS.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"observations\":\"Texto básico\",\"equipmentState\":1,\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\",\"reply\":\"Texto básico\",\"nameCorrected\":{\"reply\":\"Corrección de otro usuario\"}}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

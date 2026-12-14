@@ -1,0 +1,34 @@
+{
+  "name": "start-wrong-order-code",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 6,
+      "stdout": "",
+      "stderr": "{\"code\":\"safety_check_failed\",\"category\":\"safety\",\"message\":\"Conflicto: el ID de orden corresponde a 7645, no a 007644.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/order/order-1/detail?full=true",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"doc\":{\"_id\":\"order-1\",\"code\":7645,\"material\":\"M\",\"equipments\":[],\"maintenances\":[],\"state\":1}}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

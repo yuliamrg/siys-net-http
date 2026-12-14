@@ -1,0 +1,56 @@
+{
+  "name": "image-upload-500-ambiguous",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"El servicio respondió HTTP 500 Internal Server Error durante POST /file. Auditoría parcial: {{DIRJSON}}\\\\out\\\\order-apply-007257-2026-12-14T12-00-00-000Z.json\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {
+        "out/order-apply-007257-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007257\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"image-audit-1\",\n      \"action\": \"addImage\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"source\": {\n        \"path\": \"{{DIRJSON}}\\\\evidence.jpg\",\n        \"sha256\": \"32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af\"\n      },\n      \"original\": {\n        \"fileIds\": [\n          \"file-1\"\n        ]\n      },\n      \"writes\": 2\n    }\n  ],\n  \"applied\": [],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 2,\n  \"steps\": [\n    {\n      \"operationId\": \"image-audit-1\",\n      \"action\": \"addImage\",\n      \"step\": \"upload\",\n      \"status\": \"ambiguous\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"error\": \"El servicio respondió HTTP 500 Internal Server Error durante POST /file.\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"21bb6f7f70a967b9e0f8879c78726d51cc01ea6bc6ffbe06bf6f413a5a52fe45\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"{{REVIEWSHA}}\",\n    \"status\": \"ambiguous\",\n    \"error\": \"El servicio respondió HTTP 500 Internal Server Error durante POST /file.\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/file",
+          "body": "{\"content\":\"/9j/2Q==\",\"folder\":\"maintenance-files\",\"miniatura\":\"1\",\"fileName\":\"evidence.jpg\"}",
+          "response": {
+            "status": 500,
+            "body": "{\"message\":\"boom\"}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

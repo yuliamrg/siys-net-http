@@ -1,0 +1,95 @@
+{
+  "name": "activity-visibility",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--audit-output",
+        "{{DIR}}/audits/first.json"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007257\",\n  \"planned\": 1,\n  \"plannedWrites\": 1,\n  \"applied\": 1,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\audits\\\\first.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "audits/first.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007257\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"activity-visible-1\",\n      \"action\": \"setActivityVisibility\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"original\": {\n        \"visible\": true\n      },\n      \"proposed\": {\n        \"visible\": false\n      },\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"activity-visible-1\",\n      \"action\": \"setActivityVisibility\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"original\": {\n        \"visible\": true\n      },\n      \"proposed\": {\n        \"visible\": false\n      },\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"activity-visible-1\",\n      \"action\": \"setActivityVisibility\",\n      \"step\": \"visibility\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"0a1ca2277164d9f070414c7f075e9a05b27251b76e7883baf45e8f2ea7720d36\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"1878e005d085b790560cca4af2cccc140bb79f31c53e2be6e973c2ecf9718aa6\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/maintenance/maintenance-1/task/task-1/activity/activity-1?field=visible",
+          "body": "{\"visible\":false}",
+          "response": {
+            "status": 200,
+            "body": "{}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":false,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        }
+      ]
+    },
+    {
+      "args": [
+        "--json",
+        "--audit-output",
+        "{{DIR}}/audits/second.json"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": true,\n  \"orderCode\": \"007257\",\n  \"planned\": 0,\n  \"plannedWrites\": 1,\n  \"applied\": 0,\n  \"alreadyApplied\": 1,\n  \"audit\": \"{{DIRJSON}}\\\\audits\\\\second.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "audits/first.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007257\",\n  \"planned\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"activity-visible-1\",\n      \"action\": \"setActivityVisibility\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"original\": {\n        \"visible\": true\n      },\n      \"proposed\": {\n        \"visible\": false\n      },\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"activity-visible-1\",\n      \"action\": \"setActivityVisibility\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"original\": {\n        \"visible\": true\n      },\n      \"proposed\": {\n        \"visible\": false\n      },\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"activity-visible-1\",\n      \"action\": \"setActivityVisibility\",\n      \"step\": \"visibility\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"0a1ca2277164d9f070414c7f075e9a05b27251b76e7883baf45e8f2ea7720d36\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"1878e005d085b790560cca4af2cccc140bb79f31c53e2be6e973c2ecf9718aa6\",\n    \"status\": \"completed\"\n  }\n}\n",
+        "audits/second.json": "{\n  \"dryRun\": true,\n  \"orderCode\": \"007257\",\n  \"planned\": [],\n  \"applied\": [],\n  \"alreadyApplied\": [\n    {\n      \"kind\": \"action\",\n      \"operationId\": \"activity-visible-1\",\n      \"action\": \"setActivityVisibility\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"original\": {\n        \"visible\": true\n      },\n      \"proposed\": {\n        \"visible\": false\n      },\n      \"writes\": 1\n    }\n  ],\n  \"plannedWrites\": 1,\n  \"steps\": [],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"0a1ca2277164d9f070414c7f075e9a05b27251b76e7883baf45e8f2ea7720d36\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"1878e005d085b790560cca4af2cccc140bb79f31c53e2be6e973c2ecf9718aa6\",\n    \"status\": \"planned\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":false,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

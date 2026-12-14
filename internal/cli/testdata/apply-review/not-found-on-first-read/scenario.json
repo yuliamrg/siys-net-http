@@ -1,0 +1,31 @@
+{
+  "name": "not-found-on-first-read",
+  "runs": [
+    {
+      "args": [
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 4,
+      "stdout": "",
+      "stderr": "{\"code\":\"http_error\",\"category\":\"network\",\"message\":\"El servicio respondió HTTP 404 Not Found durante GET /maintenance/maintenance-1/detail.\",\"operation\":\"GET /maintenance/maintenance-1/detail\",\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 404,
+            "body": "{\"message\":\"no existe\"}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

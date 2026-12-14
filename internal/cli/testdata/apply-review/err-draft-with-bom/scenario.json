@@ -1,0 +1,20 @@
+{
+  "name": "err-draft-with-bom",
+  "runs": [
+    {
+      "args": [
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": "{\"code\":\"invalid_input\",\"category\":\"usage\",\"message\":\"No se pudo leer borrador {{DIRJSON}}\\\\draft.json: borrador no debe contener BOM; guárdalo como UTF-8 sin BOM.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

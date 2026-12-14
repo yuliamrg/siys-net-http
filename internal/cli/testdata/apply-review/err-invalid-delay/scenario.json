@@ -1,0 +1,22 @@
+{
+  "name": "err-invalid-delay",
+  "runs": [
+    {
+      "args": [
+        "--json",
+        "--delay-ms",
+        "abc",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": "{\"code\":\"invalid_input\",\"category\":\"usage\",\"message\":\"Numero invalido: abc\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

@@ -230,19 +230,13 @@ func (c *Client) Send(ctx context.Context, method, path string, body any) (Recei
 // SendWithTimeout es Send con un tiempo máximo propio para esta escritura (por ejemplo,
 // --timeout-ms de order create). Tampoco reintenta.
 func (c *Client) SendWithTimeout(ctx context.Context, method, path string, body any, timeout time.Duration) (Receipt, error) {
-	switch method {
-	case "POST", "PUT", "PATCH", "DELETE":
-	default:
-		return Receipt{}, clierr.Newf(clierr.Internal, "send.method", "Método de escritura no soportado: %s.", method)
+	if err := checkWriteMethod(method); err != nil {
+		return Receipt{}, err
 	}
 	if !strings.HasPrefix(path, "/") {
 		path = "/" + path
 	}
 	operation := method + " " + strings.SplitN(path, "?", 2)[0]
-	token, err := c.currentToken()
-	if err != nil {
-		return Receipt{}, err
-	}
 	payload := ""
 	if body != nil {
 		var buf bytes.Buffer
@@ -252,6 +246,46 @@ func (c *Client) SendWithTimeout(ctx context.Context, method, path string, body 
 			return Receipt{}, clierr.Newf(clierr.Internal, "send.encode", "No fue posible codificar el cuerpo de %s.", operation)
 		}
 		payload = strings.TrimSuffix(buf.String(), "\n")
+	}
+	return c.send(ctx, method, path, payload, operation, timeout)
+}
+
+// SendJSONText es Send para un cuerpo ya serializado (JSON.stringify de TypeScript, byte a
+// byte); un cuerpo nil no envía contenido. A diferencia de Send, la operación de los errores
+// conserva la query de la ruta, como sendApiJson de src/api.ts. Tampoco reintenta.
+func (c *Client) SendJSONText(ctx context.Context, method, path string, body *string, timeout time.Duration) (Receipt, error) {
+	if err := checkWriteMethod(method); err != nil {
+		return Receipt{}, err
+	}
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	payload := ""
+	if body != nil {
+		payload = *body
+	}
+	return c.send(ctx, method, path, payload, method+" "+path, timeout)
+}
+
+// EnsureToken resuelve el token como lo hace la primera petición (sesión local o login
+// directo si no hay y no se pidió --no-auto-login), sin enviar nada a SIYS salvo el login.
+func (c *Client) EnsureToken() error {
+	_, err := c.currentToken()
+	return err
+}
+
+func checkWriteMethod(method string) error {
+	switch method {
+	case "POST", "PUT", "PATCH", "DELETE":
+		return nil
+	}
+	return clierr.Newf(clierr.Internal, "send.method", "Método de escritura no soportado: %s.", method)
+}
+
+func (c *Client) send(ctx context.Context, method, path, payload, operation string, timeout time.Duration) (Receipt, error) {
+	token, err := c.currentToken()
+	if err != nil {
+		return Receipt{}, err
 	}
 	resp, err := httpclient.Do(ctx, httpclient.Request{
 		Method: method,

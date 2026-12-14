@@ -1,0 +1,66 @@
+{
+  "name": "force-same-text-separate-field",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007393\",\n  \"planned\": 1,\n  \"plannedWrites\": 1,\n  \"applied\": 1,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007393-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007393-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007393\",\n  \"planned\": [\n    {\n      \"kind\": \"field\",\n      \"entity\": \"maintenance\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"field\": \"observations\",\n      \"original\": \"Texto básico\",\n      \"proposed\": \"Texto básico\",\n      \"force\": true,\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"field\",\n      \"entity\": \"maintenance\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"field\": \"observations\",\n      \"original\": \"Texto básico\",\n      \"proposed\": \"Texto básico\",\n      \"force\": true,\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"field-1-maintenance-1-maintenance-observations\",\n      \"action\": \"maintenance.observations\",\n      \"step\": \"write\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"maintenance-1\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"b673bcd29182503824988c2ef917df8b6f7b82733bb70c43b716506c93964ad2\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"ae63a6313c96dfb5d0e8b1654b9c1f744ec47ee4eaa8cf2aa5e52e724866d49e\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"observations\":\"Texto básico\",\"equipmentState\":1,\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\",\"reply\":\"Texto básico\"}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"observations\":\"Texto básico\",\"equipmentState\":1,\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\",\"reply\":\"Texto básico\"}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/maintenance/maintenance-1",
+          "body": "{\"observationsCorrected\":{\"reply\":\"Texto básico\"}}",
+          "response": {
+            "status": 200,
+            "body": "{\"ok\":true}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"observations\":\"Texto básico\",\"equipmentState\":1,\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\",\"reply\":\"Texto básico\"}]}],\"observationsCorrected\":{\"reply\":\"Texto básico\"}}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}
