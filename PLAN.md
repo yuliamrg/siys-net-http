@@ -85,7 +85,7 @@ Decisiones técnicas previstas, pendientes de confirmar al hacer el scaffold:
 | 3 | Equipos en Go: lectura, luego cada escritura con validación en producción | Medio | Cerrada (#17); falta validar mover por locación |
 | 4 | `order inspect`, `quote inspect`, `order create`, `order analyze-images`, comando móvil | Medio | Cerrada (este PR); escrituras sin probar en producción |
 | 5 | Motor de escritura genérico y `order apply-review` (contratos 1.0 a 1.3) | Alto | Cerrada (este PR) |
-| 6 | Corte: `siys` pasa a ser el binario Go, se actualizan skills y lanzador, se retira TypeScript | Medio | En curso |
+| 6 | Corte: `siys` pasa a ser el binario Go, se actualizan skills y lanzador, se retira TypeScript | Medio | Corte aplicado; falta convivencia y retiro de TypeScript |
 
 Las fases 1 y 2 pueden avanzar en paralelo.
 
@@ -239,9 +239,14 @@ Pasos:
 
 - [x] Versión 1.0.0 fija en el binario y `scripts/build.ps1` (commit y fecha por `-ldflags`).
 - [x] Documentación de instalación, README, AGENTS.md y CHANGELOG para 1.0.0.
-- [ ] Lanzador `invoke_siys.ps1` con `SIYS_ENGINE` (go por defecto, ts de respaldo), documentación
-      y pruebas de la skill `siys-cli`; proyección a Claude, Codex y OpenCode.
-- [ ] Comprobación posterior al corte: `siys --version`, lecturas reales y `siys-order-improver doctor`.
+- [x] Lanzador `invoke_siys.ps1` con `SIYS_ENGINE` (go por defecto, ts de respaldo), documentación
+      y pruebas de `siys-cli` y `mejorar-ordenes-siys-net` (siys-ai-harness#128), proyectadas a Claude,
+      Codex y OpenCode. **Corte aplicado el 2026-12-14.**
+- [x] Registros anti-repetición de `order create` (79) y contratos copiados de `private/` a
+      `%APPDATA%\SIYS\` (D-18).
+- [x] Comprobación posterior al corte: `siys --version` → 1.0.0 por el lanzador real, caché, equipos,
+      `order inspect`, vuelta atrás con `SIYS_ENGINE=ts` → 0.8.0, `siys-order-improver doctor` → ok y
+      25/25 pruebas de la skill `siys-cli` contra el `siys` instalado.
 - [ ] Periodo de convivencia en el trabajo diario.
 - [ ] PR de retiro de TypeScript.
 
