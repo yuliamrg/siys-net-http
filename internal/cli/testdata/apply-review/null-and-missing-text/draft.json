@@ -1,0 +1,1 @@
+{"schemaVersion":"1.0","status":"approved","order":{"code":"007393"},"reviews":[{"maintenanceId":"maintenance-1","manualReview":false,"original":{},"proposed":{},"tasks":[],"activities":[{"taskId":"task-1","activityId":"activity-1","action":"edit","original":{"reply":null},"proposed":{"reply":"Descripción de prueba"}}]}]}

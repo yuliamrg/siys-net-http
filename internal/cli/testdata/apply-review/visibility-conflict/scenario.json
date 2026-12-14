@@ -1,0 +1,34 @@
+{
+  "name": "visibility-conflict",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 6,
+      "stdout": "",
+      "stderr": "{\"code\":\"safety_check_failed\",\"category\":\"safety\",\"message\":\"Conflicto en conflict-visible-1: cambió la visibilidad.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"tasks\":[{\"_id\":\"other-task\",\"activitys\":[]},{\"_id\":\"task-1\",\"activitys\":[{\"_id\":\"other-activity\",\"visible\":true,\"file\":[],\"hiddenFile\":[]},{\"_id\":\"activity-1\",\"visible\":true,\"file\":[{\"_id\":\"file-1\"}],\"hiddenFile\":[]}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

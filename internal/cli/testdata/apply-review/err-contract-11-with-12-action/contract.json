@@ -1,0 +1,1 @@
+{"schemaVersion":"1.1","enabled":true,"operations":{},"actions":{"startOrder":{"start":{"method":"PUT","path":"/order/{orderId}"}}}}

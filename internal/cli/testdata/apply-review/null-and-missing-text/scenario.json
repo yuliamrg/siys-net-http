@@ -1,0 +1,66 @@
+{
+  "name": "null-and-missing-text",
+  "runs": [
+    {
+      "args": [
+        "--confirm",
+        "--delay-ms",
+        "0",
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007393\",\n  \"planned\": 1,\n  \"plannedWrites\": 1,\n  \"applied\": 1,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007393-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007393-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": false,\n  \"orderCode\": \"007393\",\n  \"planned\": [\n    {\n      \"kind\": \"field\",\n      \"entity\": \"activity\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"field\": \"reply\",\n      \"original\": null,\n      \"proposed\": \"Descripción de prueba\",\n      \"force\": false,\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [\n    {\n      \"kind\": \"field\",\n      \"entity\": \"activity\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"field\": \"reply\",\n      \"original\": null,\n      \"proposed\": \"Descripción de prueba\",\n      \"force\": false,\n      \"writes\": 1\n    }\n  ],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 1,\n  \"steps\": [\n    {\n      \"operationId\": \"field-1-maintenance-1-activity-reply\",\n      \"action\": \"activity.reply\",\n      \"step\": \"write\",\n      \"status\": \"completed\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\"\n    }\n  ],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"01bfc5bb5bb54953fc3252e07a12b6bf46428c4a45832c73d3d78da24fa38771\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"ad313b748cf782fc683b52a1c0080e68d1a3051f380a8421ffbfad0ac47ee5c5\",\n    \"status\": \"completed\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"observations\":\"Texto básico\",\"equipmentState\":1,\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\"}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"observations\":\"Texto básico\",\"equipmentState\":1,\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\"}]}]}",
+            "text": false
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/maintenance/maintenance-1/task/task-1/activity/activity-1",
+          "body": "{\"reply\":\"Descripción de prueba\"}",
+          "response": {
+            "status": 200,
+            "body": "{\"ok\":true}",
+            "text": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"observations\":\"Texto básico\",\"equipmentState\":1,\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\",\"reply\":\"Descripción de prueba\"}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

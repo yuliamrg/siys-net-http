@@ -1,0 +1,33 @@
+{
+  "name": "dry-run-10",
+  "runs": [
+    {
+      "args": [
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 0,
+      "stdout": "{\n  \"dryRun\": true,\n  \"orderCode\": \"007393\",\n  \"planned\": 4,\n  \"plannedWrites\": 4,\n  \"applied\": 0,\n  \"alreadyApplied\": 0,\n  \"audit\": \"{{DIRJSON}}\\\\out\\\\order-apply-007393-2026-12-14T12-00-00-000Z.json\"\n}\n",
+      "stderr": "",
+      "audits": {
+        "out/order-apply-007393-2026-12-14T12-00-00-000Z.json": "{\n  \"dryRun\": true,\n  \"orderCode\": \"007393\",\n  \"planned\": [\n    {\n      \"kind\": \"field\",\n      \"entity\": \"maintenance\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"field\": \"observations\",\n      \"original\": \"Texto básico\",\n      \"proposed\": \"Texto claro\",\n      \"force\": false,\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"field\",\n      \"entity\": \"task\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"field\": \"name\",\n      \"original\": \"General\",\n      \"proposed\": \"Tarea general\",\n      \"force\": false,\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"field\",\n      \"entity\": \"activity\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"field\": \"name\",\n      \"original\": \"General\",\n      \"proposed\": \"Mantenimiento general\",\n      \"force\": false,\n      \"writes\": 1\n    },\n    {\n      \"kind\": \"field\",\n      \"entity\": \"activity\",\n      \"maintenanceId\": \"maintenance-1\",\n      \"taskId\": \"task-1\",\n      \"activityId\": \"activity-1\",\n      \"field\": \"reply\",\n      \"original\": \"Texto básico\",\n      \"proposed\": \"Texto claro\",\n      \"force\": false,\n      \"writes\": 1\n    }\n  ],\n  \"applied\": [],\n  \"alreadyApplied\": [],\n  \"plannedWrites\": 4,\n  \"steps\": [],\n  \"audit\": {\n    \"generatedAt\": \"2026-12-14T12:00:00.000Z\",\n    \"contractPath\": \"{{DIRJSON}}\\\\contract.json\",\n    \"contractSha256\": \"01bfc5bb5bb54953fc3252e07a12b6bf46428c4a45832c73d3d78da24fa38771\",\n    \"reviewPath\": \"{{DIRJSON}}\\\\draft.json\",\n    \"reviewSha256\": \"ee527832107ff48bbba84be015a5891b82ed3bfe3570e05cc19fb2fdaa91a64c\",\n    \"status\": \"planned\"\n  }\n}\n"
+      },
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/maintenance/maintenance-1/detail",
+          "body": null,
+          "response": {
+            "status": 200,
+            "body": "{\"_id\":\"maintenance-1\",\"observations\":\"Texto básico\",\"equipmentState\":1,\"tasks\":[{\"_id\":\"task-1\",\"name\":\"General\",\"activitys\":[{\"_id\":\"activity-1\",\"name\":\"General\",\"reply\":\"Texto básico\"}]}]}",
+            "text": false
+          }
+        }
+      ]
+    }
+  ]
+}

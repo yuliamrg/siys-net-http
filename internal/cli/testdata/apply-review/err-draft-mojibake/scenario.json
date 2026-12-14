@@ -1,0 +1,20 @@
+{
+  "name": "err-draft-mojibake",
+  "runs": [
+    {
+      "args": [
+        "--json",
+        "--out-dir",
+        "{{DIR}}/out"
+      ],
+      "noContract": false,
+      "draftName": null,
+      "useOtherDraft": false,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "{\"code\":\"internal_error\",\"category\":\"internal\",\"message\":\"No se pudo leer borrador {{DIRJSON}}\\\\draft.json: borrador parece contener texto mal decodificado (mojibake); corrige el archivo antes de continuar.\",\"operation\":null,\"requestId\":null,\"retryable\":false}\n",
+      "audits": {},
+      "exchanges": []
+    }
+  ]
+}

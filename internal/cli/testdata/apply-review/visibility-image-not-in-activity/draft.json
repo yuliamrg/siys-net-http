@@ -1,0 +1,1 @@
+{"schemaVersion":"1.1","status":"approved","order":{"code":"007257"},"reviews":[{"maintenanceId":"maintenance-1","original":{},"proposed":{},"operations":[{"operationId":"image-visible-2","action":"setImageVisibility","taskId":"task-1","activityId":"activity-1","fileId":"file-ghost","original":{"visible":true},"proposed":{"visible":false}}]}]}
