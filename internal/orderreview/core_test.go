@@ -341,6 +341,14 @@ func TestAuditIsWrittenAtomicallyWithTheTypeScriptFileFormat(t *testing.T) {
 
 func TestSupportedSchemaVersions(t *testing.T) {
 	equalStrings(t, SupportedSchemas, []string{"1.0", "1.1", "1.2", "1.3"})
+	for schema, want := range map[string]string{"1.0": "", "1.1": "", "1.2": "0.4.0", "1.3": "0.5.0"} {
+		if got, known := MinimumCLIVersion(schema); !known || got != want {
+			t.Errorf("MinimumCLIVersion(%s) = %q, %v", schema, got, known)
+		}
+	}
+	if _, known := MinimumCLIVersion("1.4"); known {
+		t.Error("una versión desconocida no tiene mínimo")
+	}
 	for _, version := range []string{"", "1", "1.4", "2.0", "1.0.0"} {
 		if isSupportedSchema(version) {
 			t.Errorf("%q no es una versión admitida", version)

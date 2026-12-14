@@ -297,6 +297,7 @@ func contract12() obj {
 	value := contract11()
 	value["schemaVersion"] = "1.2"
 	actions := value["actions"].(obj)
+	actions["addTaskGeneral"] = obj{"create": obj{"method": "POST", "path": "/maintenance/{maintenanceId}/add-task-general", "response": "text"}}
 	actions["startOrder"] = obj{"start": obj{"method": "PUT", "path": "/order/{orderId}"}}
 	actions["finalizeOrder"] = obj{"update": obj{"method": "PUT", "path": "/order/{orderId}"}}
 	value["operations"] = obj{"task": obj{"method": "PATCH", "path": "/maintenance/{maintenanceId}/task/{taskId}", "fields": obj{"name": obj{"path": "name"}}}}

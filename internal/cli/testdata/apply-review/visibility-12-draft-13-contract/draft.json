@@ -1,0 +1,1 @@
+{"schemaVersion":"1.2","status":"approved","order":{"code":"007644","orderId":"order-1"},"reviews":[{"original":{},"proposed":{},"operations":[{"operationId":"op-vis-1","action":"setActivityVisibility","maintenanceId":"maintenance-1","taskId":"task-1","activityId":"activity-1","original":{"visible":true},"proposed":{"visible":false}}]}]}

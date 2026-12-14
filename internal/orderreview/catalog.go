@@ -13,6 +13,19 @@ const (
 // siys-order-improver exigen una CLI que declare soporte para 1.2 y 1.3).
 var SupportedSchemas = []string{Schema10, Schema11, Schema12, Schema13}
 
+// minimumCLIVersion es la primera versión de la CLI que entiende cada esquema, la misma que
+// exigen los consumidores (siys-order-improver: «≥0.4.0 para 1.2 y ≥0.5.0 para 1.3»; 1.0 y 1.1
+// no tienen mínimo documentado). Una CLI anterior falla cerrado ante una acción que no conoce.
+// El binario Go debe reportar una versión igual o posterior cuando `siys` pase a ser Go (fase 6).
+var minimumCLIVersion = map[string]string{Schema10: "", Schema11: "", Schema12: "0.4.0", Schema13: "0.5.0"}
+
+// MinimumCLIVersion devuelve la versión mínima de la CLI que soporta el esquema (vacía si no
+// hay un mínimo documentado) y si el esquema es conocido.
+func MinimumCLIVersion(schemaVersion string) (string, bool) {
+	version, ok := minimumCLIVersion[schemaVersion]
+	return version, ok
+}
+
 // ResponseKind es la modalidad de respuesta permitida para un paso de escritura.
 type ResponseKind string
 
