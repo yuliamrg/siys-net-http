@@ -291,8 +291,7 @@ func imageVisibilityOp(id string, original, proposed bool) obj {
 	return obj{"operationId": id, "action": "setImageVisibility", "taskId": "task-1", "activityId": "activity-1", "fileId": "file-1", "original": obj{"visible": original}, "proposed": obj{"visible": proposed}}
 }
 
-// contract12 y contract13 son los contratos de 1.2 y 1.3 con las acciones que esta CLI porta
-// y las que todavía no (el catálogo las valida igual).
+// contract12 y contract13 son los contratos de 1.2 y 1.3 (CONTRACT_12 y CONTRACT_13 del spec).
 func contract12() obj {
 	value := contract11()
 	value["schemaVersion"] = "1.2"
@@ -301,6 +300,12 @@ func contract12() obj {
 	actions["ensureEquipmentMaintenance"] = obj{"linkEquipment": obj{"method": "PUT", "path": "/order/{orderId}"}, "createMaintenance": obj{"method": "POST", "path": "/maintenance/empty"}}
 	actions["startOrder"] = obj{"start": obj{"method": "PUT", "path": "/order/{orderId}"}}
 	actions["finalizeOrder"] = obj{"update": obj{"method": "PUT", "path": "/order/{orderId}"}}
+	actions["updateOrder"] = obj{"update": obj{"method": "PUT", "path": "/order/{orderId}"}}
+	actions["cancelOrder"] = obj{"cancel": obj{"method": "DELETE", "path": "/order/{orderId}"}}
+	actions["deleteMaintenance"] = obj{"delete": obj{"method": "DELETE", "path": "/maintenance/{maintenanceId}?orderId={orderId}"}}
+	actions["deleteActivity"] = obj{"delete": obj{"method": "DELETE", "path": "/maintenance/{maintenanceId}/task/{taskId}/activity/{activityId}"}}
+	actions["reopenOrder"] = obj{"update": obj{"method": "PUT", "path": "/order/{orderId}"}}
+	actions["removeFile"] = obj{"remove": obj{"method": "PATCH", "path": "/maintenance/remove-file"}}
 	value["operations"] = obj{"task": obj{"method": "PATCH", "path": "/maintenance/{maintenanceId}/task/{taskId}", "fields": obj{"name": obj{"path": "name"}}}}
 	return value
 }

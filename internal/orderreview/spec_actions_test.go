@@ -23,6 +23,7 @@ func parseReviewFromObject(t *testing.T, draft obj) (*Review, error) {
 // Escenarios portados de tests/order-review.spec.ts: visibilidad (esquema 1.1), versiones y
 // referencias (esquema 1.2 y 1.3) y reconciliación tras una escritura ambigua.
 
+// spec: exposes desired image visibility while using the SIYS toggle endpoint
 func TestExposesDesiredImageVisibilityWhileUsingTheSiysToggleEndpoint(t *testing.T) {
 	state := actionState()
 	api := newFake(t, func(r request) reply {
@@ -44,6 +45,7 @@ func TestExposesDesiredImageVisibilityWhileUsingTheSiysToggleEndpoint(t *testing
 	}
 }
 
+// spec: sets whole-activity visibility with a boolean body and supports alreadyApplied
 func TestSetsWholeActivityVisibilityWithABooleanBodyAndSupportsAlreadyApplied(t *testing.T) {
 	state := actionState()
 	api := newFake(t, func(r request) reply {
@@ -87,6 +89,7 @@ func TestVisibilityConflictsAndForeignImagesStopBeforeWriting(t *testing.T) {
 	}
 }
 
+// spec: re-reads once after an ambiguous visibility timeout and does not retry the write
 func TestReReadsOnceAfterAnAmbiguousVisibilityTimeoutAndDoesNotRetryTheWrite(t *testing.T) {
 	state := actionState()
 	writes := 0
@@ -158,6 +161,7 @@ func TestOperationIDsMustHaveTheDocumentedShape(t *testing.T) {
 	}
 }
 
+// spec: a 1.1 draft rejects the 1.2 actions instead of reinterpreting them
 func TestA11DraftRejectsThe12ActionsInsteadOfReinterpretingThem(t *testing.T) {
 	ensure := obj{"operationId": "op-ensure", "action": "ensureEquipmentMaintenance", "equipmentId": "eq-1", "maintenance": obj{"user": "u", "equipmentState": 2, "start": "a", "end": "b"}}
 	draft := draft11("approved", ensure)
@@ -208,6 +212,7 @@ func TestContractsMustDeclareTheExactRouteOfEveryStep(t *testing.T) {
 	mustApply(t, api, draft11("draft", activityVisibilityOp("op-vis-1", true, false)), allowed, Options{})
 }
 
+// spec: schema 1.1 still requires reviews[].maintenanceId
 func TestSchema11StillRequiresReviewMaintenanceID(t *testing.T) {
 	draft := obj{"schemaVersion": "1.1", "status": "approved", "order": obj{"code": "007644"}, "reviews": []any{obj{"original": obj{}, "proposed": obj{}}}}
 	api := newFake(t, nil)
@@ -215,6 +220,7 @@ func TestSchema11StillRequiresReviewMaintenanceID(t *testing.T) {
 	noRequests(t, api)
 }
 
+// spec: schema 1.2 sin maintenanceId rechaza ediciones legacy antes de escribir
 func TestSchema12WithoutMaintenanceIDRejectsLegacyEditsBeforeWriting(t *testing.T) {
 	draft := obj{"schemaVersion": "1.2", "status": "approved", "order": obj{"code": "007644"}, "reviews": []any{obj{
 		"original": obj{"observations": "Anterior"}, "proposed": obj{"observations": "Corregida"},

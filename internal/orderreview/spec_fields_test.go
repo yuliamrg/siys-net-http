@@ -38,6 +38,7 @@ func legacyServer(state obj) func(request) reply {
 	}
 }
 
+// spec: dry-run reads and detects changes without sending mutations
 func TestDryRunReadsAndDetectsChangesWithoutSendingMutations(t *testing.T) {
 	api := newFake(t, func(request) reply { return ok(defaultMaintenance()) })
 	result := mustApply(t, api, draft10("draft"), contract10(), Options{})
@@ -54,6 +55,7 @@ func TestDryRunReadsAndDetectsChangesWithoutSendingMutations(t *testing.T) {
 	}
 }
 
+// spec: requires approval and verifies every serialized update
 func TestRequiresApprovalAndVerifiesEverySerializedUpdate(t *testing.T) {
 	api := newFake(t, legacyServer(defaultMaintenance()))
 	result := mustApply(t, api, draft10("approved"), contract10(), confirm)
@@ -72,6 +74,7 @@ func TestRequiresApprovalAndVerifiesEverySerializedUpdate(t *testing.T) {
 	noRequests(t, noWrite)
 }
 
+// spec: applies a captured equipment state with the maintenance PATCH contract
 func TestAppliesACapturedEquipmentStateWithTheMaintenancePatchContract(t *testing.T) {
 	state := defaultMaintenance()
 	state["equipmentState"] = 2.0
@@ -84,6 +87,7 @@ func TestAppliesACapturedEquipmentStateWithTheMaintenancePatchContract(t *testin
 	equalStrings(t, api.writes(), []string{`PATCH /maintenance/maintenance-1 {"equipmentState":3}`})
 }
 
+// spec: applies maintenance equipmentState, end and status with the maintenance PATCH contract
 func TestAppliesEquipmentStateEndAndStatusWithTheMaintenancePatchContract(t *testing.T) {
 	state := defaultMaintenance()
 	state["equipmentState"], state["end"], state["status"] = nil, nil, 0.0
@@ -104,6 +108,7 @@ func TestAppliesEquipmentStateEndAndStatusWithTheMaintenancePatchContract(t *tes
 	})
 }
 
+// spec: applies maintenance user and start with the maintenance PATCH contract
 func TestAppliesMaintenanceUserAndStart(t *testing.T) {
 	state := defaultMaintenance()
 	state["user"], state["start"] = obj{"_id": "user-1"}, "2026-01-01T08:00:00.000Z"
@@ -135,6 +140,7 @@ func TestAppliesMaintenanceUserAndStart(t *testing.T) {
 	})
 }
 
+// spec: blocks closing a maintenance without equipmentState before any write
 func TestBlocksClosingAMaintenanceWithoutEquipmentStateBeforeAnyWrite(t *testing.T) {
 	draft := withReview(draft10("approved"), obj{
 		"original": obj{"end": nil, "status": 0}, "proposed": obj{"end": "2026-11-23T21:12:29.398Z", "status": 2},
@@ -167,6 +173,7 @@ func TestClosingStatusAcceptsEachEquipmentStateAndRejectsTheRest(t *testing.T) {
 	}
 }
 
+// spec: blocks conflicts before it writes
 func TestBlocksConflictsBeforeItWrites(t *testing.T) {
 	api := newFake(t, func(request) reply {
 		return ok(maintenance("Texto editado por técnico", "General", "General", "Texto básico"))
@@ -178,6 +185,7 @@ func TestBlocksConflictsBeforeItWrites(t *testing.T) {
 	}
 }
 
+// spec: requires an explicit larger limit for a large review batch
 func TestRequiresAnExplicitLargerLimitForALargeReviewBatch(t *testing.T) {
 	api := newFake(t, legacyServer(defaultMaintenance()))
 	failsWith(t, api, draft10("approved"), contract10(), Options{Confirm: true, MaxChanges: 3}, "supera el límite de seguridad")
@@ -198,6 +206,7 @@ func separateEndpointsContract() obj {
 	return value
 }
 
+// spec: uses the field-specific correction endpoint and is safe to resume
 func TestUsesTheFieldSpecificCorrectionEndpointAndIsSafeToResume(t *testing.T) {
 	state := defaultMaintenance()
 	api := newFake(t, func(r request) reply {
@@ -233,6 +242,7 @@ func TestUsesTheFieldSpecificCorrectionEndpointAndIsSafeToResume(t *testing.T) {
 	}
 }
 
+// spec: does not overwrite a different existing correction
 func TestDoesNotOverwriteADifferentExistingCorrection(t *testing.T) {
 	contract := contract10()
 	contract["operations"].(obj)["activity"].(obj)["fields"].(obj)["name"] = obj{"originalPath": "name", "verifyPath": "nameCorrected.reply", "bodyPath": "reply"}
@@ -243,6 +253,7 @@ func TestDoesNotOverwriteADifferentExistingCorrection(t *testing.T) {
 	equalStrings(t, api.methods(), []string{"GET"})
 }
 
+// spec: permits an explicit same-text test only for a separate correction field
 func TestPermitsAnExplicitSameTextTestOnlyForASeparateCorrectionField(t *testing.T) {
 	draft := withReview(draft10("approved"), obj{
 		"original": obj{"observations": "Texto básico"}, "proposed": obj{"observations": "Texto básico"},
@@ -270,6 +281,7 @@ func TestPermitsAnExplicitSameTextTestOnlyForASeparateCorrectionField(t *testing
 	noRequests(t, rejected)
 }
 
+// spec: treats null and missing source text as the same empty value
 func TestTreatsNullAndMissingSourceTextAsTheSameEmptyValue(t *testing.T) {
 	draft := withReview(draft10("approved"), obj{
 		"original": obj{}, "proposed": obj{}, "tasks": []any{},
@@ -289,6 +301,7 @@ func TestTreatsNullAndMissingSourceTextAsTheSameEmptyValue(t *testing.T) {
 	}
 }
 
+// spec: stops on a rate-limit response without retrying an ambiguous write and exposes partial progress
 func TestStopsOnARateLimitResponseWithoutRetryingAndExposesPartialProgress(t *testing.T) {
 	state := defaultMaintenance()
 	writes := 0

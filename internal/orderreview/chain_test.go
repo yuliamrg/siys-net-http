@@ -1,126 +1,17 @@
 package orderreview
 
 import (
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yuliamrg/siys-net-http/internal/jsvalue"
 )
 
-// Las acciones estructurales llegan en la segunda tanda. Estas acciones de prueba, con los
-// nombres del catálogo, ejercen la mecánica del núcleo que ellas necesitarán: referencias
-// hacia atrás resueltas en la aplicación, pasos de productores ya aplicados, reanudación,
-// reglas de lote por el camino real de parseReview y la comprobación del SHA-256 de imágenes.
+// Mecánica del núcleo ejercida con las acciones reales: referencias hacia atrás resueltas al
+// aplicar el lote, pasos de productores ya aplicados, reanudación, SHA-256 de imágenes y reglas
+// de lote por el camino real de parseReview.
 
-// stubTask imita a addTaskGeneral: crea una tarea y produce su taskId.
-type stubTask struct{}
-
-func (stubTask) Name() string                      { return "addTaskGeneral" }
-func (stubTask) Produces() ProducedType            { return ProducesTask }
-func (stubTask) NeedsOrderID() bool                { return false }
-func (stubTask) NeedsMaintenance() bool            { return true }
-func (stubTask) FinalStep() string                 { return "task" }
-func (stubTask) EstimatedWrites(*ReviewAction) int { return 1 }
-func (stubTask) CheckContract(ActionContract) error {
-	return nil
-}
-func (stubTask) Parse(in *ParseInput) (*ReviewAction, error) {
-	return &ReviewAction{OperationIDValue: in.OperationID, Action: "addTaskGeneral", MaintenanceID: in.BaseMaintenanceID, MaintenanceRef: in.MaintenanceRef, Original: jsvalue.EmptyObject()}, nil
-}
-func (stubTask) Plan(ctx context.Context, env *Env, plan *Plan, item *ReviewAction) error {
-	item.SetWrites(1)
-	detail, err := env.LiveDetail(ctx, item.MaintenanceID)
-	if err != nil {
-		return err
-	}
-	tasks, err := tasksOf(detail)
-	if err != nil {
-		return err
-	}
-	if len(tasks) > 0 {
-		taskID := idOf(tasks[0].Get("_id"))
-		item.SetWrites(0)
-		env.Produced[item.OperationIDValue] = ProducedIDs{TaskID: taskID}
-		plan.DoneWithStep(item, AuditStep{OperationID: item.OperationIDValue, Action: item.Action, Step: "task", Status: StepAlreadyApplied, MaintenanceID: item.MaintenanceID, TaskID: taskID})
-		return nil
-	}
-	plan.Pend(item)
-	return nil
-}
-func (stubTask) Apply(ctx context.Context, env *Env, item *ReviewAction) error {
-	if _, err := env.Send(ctx, "POST", "/maintenance/"+item.MaintenanceID+"/add-task-general", nil, ResponseText); err != nil {
-		return err
-	}
-	detail, err := env.LoadDetail(ctx, item.MaintenanceID)
-	if err != nil {
-		return err
-	}
-	tasks, _ := tasksOf(detail)
-	taskID := idOf(tasks[len(tasks)-1].Get("_id"))
-	env.Produced[item.OperationIDValue] = ProducedIDs{TaskID: taskID}
-	env.MarkApplied(item)
-	return env.Progress(AuditStep{OperationID: item.OperationIDValue, Action: item.Action, Step: "task", Status: StepCompleted, MaintenanceID: item.MaintenanceID, TaskID: taskID})
-}
-
-// stubImage imita a addImage solo en lo que el núcleo ve: una imagen aprobada con su SHA-256.
-type stubImage struct{ stubTask }
-
-func (stubImage) Name() string           { return "addImage" }
-func (stubImage) Produces() ProducedType { return ProducesNothing }
-func (stubImage) FinalStep() string      { return "attach" }
-func (stubImage) Parse(in *ParseInput) (*ReviewAction, error) {
-	source := in.Item.Get("source")
-	return &ReviewAction{OperationIDValue: in.OperationID, Action: "addImage", MaintenanceID: in.BaseMaintenanceID, Original: jsvalue.EmptyObject(),
-		Source: &Source{Path: strOrEmpty(source.Get("path")), SHA256: strOrEmpty(source.Get("sha256"))}}, nil
-}
-
-// stubOrder imita a las transiciones de estado de la orden (finalizeOrder, closeOrder, startOrder).
-type stubOrder struct {
-	stubTask
-	name string
-}
-
-func (s stubOrder) Name() string         { return s.name }
-func (stubOrder) Produces() ProducedType { return ProducesNothing }
-func (stubOrder) NeedsOrderID() bool     { return true }
-func (stubOrder) NeedsMaintenance() bool { return false }
-func (s stubOrder) Parse(in *ParseInput) (*ReviewAction, error) {
-	return &ReviewAction{OperationIDValue: in.OperationID, Action: s.name, Original: jsvalue.EmptyObject()}, nil
-}
-
-func installStubs(t *testing.T, stubs ...Action) {
-	t.Helper()
-	for _, stub := range stubs {
-		if _, exists := actions[stub.Name()]; exists {
-			t.Fatalf("%s ya está registrada", stub.Name())
-		}
-		actions[stub.Name()] = stub
-	}
-	t.Cleanup(func() {
-		for _, stub := range stubs {
-			delete(actions, stub.Name())
-		}
-	})
-}
-
-func taskOp(id string, extra obj) obj {
-	op := obj{"operationId": id, "action": "addTaskGeneral", "maintenanceId": "maintenance-1"}
-	for key, value := range extra {
-		op[key] = value
-	}
-	return op
-}
-
-func visibilityViaTaskRef(taskOperation string) obj {
-	return obj{"operationId": "op-vis-1", "action": "setActivityVisibility", "maintenanceId": "maintenance-1", "taskRef": taskOperation, "activityId": "activity-1", "original": obj{"visible": true}, "proposed": obj{"visible": false}}
-}
-
-// chainWorld es un mantenimiento sin tareas: la tarea la crea el productor y luego se oculta su actividad.
+// chainWorld es un mantenimiento sin tareas: la tarea la crea addTaskGeneral y luego se oculta su actividad.
 func chainWorld(t *testing.T, writes *[]string) *fakeAPI {
 	state := obj{"_id": "maintenance-1", "tasks": []any{}}
 	return newFake(t, func(r request) reply {
@@ -140,7 +31,6 @@ func chainWorld(t *testing.T, writes *[]string) *fakeAPI {
 }
 
 func TestBackwardReferencesAreResolvedWhileApplyingTheBatch(t *testing.T) {
-	installStubs(t, stubTask{})
 	var writes []string
 	api := chainWorld(t, &writes)
 	draft := draft12(taskOp("op-task", nil), visibilityViaTaskRef("op-task"))
@@ -163,7 +53,6 @@ func TestBackwardReferencesAreResolvedWhileApplyingTheBatch(t *testing.T) {
 }
 
 func TestProducersAlreadyAppliedFeedLaterOperationsAndLogTheirStepFirst(t *testing.T) {
-	installStubs(t, stubTask{})
 	state := obj{"_id": "maintenance-1", "tasks": []any{obj{"_id": "task-1", "name": "General", "activitys": []any{obj{"_id": "activity-1", "visible": true, "file": []any{}, "hiddenFile": []any{}}}}}}
 	api := newFake(t, func(r request) reply {
 		if r.Method == "GET" {
@@ -185,7 +74,6 @@ func TestProducersAlreadyAppliedFeedLaterOperationsAndLogTheirStepFirst(t *testi
 }
 
 func TestResumingKeepsTheIDsProducedByAnInterruptedRun(t *testing.T) {
-	installStubs(t, stubTask{})
 	var writes []string
 	api := chainWorld(t, &writes)
 	draftPath, contractPath := files(t, draft12(taskOp("op-task", nil), visibilityViaTaskRef("op-task")), contract12())
@@ -218,31 +106,24 @@ func TestResumingKeepsTheIDsProducedByAnInterruptedRun(t *testing.T) {
 }
 
 func TestChangedSourceHashesAreRejectedBeforeAnyRead(t *testing.T) {
-	installStubs(t, stubImage{})
-	dir := t.TempDir()
-	image := filepath.Join(dir, "evidence.png")
-	if err := os.WriteFile(image, []byte("changed"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	sum := sha256.Sum256([]byte("changed"))
+	image, sum := imageFile(t, "evidence.png", []byte("changed"))
 	operation := func(hash string) obj {
-		return obj{"operationId": "image-op-1", "action": "addImage", "maintenanceId": "maintenance-1", "source": obj{"path": image, "sha256": hash}}
+		return imageOp("image-op-1", obj{"source": obj{"path": image, "sha256": hash}})
 	}
 	api := newFake(t, nil)
-	failsWith(t, api, draft12(operation(strings.Repeat("0", 64))), contract12(), confirm, "El SHA-256 de image-op-1 no coincide con la imagen aprobada.")
+	failsWith(t, api, draft12(merged(operation(strings.Repeat("0", 64)), obj{"maintenanceId": "maintenance-1"})), contract12(), confirm, "El SHA-256 de image-op-1 no coincide con la imagen aprobada.")
 	noRequests(t, api)
 	// Con el hash correcto la imagen pasa la comprobación y el lote sigue su curso.
-	api = newFake(t, func(request) reply { return ok(obj{"_id": "maintenance-1", "tasks": []any{}}) })
-	if _, err := apply(t, api, draft12(operation(hex.EncodeToString(sum[:]))), contract12(), Options{}); err != nil {
+	api = newFake(t, func(request) reply { return ok(actionState()) })
+	if _, err := apply(t, api, draft12(merged(operation(sum), obj{"maintenanceId": "maintenance-1"})), contract12(), Options{}); err != nil {
 		t.Fatalf("%v", err)
 	}
 	// Una imagen que ya no existe es un error de disco, no de uso.
-	missing := obj{"operationId": "image-op-2", "action": "addImage", "maintenanceId": "maintenance-1", "source": obj{"path": filepath.Join(dir, "no-existe.png"), "sha256": strings.Repeat("0", 64)}}
+	missing := merged(imageOp("image-op-2", obj{"source": obj{"path": filepath.Join(filepath.Dir(image), "no-existe.png"), "sha256": strings.Repeat("0", 64)}}), obj{"maintenanceId": "maintenance-1"})
 	failsWith(t, newFake(t, nil), draft12(missing), contract12(), confirm, "ENOENT")
 }
 
 func TestBatchRulesApplyThroughTheRealDraftParser(t *testing.T) {
-	installStubs(t, stubTask{}, stubOrder{name: "finalizeOrder"}, stubOrder{name: "startOrder"})
 	step := func(name string) obj { return obj{"operationId": "op-" + name, "action": name} }
 	cases := []struct {
 		name       string
@@ -273,7 +154,6 @@ func TestBatchRulesApplyThroughTheRealDraftParser(t *testing.T) {
 }
 
 func TestACatalogActionNeedsItsContractDeclaration(t *testing.T) {
-	installStubs(t, stubTask{})
 	contract := contract12()
 	delete(contract["actions"].(obj), "addTaskGeneral")
 	api := newFake(t, nil)

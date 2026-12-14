@@ -1,32 +1,8 @@
 package orderreview
 
-import (
-	"testing"
+import "testing"
 
-	"github.com/yuliamrg/siys-net-http/internal/jsvalue"
-)
-
-// Escenarios de tests/order-review.spec.ts que solo dependen del núcleo (versiones, contratos,
-// referencias y reglas de lote). Las acciones estructurales aún no están portadas, así que se
-// ejercen con las acciones de prueba de stub_actions_test.go, que llevan los nombres del catálogo.
-
-// stubEnsure imita a ensureEquipmentMaintenance: exige equipmentId y produce un maintenanceId.
-type stubEnsure struct{ stubTask }
-
-func (stubEnsure) Name() string           { return "ensureEquipmentMaintenance" }
-func (stubEnsure) Produces() ProducedType { return ProducesMaintenance }
-func (stubEnsure) NeedsOrderID() bool     { return true }
-func (stubEnsure) NeedsMaintenance() bool { return false }
-func (stubEnsure) Parse(in *ParseInput) (*ReviewAction, error) {
-	if in.MaintenanceID != "" || in.MaintenanceRef != "" || in.TaskID != "" || in.TaskRef != "" || in.ActivityID != "" || in.ActivityRef != "" {
-		return nil, plainf("%s no admite referencias de mantenimiento, tarea o actividad.", in.OperationID)
-	}
-	equipmentID := strOrEmpty(in.Item.Get("equipmentId"))
-	if equipmentID == "" {
-		return nil, plainf("%s requiere equipmentId.", in.OperationID)
-	}
-	return &ReviewAction{OperationIDValue: in.OperationID, Action: "ensureEquipmentMaintenance", EquipmentID: equipmentID, Maintenance: in.Item.Get("maintenance"), Original: jsvalue.EmptyObject()}, nil
-}
+// Escenarios de tests/order-review.spec.ts de versiones, contratos, referencias y reglas de lote.
 
 func ensureOp() obj {
 	return obj{"operationId": "op-ensure", "action": "ensureEquipmentMaintenance", "equipmentId": "eq-1",
@@ -39,8 +15,8 @@ func orderDraft(version string, operations ...any) obj {
 	return draft
 }
 
+// spec: schema 1.1 contract rejects the 1.2 actions
 func TestSchema11ContractRejectsThe12ActionsAsInTypeScript(t *testing.T) {
-	installStubs(t, stubEnsure{})
 	contract := obj{"schemaVersion": "1.1", "enabled": true, "operations": obj{}, "actions": obj{
 		"ensureEquipmentMaintenance": obj{"linkEquipment": obj{"method": "PUT", "path": "/order/{orderId}"}, "createMaintenance": obj{"method": "POST", "path": "/maintenance/empty"}},
 	}}
@@ -50,7 +26,6 @@ func TestSchema11ContractRejectsThe12ActionsAsInTypeScript(t *testing.T) {
 }
 
 func TestReferencesToTheWrongProducerAreRejectedBeforeAnyWrite(t *testing.T) {
-	installStubs(t, stubTask{}, stubEnsure{})
 	cases := []struct {
 		name       string
 		operations []any
@@ -75,7 +50,6 @@ func TestReferencesToTheWrongProducerAreRejectedBeforeAnyWrite(t *testing.T) {
 }
 
 func TestEnsureEquipmentMaintenanceRequiresTheOrderID(t *testing.T) {
-	installStubs(t, stubEnsure{})
 	draft := orderDraft("1.2", ensureOp())
 	delete(draft["order"].(obj), "orderId")
 	api := newFake(t, nil)
@@ -84,7 +58,6 @@ func TestEnsureEquipmentMaintenanceRequiresTheOrderID(t *testing.T) {
 }
 
 func TestOrderTransitionsFollowTheBatchRulesForEachSchema(t *testing.T) {
-	installStubs(t, stubTask{}, stubOrder{name: "startOrder"}, stubOrder{name: "finalizeOrder"}, stubOrder{name: "closeOrder"})
 	step := func(name string) obj { return obj{"operationId": "op-" + name, "action": name} }
 	cases := []struct {
 		name     string

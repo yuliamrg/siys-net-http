@@ -24,7 +24,7 @@ func parsed(t *testing.T, text string) *jsvalue.Value {
 	return value
 }
 
-func TestRegisteredActionsHaveACatalogEntryAndEveryOtherActionFailsClosed(t *testing.T) {
+func TestEveryCatalogActionHasItsOwnRegisteredImplementation(t *testing.T) {
 	implemented := []string{}
 	for name := range actions {
 		if _, known := specOf(name); !known {
@@ -33,19 +33,14 @@ func TestRegisteredActionsHaveACatalogEntryAndEveryOtherActionFailsClosed(t *tes
 		implemented = append(implemented, name)
 	}
 	sort.Strings(implemented)
-	equalStrings(t, implemented, []string{"setActivityVisibility", "setImageVisibility"})
-
-	// Las acciones del catálogo que esta CLI todavía no porta se rechazan antes de cualquier
-	// HTTP con el mismo error que TypeScript da a una acción desconocida.
+	catalog := []string{}
 	for _, spec := range actionSpecs {
-		if _, ok := actions[spec.Name]; ok {
-			continue
-		}
-		draft := obj{"schemaVersion": "1.3", "status": "approved", "order": obj{"code": "007644", "orderId": "order-1"},
-			"reviews": []any{obj{"original": obj{}, "proposed": obj{}, "operations": []any{obj{"operationId": "op-" + spec.Name, "action": spec.Name}}}}}
-		api := newFake(t, nil)
-		failsWith(t, api, draft, contract13(), confirm, "Operación op-"+spec.Name+" inválida.")
-		noRequests(t, api)
+		catalog = append(catalog, spec.Name)
+	}
+	sort.Strings(catalog)
+	equalStrings(t, implemented, catalog)
+	if len(implemented) != 15 {
+		t.Fatalf("el catálogo cerrado tiene 15 acciones, hay %d", len(implemented))
 	}
 }
 
