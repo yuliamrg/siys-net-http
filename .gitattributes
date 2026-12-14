@@ -2,3 +2,5 @@
 *.go text eol=lf
 go.mod text eol=lf
 go.sum text eol=lf
+# Los fixtures de paridad se comparan byte a byte con la salida de Go (LF).
+internal/**/testdata/** text eol=lf

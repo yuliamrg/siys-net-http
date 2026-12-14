@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "code": "007403",
+  "source": { "orderId": "ord-1" },
+  "order": { "_id": "ord-1", "type": { "name": "Preventivo" } },
+  "maintenances": [
+    {
+      "maintenanceId": "m1",
+      "equipmentId": "e1",
+      "detail": {
+        "equipment": { "_id": "e1", "name": "Mini Split 1", "type": { "name": "MiniSplit" } },
+        "observations": { "texto": "Sin novedad" },
+        "equipmentState": "Operativo",
+        "tasks": [
+          {
+            "_id": "t1",
+            "activitys": [
+              {
+                "_id": "a1", "name": "Mantenimiento preventivo", "reply": "Mantenimiento preventivo",
+                "file": [
+                  { "path": "orders/1/", "name": "/ev1.jpg" },
+                  { "path": "orders/1", "name": "ev1b.PNG" },
+                  { "path": "orders/1", "name": "dup.jpg" },
+                  { "path": "", "name": "skipped.jpg" },
+                  { "path": "orders/1", "name": "sin extension" }
+                ]
+              },
+              { "_id": "a2", "name": "Diagnóstico", "reply": "Se identificó fuga en la tubería.", "file": { "path": "orders/2", "name": "single.jpg" } },
+              { "name": "sin id", "file": [{ "path": "x", "name": "y.jpg" }] },
+              { "_id": "a4", "name": "Cambio filtro", "replies": [{ "reply": "Llamado" }], "file": [{ "path": "orders/4", "name": "f.jpg" }] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "maintenanceId": "m2",
+      "detail": {
+        "equipment": { "name": "Chiller 1" },
+        "tasks": {
+          "_id": "t2",
+          "activitys": [
+            { "_id": "a3", "name": "Revision", "reply": "Emergencia.", "file": [{ "path": "orders/3", "name": "c1.jpg" }, { "path": "orders/3", "name": "c2.jpg" }] },
+            { "_id": "a5", "name": "Otra", "reply": "Atendido", "file": [{ "path": "orders/5", "name": "o.jpg" }] }
+          ]
+        }
+      }
+    },
+    {
+      "maintenanceId": "m3",
+      "equipmentId": "e3",
+      "detail": {
+        "equipment": { "_id": "e3", "type": { "name": "Fan Coil" } },
+        "tasks": [
+          {
+            "_id": "t3",
+            "activitys": [
+              { "_id": "a6", "name": "Corregida", "reply": "Llamado", "replyCorrected": { "reply": "Texto ya corregido." }, "file": [{ "path": "orders/6", "name": "g.jpg" }] },
+              { "_id": "a7", "name": "Texto libre", "reply": "", "file": [{ "path": "orders/7", "name": "h.jpg" }] }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
