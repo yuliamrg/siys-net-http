@@ -28,7 +28,10 @@ func newRoot(stdout, stderr io.Writer) *cobra.Command {
 	root.SetErr(stderr)
 	root.SetVersionTemplate("{{.Version}}\n")
 	root.PersistentFlags().Bool("debug", false, "Muestra detalles internos de errores en stderr.")
-	root.AddCommand(newLoginCmd(), newDownloadCmd(), newExportCmd(), newCacheCmd(), newEquipmentCmd())
+	root.AddCommand(newLoginCmd(), newDownloadCmd(), newExportCmd(), newCacheCmd(), newEquipmentCmd(), newOrderCmd(), newQuoteCmd())
+	// order create se cuelga del grupo «order» ya registrado (ensureGroup lo busca antes de crear).
+	registerOrderCreate(root)
+	registerMobile(root)
 	return root
 }
 

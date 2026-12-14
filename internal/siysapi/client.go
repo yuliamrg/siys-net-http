@@ -210,11 +210,13 @@ func (c *Client) get(ctx context.Context, path, token, operation string) (*httpc
 	})
 }
 
-// Receipt es el acuse de una escritura 2xx. El cuerpo no se interpreta: las formas de
-// respuesta de las escrituras no están confirmadas y la verdad es siempre la relectura.
+// Receipt es el acuse de una escritura 2xx. El motor de escritura no interpreta el cuerpo
+// (las formas de respuesta no están confirmadas y la verdad es la relectura); Body queda
+// disponible solo para los flujos que conservan la respuesta íntegra en su auditoría.
 type Receipt struct {
 	Status    int
 	RequestID string
+	Body      string
 }
 
 // Send ejecuta una mutación (POST, PUT, PATCH o DELETE) contra APIURL+path. NUNCA reintenta:
@@ -222,6 +224,12 @@ type Receipt struct {
 // se resuelve igual que en las lecturas (puede hacer login si no hay sesión, que no es una
 // mutación). Las mutaciones no se archivan en la caché. body nil no envía cuerpo.
 func (c *Client) Send(ctx context.Context, method, path string, body any) (Receipt, error) {
+	return c.SendWithTimeout(ctx, method, path, body, c.Config.HTTPTimeout)
+}
+
+// SendWithTimeout es Send con un tiempo máximo propio para esta escritura (por ejemplo,
+// --timeout-ms de order create). Tampoco reintenta.
+func (c *Client) SendWithTimeout(ctx context.Context, method, path string, body any, timeout time.Duration) (Receipt, error) {
 	switch method {
 	case "POST", "PUT", "PATCH", "DELETE":
 	default:
@@ -254,13 +262,13 @@ func (c *Client) Send(ctx context.Context, method, path string, body any) (Recei
 			"authentication": "Bearer " + token,
 		},
 		Body:      payload,
-		Timeout:   c.Config.HTTPTimeout,
+		Timeout:   timeout,
 		Operation: operation,
 	})
 	if err != nil {
 		return Receipt{}, err
 	}
-	return Receipt{Status: resp.Status, RequestID: resp.RequestID}, nil
+	return Receipt{Status: resp.Status, RequestID: resp.RequestID, Body: resp.Text}, nil
 }
 
 func (c *Client) archive(path, text string) {

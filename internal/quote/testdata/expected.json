@@ -1,0 +1,479 @@
+{
+  "schemaVersion": "1.0",
+  "extractedAt": "2026-07-15T12:00:00.000Z",
+  "code": "C20260734",
+  "quoteId": "quote-id",
+  "source": {
+    "listPath": "/cotizacion?fullCode=C20260734",
+    "detailPath": "/cotizacion/quote-id",
+    "listMatches": 1
+  },
+  "quote": {
+    "id": "quote-id",
+    "fullCode": "C20260734",
+    "codigo": "c20260734",
+    "numericCode": 34,
+    "title": "Correctivo HVAC ñ",
+    "type": "C",
+    "businessUnit": {
+      "_id": "unit-id",
+      "nombre": "Mantenimiento Correctivo",
+      "apiKey": "[REDACTED]"
+    },
+    "status": {
+      "_id": "status-id",
+      "nombre": "En estudio"
+    },
+    "statusHistory": [
+      {
+        "id": "h1",
+        "userId": "user-id",
+        "userName": "Coordinador",
+        "statusId": "status-id",
+        "statusName": "En estudio",
+        "date": "2026-07-26T00:00:00.000Z"
+      },
+      {
+        "id": "h2",
+        "userId": "user-2",
+        "statusId": "status-2",
+        "date": "2026-07-27T00:00:00.000Z"
+      },
+      {
+        "id": "h3",
+        "userId": {
+          "name": "Sin id"
+        },
+        "userName": "Sin id",
+        "statusId": {
+          "nombre": "X",
+          "token": "[REDACTED]"
+        },
+        "statusName": "X",
+        "date": "[REDACTED]"
+      }
+    ],
+    "spendPlan": 3,
+    "mode": null,
+    "client": {
+      "_id": "client-id",
+      "name": "Cliente"
+    },
+    "subsidiary": {
+      "_id": "site-id",
+      "name": "Sede",
+      "password": "[REDACTED]"
+    },
+    "observations": "Forma de pago: contra entrega",
+    "date": "2026-07-25T00:00:00.000Z",
+    "year": 2026,
+    "month": 7,
+    "createdBy": {
+      "_id": "user-id",
+      "name": "Coordinador"
+    },
+    "items": [
+      {
+        "index": 0,
+        "kind": "group",
+        "type": 0,
+        "description": "Equipo paquete",
+        "unit": null,
+        "quantity": null,
+        "factorVenta": null,
+        "costs": {
+          "equipos": {
+            "value": null,
+            "breakdown": []
+          },
+          "materiales": {
+            "value": null,
+            "breakdown": []
+          },
+          "contratista": {
+            "value": null,
+            "breakdown": []
+          },
+          "mano_de_obra": {
+            "value": null,
+            "breakdown": []
+          },
+          "transporte": {
+            "value": null,
+            "breakdown": []
+          },
+          "viaticos": {
+            "value": null,
+            "breakdown": []
+          }
+        },
+        "baseCostPerUnit": null,
+        "baseCostTotal": null,
+        "unitPrice": null,
+        "lineTotal": null
+      },
+      {
+        "index": 1,
+        "kind": "line",
+        "type": 1,
+        "description": "Cambio de componente",
+        "unit": "UND",
+        "quantity": 2,
+        "factorVenta": 50,
+        "costs": {
+          "equipos": {
+            "value": 0,
+            "breakdown": []
+          },
+          "materiales": {
+            "value": 100,
+            "breakdown": [
+              {
+                "item": "Componente",
+                "value": 100,
+                "raw": {
+                  "item": "Componente",
+                  "valor": 100
+                }
+              },
+              {
+                "item": "Sello",
+                "value": 16,
+                "raw": {
+                  "item": "Sello",
+                  "value": "0x10",
+                  "token": "[REDACTED]"
+                }
+              }
+            ]
+          },
+          "contratista": {
+            "value": 50.5,
+            "breakdown": [
+              {
+                "item": "Instalacion",
+                "value": 50.5,
+                "raw": {
+                  "item": "Instalacion",
+                  "valor": 50.5
+                }
+              }
+            ]
+          },
+          "mano_de_obra": {
+            "value": 0,
+            "breakdown": []
+          },
+          "transporte": {
+            "value": 0,
+            "breakdown": []
+          },
+          "viaticos": {
+            "value": 0,
+            "breakdown": []
+          }
+        },
+        "baseCostPerUnit": 150.5,
+        "baseCostTotal": 301,
+        "unitPrice": 301,
+        "lineTotal": 602
+      },
+      {
+        "index": 2,
+        "kind": "line",
+        "type": null,
+        "description": "Linea por unidad y cantidad",
+        "unit": "m",
+        "quantity": 3,
+        "factorVenta": 33.3,
+        "costs": {
+          "equipos": {
+            "value": 0.2,
+            "breakdown": []
+          },
+          "materiales": {
+            "value": 0.1,
+            "breakdown": []
+          },
+          "contratista": {
+            "value": null,
+            "breakdown": []
+          },
+          "mano_de_obra": {
+            "value": null,
+            "breakdown": []
+          },
+          "transporte": {
+            "value": 100,
+            "breakdown": []
+          },
+          "viaticos": {
+            "value": null,
+            "breakdown": []
+          }
+        },
+        "baseCostPerUnit": 100.3,
+        "baseCostTotal": 300.9,
+        "unitPrice": 301.2,
+        "lineTotal": 903.6
+      },
+      {
+        "index": 3,
+        "kind": "line",
+        "type": 1,
+        "description": "Sin precio",
+        "unit": "UND",
+        "quantity": 1,
+        "factorVenta": 0,
+        "costs": {
+          "equipos": {
+            "value": null,
+            "breakdown": []
+          },
+          "materiales": {
+            "value": 10,
+            "breakdown": []
+          },
+          "contratista": {
+            "value": null,
+            "breakdown": []
+          },
+          "mano_de_obra": {
+            "value": null,
+            "breakdown": []
+          },
+          "transporte": {
+            "value": null,
+            "breakdown": []
+          },
+          "viaticos": {
+            "value": null,
+            "breakdown": []
+          }
+        },
+        "baseCostPerUnit": 10,
+        "baseCostTotal": 10,
+        "unitPrice": null,
+        "lineTotal": null
+      },
+      {
+        "index": 4,
+        "kind": "group",
+        "type": 2,
+        "description": null,
+        "unit": null,
+        "quantity": 4,
+        "factorVenta": null,
+        "costs": {
+          "equipos": {
+            "value": null,
+            "breakdown": []
+          },
+          "materiales": {
+            "value": null,
+            "breakdown": []
+          },
+          "contratista": {
+            "value": null,
+            "breakdown": []
+          },
+          "mano_de_obra": {
+            "value": null,
+            "breakdown": []
+          },
+          "transporte": {
+            "value": null,
+            "breakdown": []
+          },
+          "viaticos": {
+            "value": null,
+            "breakdown": []
+          }
+        },
+        "baseCostPerUnit": null,
+        "baseCostTotal": null,
+        "unitPrice": null,
+        "lineTotal": null
+      }
+    ],
+    "totals": {
+      "subtotal": null,
+      "discountRate": 2.5,
+      "discountRateUsed": 2.5,
+      "discountAmount": null,
+      "subtotalAfterDiscount": null,
+      "vatRate": 19,
+      "vatAmount": null,
+      "total": null,
+      "warnings": [
+        "Hay lineas cobrables sin factorVenta, costo base o cantidad suficiente para calcular su total."
+      ]
+    },
+    "raw": {
+      "_id": "quote-id",
+      "fullCode": "C20260734",
+      "codigo": "c20260734",
+      "code": "34",
+      "titulo": "Correctivo HVAC ñ",
+      "iva": "19",
+      "descuento": 2.5,
+      "tipo": "C",
+      "spendPlan": 3,
+      "modo": true,
+      "unidad_negocio": {
+        "_id": "unit-id",
+        "nombre": "Mantenimiento Correctivo",
+        "apiKey": "[REDACTED]"
+      },
+      "estado": {
+        "_id": "status-id",
+        "nombre": "En estudio"
+      },
+      "estados": [
+        {
+          "_id": "h1",
+          "usuario": {
+            "_id": "user-id",
+            "name": "Coordinador"
+          },
+          "estado": {
+            "_id": "status-id",
+            "nombre": "En estudio"
+          },
+          "fecha": "2026-07-26T00:00:00.000Z"
+        },
+        {
+          "_id": "h2",
+          "usuario": "user-2",
+          "estado": "status-2",
+          "fecha": "2026-07-27T00:00:00.000Z"
+        },
+        {
+          "_id": "h3",
+          "usuario": {
+            "name": "Sin id"
+          },
+          "estado": {
+            "nombre": "X",
+            "token": "[REDACTED]"
+          },
+          "fecha": "[REDACTED]"
+        }
+      ],
+      "cliente": {
+        "_id": "client-id",
+        "name": "Cliente"
+      },
+      "sucursal": {
+        "_id": "site-id",
+        "name": "Sede",
+        "password": "[REDACTED]"
+      },
+      "obs": "Forma de pago: contra entrega",
+      "fecha": "2026-07-25T00:00:00.000Z",
+      "anio": "2026",
+      "mes": 7,
+      "creadoPor": {
+        "_id": "user-id",
+        "name": "Coordinador",
+        "password": "[REDACTED]",
+        "pushToken": "[REDACTED]"
+      },
+      "articulos": [
+        {
+          "tipo": 0,
+          "descripcion": "Equipo paquete"
+        },
+        {
+          "tipo": 1,
+          "descripcion": "Cambio de componente",
+          "unidad": "UND",
+          "cantidad": 2,
+          "factorVenta": 50,
+          "materiales": {
+            "valor": 100,
+            "desglose": [
+              {
+                "item": "Componente",
+                "valor": 100
+              },
+              {},
+              {
+                "item": "Sello",
+                "value": "0x10",
+                "token": "[REDACTED]"
+              }
+            ]
+          },
+          "contratista": {
+            "valor": " 50.5 ",
+            "desglose": [
+              {
+                "item": "Instalacion",
+                "valor": 50.5
+              }
+            ]
+          },
+          "equipos": {
+            "valor": 0,
+            "desglose": [
+              {}
+            ]
+          },
+          "mano_de_obra": {
+            "valor": 0,
+            "desglose": [
+              {}
+            ]
+          },
+          "transporte": {
+            "valor": 0,
+            "desglose": [
+              {}
+            ]
+          },
+          "viaticos": {
+            "valor": 0,
+            "desglose": [
+              {}
+            ]
+          }
+        },
+        {
+          "descripcion": "Linea por unidad y cantidad",
+          "unidad": "m",
+          "cantidad": "3",
+          "factorVenta": 33.3,
+          "materiales": {
+            "valor": 0.1
+          },
+          "equipos": {
+            "valor": 0.2
+          },
+          "transporte": {
+            "valor": 100
+          }
+        },
+        {
+          "tipo": 1,
+          "descripcion": "Sin precio",
+          "unidad": "UND",
+          "cantidad": 1,
+          "factorVenta": 0,
+          "materiales": {
+            "valor": 10
+          }
+        },
+        {
+          "tipo": 2,
+          "descripcion": "  ",
+          "cantidad": 4,
+          "viaticos": {
+            "valor": "abc",
+            "desglose": "no"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -145,3 +145,14 @@ se marca la anterior como reemplazada. El plan vigente está en [`PLAN.md`](PLAN
   revierten al terminar.
 - **Datos pendientes:** la cotización no dice el subtipo de los paquetes (condensado por aire o
   por agua) ni de las motobombas (dual o sencilla); quedan vacíos hasta tener el dato.
+
+## D-16 — 2026-12-12 — La API móvil solo funciona por HTTP
+
+- **Contexto:** el comando móvil (completar actividad con `maintenance/subir-progreso`) usa una
+  API distinta a la web, en una IP sin dominio y el puerto 3200. El 2026-12-12 se comprobó que no
+  acepta TLS (el saludo HTTPS falla) y que por HTTP responde.
+- **Decisión:** el comando Go `siys mobile complete-activity` falla con error de seguridad ante una
+  URL `http://` salvo `--allow-http`, y con esa bandera avisa en stderr que las credenciales viajan
+  sin cifrar. Es el mismo criterio que el script PowerShell que reemplaza.
+- **Recomendación:** usar una cuenta móvil propia y de bajo privilegio (`SIYS_MOBILE_EMAIL`), no la
+  cuenta principal, y pedir al proveedor de SIYS un dominio con HTTPS para esa API.

@@ -1,0 +1,25 @@
+{
+  "doc": {
+    "_id": "ord-7393",
+    "code": 7393,
+    "type": { "_id": "t1", "name": "Preventivo" },
+    "dates": { "start": "2026-07-01T05:00:00.000Z", "end": null },
+    "amount": 1.50,
+    "big": 12345678901234567890,
+    "exp": 1E3,
+    "tiny": 1e-7,
+    "huge": 1e21,
+    "negZero": -0,
+    "ordered": { "10": "diez", "b": 2, "2": "dos", "a": 1, "1": "uno" },
+    "dup": { "x": 1, "y": 2, "x": 3 },
+    "texto": "Ñandú café 😀 línea\nnueva \"comillas\" \\ barra <tag> & fin \u0001 y  ",
+    "empty": { "arr": [], "obj": {} },
+    "flags": [true, false, null, 0, "", []],
+    "subsidiary": { "name": "Sede Norte", "signature": "firma-oculta" },
+    "maintenances": [
+      { "_id": "link-1", "maintenance": { "_id": "maint-1" }, "equipment": { "_id": "equipment-1" } },
+      { "maintenance": "m 2/é", "equipment": "equipment-2" }
+    ],
+    "deliverOrder": { "_id": "delivery-1" }
+  }
+}

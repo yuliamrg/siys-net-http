@@ -1,0 +1,1 @@
+{"_id":"maint-1","equipment":{"_id":"equipment-1","name":"Mini Split 1","type":{"name":"MiniSplit"}},"tasks":[{"_id":"task-1","detail":"Limpieza","activitys":[{"_id":"act-1","name":"Mantenimiento preventivo","reply":"Mantenimiento preventivo","file":[{"path":"orders/1","name":"a.jpg"}]}]}],"observations":null}

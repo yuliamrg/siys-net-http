@@ -1,0 +1,27 @@
+{
+  "_id": "quote-id", "fullCode": "C20260734", "codigo": "c20260734", "code": "34",
+  "titulo": "Correctivo HVAC ñ", "iva": "19", "descuento": 2.5, "tipo": "C", "spendPlan": 3, "modo": true,
+  "unidad_negocio": { "_id": "unit-id", "nombre": "Mantenimiento Correctivo", "apiKey": "k" },
+  "estado": { "_id": "status-id", "nombre": "En estudio" },
+  "estados": [
+    { "_id": "h1", "usuario": { "_id": "user-id", "name": "Coordinador" }, "estado": { "_id": "status-id", "nombre": "En estudio" }, "fecha": "2026-07-26T00:00:00.000Z" },
+    { "_id": "h2", "usuario": "user-2", "estado": "status-2", "fecha": "2026-07-27T00:00:00.000Z" },
+    { "_id": "h3", "usuario": { "name": "Sin id" }, "estado": { "nombre": "X", "token": "t" }, "fecha": "https://x.test/f?sig=abc" }
+  ],
+  "cliente": { "_id": "client-id", "name": "Cliente" },
+  "sucursal": { "_id": "site-id", "name": "Sede", "password": "p" },
+  "obs": "Forma de pago: contra entrega", "fecha": "2026-07-25T00:00:00.000Z", "anio": "2026", "mes": 7,
+  "creadoPor": { "_id": "user-id", "name": "Coordinador", "password": "hash", "pushToken": "secret-token" },
+  "articulos": [
+    { "tipo": 0, "descripcion": "Equipo paquete" },
+    { "tipo": 1, "descripcion": "Cambio de componente", "unidad": "UND", "cantidad": 2, "factorVenta": 50,
+      "materiales": { "valor": 100, "desglose": [{ "item": "Componente", "valor": 100 }, {}, { "item": "Sello", "value": "0x10", "token": "z" }] },
+      "contratista": { "valor": " 50.5 ", "desglose": [{ "item": "Instalacion", "valor": 50.5 }] },
+      "equipos": { "valor": 0, "desglose": [{}] }, "mano_de_obra": { "valor": 0, "desglose": [{}] },
+      "transporte": { "valor": 0, "desglose": [{}] }, "viaticos": { "valor": 0, "desglose": [{}] } },
+    { "descripcion": "Linea por unidad y cantidad", "unidad": "m", "cantidad": "3", "factorVenta": 33.3,
+      "materiales": { "valor": 0.1 }, "equipos": { "valor": 0.2 }, "transporte": { "valor": 1e2 } },
+    { "tipo": 1, "descripcion": "Sin precio", "unidad": "UND", "cantidad": 1, "factorVenta": 0, "materiales": { "valor": 10 } },
+    { "tipo": 2, "descripcion": "  ", "cantidad": 4, "viaticos": { "valor": "abc", "desglose": "no" } }
+  ]
+}

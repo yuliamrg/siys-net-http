@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0",
+  "status": "draft",
+  "generatedAt": "2026-07-15T12:00:00.000Z",
+  "order": {
+    "id": "ord-1",
+    "code": "007403",
+    "serviceType": "Preventivo",
+    "sourceSnapshot": "<CWD>/snapshot.json"
+  },
+  "source": {
+    "visionManifest": "<CWD>/out\\manifest.json"
+  },
+  "reviews": [
+    {
+      "maintenanceId": "m1",
+      "equipmentId": "e1",
+      "equipmentName": "Mini Split 1",
+      "original": {
+        "observations": {
+          "texto": "Sin novedad"
+        },
+        "equipmentState": "Operativo"
+      },
+      "proposed": {},
+      "activities": [
+        {
+          "action": "edit",
+          "taskId": "t1",
+          "activityId": "a1",
+          "original": {
+            "name": "Mantenimiento preventivo",
+            "reply": "Mantenimiento preventivo"
+          },
+          "proposed": {
+            "name": "Mantenimiento preventivo",
+            "reply": "Se registró el filtro retirado durante la intervención."
+          },
+          "reason": "Descripción vacía o genérica enriquecida solo con hechos visuales de confianza alta.",
+          "evidence": [
+            "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/ev1.jpg#sha256=8c3853f84e1fe50180abd09d9e7816515076839dfed97d328c03a1ea9a24d016",
+            "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/ev1b.PNG#sha256=e2a19907a57f5b3355a655d1710d499cc1bfcdca7c99a019e5a0d2cacad6247d",
+            "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/dup.jpg#sha256=8c3853f84e1fe50180abd09d9e7816515076839dfed97d328c03a1ea9a24d016",
+            "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/1/sin extension#sha256=34009bbbd0036da37f10568074825b4fbad43495a47eeb17df001d60615bdd21"
+          ],
+          "confidence": "high",
+          "manualReview": false
+        },
+        {
+          "action": "edit",
+          "taskId": "t1",
+          "activityId": "a4",
+          "original": {
+            "name": "Cambio filtro",
+            "reply": null
+          },
+          "proposed": {
+            "name": "Cambio filtro",
+            "reply": "Evidencia fotográfica de la actividad: Se observa un filtro nuevo; Se observa la carcasa."
+          },
+          "reason": "El historial de respuestas aporta contexto, pero el valor original se toma del campo editable. Descripción vacía o genérica enriquecida solo con hechos visuales de confianza alta.",
+          "evidence": [
+            "https://siys.sfo3.cdn.digitaloceanspaces.com/orders/4/f.jpg#sha256=464e5339d9e95114f9e17d9b87cd66deb020b617822db4608a8779b758513fe1"
+          ],
+          "confidence": "high",
+          "manualReview": false
+        }
+      ],
+      "manualReview": true,
+      "validations": [
+        "Actividad a2: ya tiene descripción técnica; requiere revisión humana."
+      ]
+    },
+    {
+      "maintenanceId": "m2",
+      "equipmentId": "",
+      "equipmentName": "Chiller 1",
+      "original": {
+        "observations": null,
+        "equipmentState": null
+      },
+      "proposed": {},
+      "activities": [],
+      "manualReview": true,
+      "validations": [
+        "Actividad a5: confianza visual low; requiere revisión humana."
+      ]
+    },
+    {
+      "maintenanceId": "m3",
+      "equipmentId": "e3",
+      "equipmentName": "",
+      "original": {
+        "observations": null,
+        "equipmentState": null
+      },
+      "proposed": {},
+      "activities": [],
+      "manualReview": true,
+      "validations": [
+        "Actividad a6: ya tiene una corrección de descripción en SI&S; requiere revisión humana."
+      ]
+    }
+  ],
+  "summary": {
+    "proposals": 2,
+    "manual": 3,
+    "policy": "Solo descripciones vacías o genéricas y hechos visibles de confianza alta; nunca escribe SIYS."
+  }
+}
