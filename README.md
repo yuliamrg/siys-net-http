@@ -11,7 +11,7 @@ El flujo operativo no usa navegador. La UI de SIYS queda solo como respaldo para
 ```powershell
 git clone https://github.com/yuliamrg/siys-net-http.git
 cd siys-net-http
-pwsh -File scriptsuild.ps1
+pwsh -File scripts\build.ps1
 siys --version
 siys download --module all --format xlsx --out-dir exports
 siys cache search users --text "Yuliam Rivera"

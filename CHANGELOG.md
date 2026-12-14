@@ -6,7 +6,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí. Mientras la C
 
 ### Cambiado
 
-- La CLI pasa a ser un único ejecutable Go (`bin\siys.exe`, compilado con `scriptsuild.ps1`) con todos los comandos: `login`, `download`/`export`, `cache`, `equipment`, `order` (`inspect`, `create`, `analyze-images`, `build-vision-review`, `review-images`, `apply-review`), `quote inspect` y `mobile complete-activity`. Ya no requiere Node ni `node_modules`.
+- La CLI pasa a ser un único ejecutable Go (`bin\siys.exe`, compilado con `scripts\build.ps1`) con todos los comandos: `login`, `download`/`export`, `cache`, `equipment`, `order` (`inspect`, `create`, `analyze-images`, `build-vision-review`, `review-images`, `apply-review`), `quote inspect` y `mobile complete-activity`. Ya no requiere Node ni `node_modules`.
 - El lanzador del harness ejecuta el binario Go por defecto; `SIYS_ENGINE=ts` vuelve a la versión TypeScript durante la convivencia.
 - Configuración en `%APPDATA%\SIYS\` (D-12). La caché SQLite es la misma que usaba TypeScript.
 
