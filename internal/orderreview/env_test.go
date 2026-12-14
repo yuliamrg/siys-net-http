@@ -42,10 +42,10 @@ func TestAChangeThatBecameAppliedBetweenPlanAndApplyIsNotWrittenAgain(t *testing
 }
 
 func TestStateNumberAcceptsNumbersAndNumericStrings(t *testing.T) {
-	for text, want := range map[string]int{`2`: 2, `"3"`: 3, `" 6 "`: 6, `0`: 0} {
+	for text, want := range map[string]float64{`2`: 2, `"3"`: 3, `" 6 "`: 6, `0`: 0, `1.5`: 1.5} {
 		got, ok := stateNumber(parsed(t, text))
 		if !ok || got != want {
-			t.Errorf("%s: %d %v", text, got, ok)
+			t.Errorf("%s: %v %v", text, got, ok)
 		}
 	}
 	for _, text := range []string{`"x"`, `""`, `"  "`, `null`, `true`, `[]`, `{}`} {

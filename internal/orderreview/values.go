@@ -163,20 +163,21 @@ func jsNumber(value *jsvalue.Value) float64 {
 	return math.NaN()
 }
 
-// stateNumber replica stateNumber(): un número finito, o una cadena numérica no vacía.
-func stateNumber(value *jsvalue.Value) (int, bool) {
+// stateNumber replica stateNumber(): un número finito, o una cadena numérica no vacía. Devuelve
+// el número tal cual (un estado 1.5 no se trunca a 1: TypeScript tampoco lo hace).
+func stateNumber(value *jsvalue.Value) (float64, bool) {
 	if value == nil {
 		return 0, false
 	}
 	switch value.Kind {
 	case jsvalue.Number:
 		if !math.IsNaN(value.Num) && !math.IsInf(value.Num, 0) {
-			return int(value.Num), true
+			return value.Num, true
 		}
 	case jsvalue.String:
 		if jsvalue.TrimSpace(value.Str) != "" {
 			if n, ok := jsvalue.ParseNumber(value.Str); ok && !math.IsInf(n, 0) {
-				return int(n), true
+				return n, true
 			}
 		}
 	}

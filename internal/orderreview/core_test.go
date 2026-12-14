@@ -196,9 +196,10 @@ func TestEndpointForEncodesValuesAndRequiresEveryPlaceholder(t *testing.T) {
 
 func TestAuditEncodingUsesTheTypeScriptKeyOrder(t *testing.T) {
 	two, zero := 2, 0
+	stateTwo, stateZero := 2.0, 0.0
 	yes, no := true, false
 	step := AuditStep{OperationID: "op", Action: "a", Step: "s", Status: StepCompleted, OrderID: "o", MaintenanceID: "m", TaskID: "t", ActivityID: "x", FileID: "f",
-		TaskIndex: &zero, ActivityIndex: &two, StateBefore: &two, StateAfter: &zero, CloseBefore: &yes, CloseAfter: &no, Error: "e"}
+		TaskIndex: &zero, ActivityIndex: &two, StateBefore: &stateTwo, StateAfter: &stateZero, CloseBefore: &yes, CloseAfter: &no, Error: "e"}
 	want := `{"operationId":"op","action":"a","step":"s","status":"completed","orderId":"o","maintenanceId":"m","taskId":"t","activityId":"x","fileId":"f","taskIndex":0,"activityIndex":2,"stateBefore":2,"stateAfter":0,"closeBefore":true,"closeAfter":false,"error":"e"}`
 	if got := jsvalue.Stringify(step.Encode()); got != want {
 		t.Fatalf("\n%s\n%s", got, want)

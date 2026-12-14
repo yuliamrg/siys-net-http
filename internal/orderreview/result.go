@@ -44,8 +44,8 @@ type AuditStep struct {
 	TaskIndex     *int
 	ActivityIndex *int
 	// Estado de la orden observado antes y después de una transición, y su bandera close.
-	StateBefore *int
-	StateAfter  *int
+	StateBefore *float64
+	StateAfter  *float64
 	CloseBefore *bool
 	CloseAfter  *bool
 	Error       string
@@ -65,6 +65,12 @@ func (s AuditStep) Encode() *jsvalue.Value {
 		}
 		return jsvalue.NewNumber(float64(*v))
 	}
+	state := func(v *float64) *jsvalue.Value {
+		if v == nil {
+			return nil
+		}
+		return jsvalue.NewNumber(*v)
+	}
 	flag := func(v *bool) *jsvalue.Value {
 		if v == nil {
 			return nil
@@ -83,8 +89,8 @@ func (s AuditStep) Encode() *jsvalue.Value {
 		jsvalue.E("fileId", text(s.FileID)),
 		jsvalue.E("taskIndex", number(s.TaskIndex)),
 		jsvalue.E("activityIndex", number(s.ActivityIndex)),
-		jsvalue.E("stateBefore", number(s.StateBefore)),
-		jsvalue.E("stateAfter", number(s.StateAfter)),
+		jsvalue.E("stateBefore", state(s.StateBefore)),
+		jsvalue.E("stateAfter", state(s.StateAfter)),
 		jsvalue.E("closeBefore", flag(s.CloseBefore)),
 		jsvalue.E("closeAfter", flag(s.CloseAfter)),
 		jsvalue.E("error", text(s.Error)),
@@ -99,6 +105,14 @@ func stepFromValue(value *jsvalue.Value) AuditStep {
 			return nil
 		}
 		n := int(v.Num)
+		return &n
+	}
+	state := func(key string) *float64 {
+		v := value.Get(key)
+		if v == nil || v.Kind != jsvalue.Number {
+			return nil
+		}
+		n := v.Num
 		return &n
 	}
 	flag := func(key string) *bool {
@@ -120,7 +134,7 @@ func stepFromValue(value *jsvalue.Value) AuditStep {
 		OrderID: text("orderId"), MaintenanceID: text("maintenanceId"), TaskID: text("taskId"),
 		ActivityID: text("activityId"), FileID: text("fileId"),
 		TaskIndex: number("taskIndex"), ActivityIndex: number("activityIndex"),
-		StateBefore: number("stateBefore"), StateAfter: number("stateAfter"),
+		StateBefore: state("stateBefore"), StateAfter: state("stateAfter"),
 		CloseBefore: flag("closeBefore"), CloseAfter: flag("closeAfter"), Error: text("error"),
 	}
 }
