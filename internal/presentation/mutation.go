@@ -78,7 +78,7 @@ func MutationResult(w io.Writer, res mutation.Result) {
 		fmt.Fprintln(w, "\nAgrega --confirm para escribir en SIYS.")
 	} else if res.Status == mutation.StatusBlocked {
 		fmt.Fprintln(w, "\nCompleta las confirmaciones indicadas y repite el comando.")
-	} else if wrote(res) {
+	} else if wrote(res) && strings.HasPrefix(res.Operation, "equipment") {
 		fmt.Fprintln(w, "\nBase Operativa queda desactualizada hasta su siguiente refresco (siys download --refresh).")
 	}
 	if res.AuditPath != "" {
