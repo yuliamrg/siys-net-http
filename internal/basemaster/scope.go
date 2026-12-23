@@ -125,9 +125,14 @@ func ScopeFrom(ctx context.Context, connection *sql.DB, requested []string) (Sco
 		}
 	}
 
+	// Una sede inactiva sin siys_id no espera vinculación; con siys_id sigue en el alcance.
+	inactive := "0"
+	if columns["estado"] {
+		inactive = "estado = 'inactiva'"
+	}
 	queryRows, err := connection.QueryContext(
 		ctx,
-		"SELECT sede_id, nombre, siys_id FROM local_dm_sedes ORDER BY sede_id",
+		"SELECT sede_id, nombre, siys_id, "+inactive+" FROM local_dm_sedes ORDER BY sede_id",
 	)
 	if err != nil {
 		return Scope{}, fmt.Errorf("No fue posible leer local_dm_sedes: %w", err)
@@ -141,7 +146,8 @@ func ScopeFrom(ctx context.Context, connection *sql.DB, requested []string) (Sco
 		var sedeID int64
 		var nombre sql.NullString
 		var siysID sql.NullString
-		if err := queryRows.Scan(&sedeID, &nombre, &siysID); err != nil {
+		var inactiva bool
+		if err := queryRows.Scan(&sedeID, &nombre, &siysID, &inactiva); err != nil {
 			return Scope{}, fmt.Errorf("No fue posible leer local_dm_sedes: %w", err)
 		}
 		total++
@@ -151,6 +157,9 @@ func ScopeFrom(ctx context.Context, connection *sql.DB, requested []string) (Sco
 		}
 		if text != "" {
 			resolved = append(resolved, text)
+			continue
+		}
+		if inactiva {
 			continue
 		}
 		pending = append(pending, PendingSede{SedeID: sedeID, Nombre: nombre.String})
@@ -230,6 +239,33 @@ func ReadScope(ctx context.Context, database string, requested []string) (Scope,
 	absolute, _ := filepath.Abs(strings.TrimSpace(database))
 	scope.DatabasePath = absolute
 	return scope, nil
+}
+
+// Customers devuelve los siys_id de los clientes maestros a los que pertenecen las sedes.
+// Sirve para recorrer SIYS por cliente; nunca amplía el conjunto de sedes.
+func Customers(ctx context.Context, database string, siteIDs []string) ([]string, error) {
+	connection, err := OpenReadOnly(database)
+	if err != nil {
+		return nil, err
+	}
+	defer connection.Close()
+	rows, err := connection.QueryContext(ctx, `SELECT s.siys_id, coalesce(c.siys_id, '') FROM local_dm_sedes s
+		JOIN local_dm_clientes c ON c.cliente_id = s.cliente_id WHERE s.siys_id IS NOT NULL`)
+	if err != nil {
+		return nil, fmt.Errorf("No fue posible leer los clientes maestros: %w", err)
+	}
+	defer rows.Close()
+	var customers []string
+	for rows.Next() {
+		var site, customer string
+		if err := rows.Scan(&site, &customer); err != nil {
+			return nil, fmt.Errorf("No fue posible leer los clientes maestros: %w", err)
+		}
+		if contains(siteIDs, strings.TrimSpace(site)) {
+			customers = append(customers, strings.TrimSpace(customer))
+		}
+	}
+	return uniqueSorted(customers), rows.Err()
 }
 
 func uniqueSorted(values []string) []string {

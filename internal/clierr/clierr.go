@@ -18,17 +18,20 @@ const (
 	IO        Category = "io"
 	Safety    Category = "safety"
 	Cancelled Category = "cancelled"
+	// Incomplete: la lectura no cubrió lo pedido y por eso no se escribió nada (base sync).
+	Incomplete Category = "incomplete"
 )
 
 // Los códigos de salida son los mismos que la versión TypeScript (contrato con consumidores).
 var exitCodes = map[Category]int{
-	Internal:  1,
-	Usage:     2,
-	Auth:      3,
-	Network:   4,
-	IO:        5,
-	Safety:    6,
-	Cancelled: 130,
+	Internal:   1,
+	Usage:      2,
+	Auth:       3,
+	Network:    4,
+	IO:         5,
+	Safety:     6,
+	Cancelled:  130,
+	Incomplete: 7,
 }
 
 // Error es un error de la CLI con categoría, código estable y contexto opcional.

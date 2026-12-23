@@ -9,7 +9,7 @@
 ## Catálogo local de SIYS
 
 - Antes de implementar otra consulta tabular de los módulos `orders`, `quotes`, `clients`, `users`, `sites` o `equipment`, reutiliza la infraestructura en `internal/cache` (Go); evita crear un segundo almacén local.
-- Toda respuesta JSON recibida por un GET del cliente `internal/siysapi` debe archivarse (equivalente a `saveApiRead`) en el mismo catálogo SQLite, con endpoint, filtros y fecha. La búsqueda de lecturas archivadas es solo referencia y no puede reemplazar lecturas remotas que requieran estado vigente.
+- Toda respuesta JSON recibida por un GET del cliente `internal/siysapi` debe archivarse (equivalente a `saveApiRead`) en el mismo catálogo SQLite, con endpoint, filtros y fecha. Única excepción: `siys base sync` no archiva ni usa la caché (D-19). La búsqueda de lecturas archivadas es solo referencia y no puede reemplazar lecturas remotas que requieran estado vigente.
 - `download` consulta primero un snapshot completo que coincida con el módulo, los filtros, el perfil y la URL de API. Mantén los TTL definidos por módulo en `cacheTtlMs`; `--refresh` fuerza SIYS.
 - Guarda los registros personales y comerciales descargados para búsquedas futuras. Pasa los datos por `security.Redact` antes de exportar o persistir; nunca guardes contraseñas, tokens, cookies, credenciales, claves, firmas ni URLs firmadas.
 - Conserva metadatos de alcance, antigüedad, filas, páginas, total y truncamiento. Una consulta parcial debe marcarse como parcial y nunca servirse como snapshot completo vigente.

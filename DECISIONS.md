@@ -180,3 +180,14 @@ se marca la anterior como reemplazada. El plan vigente está en [`PLAN.md`](PLAN
 - **Riesgo residual:** si se vuelve a TypeScript con `SIYS_ENGINE=ts`, TypeScript no ve los registros
   que Go cree después del corte. Mientras dure la convivencia, antes de repetir una creación con
   TypeScript hay que comprobar en SIYS que la orden no exista. Desaparece al retirar TypeScript.
+
+## D-19 — 2026-12-23 — `base sync` escribe en Base Operativa sin pasar por la caché
+
+- **Decidió:** usuario (alcance por sedes maestras, caché conservada para consultas y fecha inicial
+  fija), dentro del plan R5.1 de `base-operativa-hvac-siys`.
+- **Decisión:** `siys base sync` es el único comando que escribe la réplica SIYS de Base. Base define
+  tablas y conversiones en `schema/siys-write-contract.json`; la CLI las interpreta y nunca crea ni
+  migra el esquema. No lee la caché local ni archiva en ella: es la excepción a la regla de `AGENTS.md`.
+- **Motivo:** un solo recorrido SIYS → Base, sin exportaciones, segundo importador ni copias intermedias.
+- **Límite:** una sola sede (`--subsidiary`) o un periodo menor publican filas, pero no cambian la
+  frescura del módulo. Una lectura incompleta no escribe nada.

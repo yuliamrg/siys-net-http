@@ -51,6 +51,21 @@ func digest(t *testing.T, path string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+func TestReadScopeDoesNotReportInactiveSedesAsPending(t *testing.T) {
+	path := masterDatabase(t, [][4]any{
+		{1, "Vinculada inactiva", "sede-0001", "inactiva"},
+		{2, "Por vincular", nil, "activa"},
+		{3, "De otro coordinador", nil, "inactiva"},
+	}, true)
+	scope, err := ReadScope(context.Background(), path, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(scope.SiysIDs) != 1 || len(scope.Pending) != 1 || scope.Pending[0].Nombre != "Por vincular" {
+		t.Fatalf("alcance inesperado: %+v", scope)
+	}
+}
+
 func TestReadScopePendingAndInactiveSedesStayInScope(t *testing.T) {
 	rows := [][4]any{
 		{1, "Sede Uno", "sede-0001", nil},

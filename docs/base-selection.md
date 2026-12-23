@@ -1,16 +1,35 @@
-# Selección por sedes maestras (R5.1d)
+# Selección y sincronización por sedes maestras (R5.1)
 
-Esta capacidad prepara el futuro `siys base sync` sin implementarlo todavía. La CLI Go
-lee las sedes maestras de Base Operativa en una SQLite explícita y selecciona equipos,
-órdenes y cotizaciones por el ID nativo de sede. No escribe en la SQLite de Base, no
-crea una migración y no consulta SIYS en las pruebas.
+La CLI Go lee las sedes maestras de Base Operativa en una SQLite explícita, selecciona en
+SIYS los registros de esas sedes y, con `siys base sync`, los escribe en la misma SQLite.
+Nunca escribe en SIYS ni crea o migra el esquema de Base.
+
+## `siys base sync` (`internal/application/basesync.go`, `internal/basesync`)
+
+```powershell
+siys base sync --database <base.sqlite3> --module clients,sites,users,equipment,orders `
+  --start 2026-01-01 --end 2026-12-23 [--dry-run] [--json]
+```
+
+- El contrato se toma de `BASE_OPERATIVA_PROJECT_ROOT\schema\siys-write-contract.json` o de
+  `--contract`, y su versión debe ser la que soporta el escritor.
+- Antes de consultar SIYS comprueba el contrato, el alcance y que el destino tenga la
+  migración, columnas, claves y restricciones exigidas.
+- Termina todas las lecturas HTTP y luego escribe cada módulo en una transacción, con el mismo
+  bloqueo de escritor que usa Base (`<base>.writer.lock`).
+- Las relaciones de una orden leída con equipos y técnicos se sustituyen por las actuales.
+- `--subsidiary` y un periodo que no contiene al del último corte completo publican filas sin
+  cambiar `sync_fuentes`.
+- Una lectura incompleta no escribe el módulo, registra el intento fallido, conserva el último
+  corte y termina con código `7`.
+- `quotes` todavía se rechaza.
 
 ## Alcance maestro (`internal/basemaster`)
 
 - `OpenReadOnly(database)` exige una ruta existente a un archivo regular y abre SQLite
   con URI `mode=ro` y `PRAGMA query_only=ON`.
 - `ReadScope(ctx, database, requested)` lee `local_dm_sedes.sede_id`, `nombre` e `siys_id`.
-  - Las sedes sin `siys_id` se devuelven en `Pending` (pendiente de vinculación).
+  - Las sedes activas sin `siys_id` se devuelven en `Pending` (pendiente de vinculación).
   - Un `siys_id` duplicado o un maestro sin IDs resueltos se rechaza.
   - `requested` nulo significa todas las sedes maestras con `siys_id`; una lista no nula
     restringe el conjunto, rechaza IDs ajenos o vacíos y nunca agrega sedes.
@@ -38,17 +57,16 @@ cobertura por sede, pendientes y avisos sin escribir en Base:
   con subconjunto `--subsidiary` nunca se reporta como cobertura global.
 - `siys download` sin filtro de sede conserva el fan-out previo; un `subsidiary`
   explícito en equipos ya no desencadena el recorrido por clientes.
-- El escritor futuro deberá construir su cliente HTTP sin `Archive` para no archivar las
-  lecturas en la caché local del CLI; `SelectSites` no toca la caché ni Base.
+- `base sync` construye su cliente HTTP sin `Archive`, así que sus lecturas no se archivan en la
+  caché local; `SelectSites` por sí solo no escribe en Base.
 
 ## Evidencia y límites
 
 Las pruebas usan SQLite temporal y respuestas HTTP simuladas: verifican lectura RO sin
 mutación, selección exacta, pendientes, rechazo de IDs ajenos, paginación/truncamiento
 de órdenes, equipos inactivos, deduplicación, filas fuera de alcance y conservación del
-comportamiento general. El comportamiento real del servidor para `subsidiary`,
-`sucursal`, fechas y paginación no se comprobó en vivo; su acreditación remota requiere
-autorización expresa y sigue pendiente.
+comportamiento general. Los filtros `subsidiary` y `sucursal`, las fechas y la paginación se
+comprobaron además con lecturas reales el 2026-12-23.
 
 Ver `docs/README.md` para el índice documental y `PLAN.md`/`DECISIONS.md` para las
 decisiones de migración a Go.

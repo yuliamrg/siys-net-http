@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto se documentan aquí. Mientras la CLI permanezca en `0.x`, una versión minor puede ajustar contratos visibles; cada ajuste se documentará antes del release.
 
+## [Sin publicar]
+
+### Añadido
+
+- `siys base sync`: lee SIYS para las sedes maestras de Base Operativa y escribe directo en la SQLite indicada con `--database`. Publica `clients`, `sites`, `users`, `equipment` y `orders`; `quotes` todavía se rechaza. Admite `--dry-run`. Código de salida nuevo: `7`, cobertura incompleta sin escribir.
+
 ## [1.0.0] - 2026-12-14
 
 ### Cambiado
