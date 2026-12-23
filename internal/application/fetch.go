@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"math"
+	"strings"
 	"sync"
 	"time"
 
@@ -127,22 +128,24 @@ func (c *Catalog) fetchModule(ctx context.Context, module catalog.Module, params
 	if len(selected) == 0 {
 		return Fetched{}, usageError("No hay endpoint definido para " + string(module) + ".")
 	}
-	if _, hasCustomer := params.Text("customer"); (module == catalog.Equipment || module == catalog.Sites) && !hasCustomer {
-		var clients *catalog.Endpoint
-		for i := range definitions {
-			if definitions[i].Module == catalog.Clients {
-				clients = &definitions[i]
-				break
+	if explicitCustomer, hasCustomer := params.Text("customer"); (module == catalog.Equipment || module == catalog.Sites) && !(hasCustomer && strings.TrimSpace(explicitCustomer) != "") {
+		if explicitSubsidiary, hasSubsidiary := params.Text("subsidiary"); !(module == catalog.Equipment && hasSubsidiary && strings.TrimSpace(explicitSubsidiary) != "") {
+			var clients *catalog.Endpoint
+			for i := range definitions {
+				if definitions[i].Module == catalog.Clients {
+					clients = &definitions[i]
+					break
+				}
 			}
+			if clients == nil {
+				return Fetched{}, usageError("No existe la definicion del endpoint de clientes.")
+			}
+			label := "equipos"
+			if module == catalog.Sites {
+				label = "sedes"
+			}
+			return c.fetchByCustomer(ctx, selected[0], *clients, maxPages, allowPartial, label)
 		}
-		if clients == nil {
-			return Fetched{}, usageError("No existe la definicion del endpoint de clientes.")
-		}
-		label := "equipos"
-		if module == catalog.Sites {
-			label = "sedes"
-		}
-		return c.fetchByCustomer(ctx, selected[0], *clients, maxPages, allowPartial, label)
 	}
 	out := Fetched{Rows: []*jsvalue.Value{}}
 	totalKnown := true

@@ -15,6 +15,7 @@ Lee los documentos segun la necesidad:
 | Entender como se construye el PDF de una orden | [order-report-structure.md](order-report-structure.md) |
 | Seguir la migración a Go y el plan de equipos | [../PLAN.md](../PLAN.md) y [../DECISIONS.md](../DECISIONS.md) |
 | Consultar lo investigado sobre equipos | [equipment-research.md](equipment-research.md) |
+| Entender selección por sedes maestras (R5.1d, sin comando `base sync`) | [base-selection.md](base-selection.md) |
 
 Ruta recomendada para un usuario nuevo:
 
