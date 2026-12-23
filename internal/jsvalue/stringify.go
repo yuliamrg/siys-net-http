@@ -2,6 +2,7 @@ package jsvalue
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -154,4 +155,43 @@ func newline(b *strings.Builder, indent, prefix string) {
 	}
 	b.WriteByte('\n')
 	b.WriteString(prefix)
+}
+
+// Canonical serializa sin espacios y con las claves ordenadas, para comparar y persistir
+// registros sin depender del orden en que llegaron.
+func Canonical(v *Value) string {
+	var b strings.Builder
+	writeCanonical(&b, v)
+	return b.String()
+}
+
+func writeCanonical(b *strings.Builder, v *Value) {
+	switch {
+	case v == nil:
+		b.WriteString("null")
+	case v.Kind == Array:
+		b.WriteByte('[')
+		for i, item := range v.Arr {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			writeCanonical(b, item)
+		}
+		b.WriteByte(']')
+	case v.Kind == Object:
+		keys := slices.Clone(v.Keys)
+		slices.SortFunc(keys, CompareUTF16)
+		b.WriteByte('{')
+		for i, key := range keys {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			writeJSString(b, key)
+			b.WriteByte(':')
+			writeCanonical(b, v.Vals[key])
+		}
+		b.WriteByte('}')
+	default:
+		b.WriteString(Stringify(v))
+	}
 }

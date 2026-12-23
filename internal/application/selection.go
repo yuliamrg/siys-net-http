@@ -3,7 +3,6 @@ package application
 import (
 	"context"
 	"fmt"
-	"sort"
 	"strings"
 	"time"
 
@@ -166,7 +165,7 @@ func (c *Catalog) SelectSites(ctx context.Context, module catalog.Module, reques
 				result.Warnings = append(result.Warnings, "Fila sin _id nativo descartada en "+siteID+".")
 				continue
 			}
-			canonical := canonicalJSON(row)
+			canonical := jsvalue.Canonical(row)
 			if previous, ok := byIdentity[identity]; ok {
 				if previous != canonical {
 					return SiteSelection{}, clierr.Newf(
@@ -304,53 +303,4 @@ func nativeIdentity(row *jsvalue.Value) string {
 		return ""
 	}
 	return id.Str
-}
-
-func canonicalJSON(value *jsvalue.Value) string {
-	var builder strings.Builder
-	writeCanonicalJSON(&builder, value)
-	return builder.String()
-}
-
-func writeCanonicalJSON(builder *strings.Builder, value *jsvalue.Value) {
-	if value == nil {
-		builder.WriteString("null")
-		return
-	}
-	switch value.Kind {
-	case jsvalue.Null:
-		builder.WriteString("null")
-	case jsvalue.Bool:
-		if value.B {
-			builder.WriteString("true")
-		} else {
-			builder.WriteString("false")
-		}
-	case jsvalue.Number:
-		builder.WriteString(jsvalue.Stringify(value))
-	case jsvalue.String:
-		builder.WriteString(jsvalue.Stringify(value))
-	case jsvalue.Array:
-		builder.WriteByte('[')
-		for i, item := range value.Arr {
-			if i > 0 {
-				builder.WriteByte(',')
-			}
-			writeCanonicalJSON(builder, item)
-		}
-		builder.WriteByte(']')
-	case jsvalue.Object:
-		keys := append([]string{}, value.Keys...)
-		sort.Slice(keys, func(i, j int) bool { return jsvalue.CompareUTF16(keys[i], keys[j]) < 0 })
-		builder.WriteByte('{')
-		for i, key := range keys {
-			if i > 0 {
-				builder.WriteByte(',')
-			}
-			builder.WriteString(jsvalue.Stringify(jsvalue.NewString(key)))
-			builder.WriteByte(':')
-			writeCanonicalJSON(builder, value.Vals[key])
-		}
-		builder.WriteByte('}')
-	}
 }
