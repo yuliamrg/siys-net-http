@@ -71,10 +71,10 @@ func newBaseSyncCmd() *cobra.Command {
 	f.SortFlags = false
 	f.StringVar(&input.Database, "database", "", "SQLite de Base Operativa de destino (obligatoria; debe existir).")
 	f.StringVar(&input.Contract, "contract", "", "Contrato de escritura. Por defecto, el de BASE_OPERATIVA_PROJECT_ROOT.")
-	f.StringSliceVar(&modules, "module", []string{"all"}, "Modulos separados por coma: clients, sites, users, equipment, orders.")
+	f.StringSliceVar(&modules, "module", []string{"all"}, "Modulos separados por coma: clients, sites, users, equipment, orders, quotes; all los incluye todos.")
 	f.StringSliceVar(&subsidiary, "subsidiary", nil, "Limita a estas sedes maestras; no cambia la frescura del modulo.")
-	f.StringVar(&input.Start, "start", "", "Fecha inicial YYYY-MM-DD; obligatoria con orders.")
-	f.StringVar(&input.End, "end", "", "Fecha final YYYY-MM-DD; obligatoria con orders.")
+	f.StringVar(&input.Start, "start", "", "Fecha inicial YYYY-MM-DD; obligatoria con orders o quotes.")
+	f.StringVar(&input.End, "end", "", "Fecha final YYYY-MM-DD; obligatoria con orders o quotes.")
 	f.BoolVar(&input.DryRun, "dry-run", false, "Lee y valida sin escribir nada en la base.")
 	f.IntVar(&input.MaxPages, "max-pages", 100, "Maximo de paginas por endpoint y sede.")
 	f.BoolVar(&asJSON, "json", false, "Imprime el resumen JSON para integraciones.")

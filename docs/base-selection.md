@@ -7,7 +7,7 @@ Nunca escribe en SIYS ni crea o migra el esquema de Base.
 ## `siys base sync` (`internal/application/basesync.go`, `internal/basesync`)
 
 ```powershell
-siys base sync --database <base.sqlite3> --module clients,sites,users,equipment,orders `
+siys base sync --database <base.sqlite3> [--module clients,orders] `
   --start 2026-01-01 --end 2026-12-23 [--dry-run] [--json]
 ```
 
@@ -17,12 +17,24 @@ siys base sync --database <base.sqlite3> --module clients,sites,users,equipment,
   migración, columnas, claves y restricciones exigidas.
 - Termina todas las lecturas HTTP y luego escribe cada módulo en una transacción, con el mismo
   bloqueo de escritor que usa Base (`<base>.writer.lock`).
-- Las relaciones de una orden leída con equipos y técnicos se sustituyen por las actuales.
+- Las relaciones de una orden leída con equipos y técnicos, y los artículos de una cotización
+  leída, se sustituyen por los actuales.
+- Los textos se guardan sin espacios sobrantes; `detalle_json` conserva el original.
 - `--subsidiary` y un periodo que no contiene al del último corte completo publican filas sin
   cambiar `sync_fuentes`.
 - Una lectura incompleta no escribe el módulo, registra el intento fallido, conserva el último
   corte y termina con código `7`.
-- `quotes` todavía se rechaza.
+
+### Valores de las cotizaciones (`internal/basesync/quote.go`)
+
+SIYS no envía importes: su interfaz los calcula. `PriceQuote` repite ese cálculo con aritmética
+exacta y redondea a dos decimales solo al guardar. SIYS muestra los importes sin decimales.
+
+- Precio unitario = suma de los seis costos ÷ (`factorVenta` ÷ 100); total = precio × cantidad.
+- `valor_total` = subtotal, menos descuento, más IVA. Sin descuento informado usa 0 % y avisa.
+- Si falta un dato, el importe queda `NULL` y el aviso nombra la cotización; las demás siguen.
+- `siys quote inspect` redondea el precio unitario antes de multiplicar, así que en cantidades
+  grandes puede diferir en algunos pesos (C20260510: 1,30 en la línea de 390 lb).
 
 ## Alcance maestro (`internal/basemaster`)
 

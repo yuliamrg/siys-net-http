@@ -6,7 +6,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí. Mientras la C
 
 ### Añadido
 
-- `siys base sync`: lee SIYS para las sedes maestras de Base Operativa y escribe directo en la SQLite indicada con `--database`. Publica `clients`, `sites`, `users`, `equipment` y `orders`; `quotes` todavía se rechaza. Admite `--dry-run`. Código de salida nuevo: `7`, cobertura incompleta sin escribir.
+- `siys base sync`: lee SIYS para las sedes maestras de Base Operativa y escribe directo en la SQLite indicada con `--database`. Publica los seis módulos; las cotizaciones incluyen subtotal, valor total y el valor de cada artículo. Quita los espacios sobrantes de los textos y conserva el original en `detalle_json`. Admite `--dry-run`. Código de salida nuevo: `7`, cobertura incompleta sin escribir.
 
 ## [1.0.0] - 2026-12-14
 
