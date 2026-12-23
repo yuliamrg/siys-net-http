@@ -14,7 +14,7 @@ import (
 )
 
 // SupportedContract es la versión del contrato que este escritor sabe cumplir.
-const SupportedContract = "1.0.3"
+const SupportedContract = "1.0.4"
 
 // Contract es la parte del contrato compartido que usa el escritor.
 type Contract struct {
@@ -64,6 +64,7 @@ type Column struct {
 		Conversion   string `json:"conversion"`
 		Field        string `json:"field"`
 		Rule         string `json:"rule"`
+		From         string `json:"from"`
 	} `json:"source"`
 }
 

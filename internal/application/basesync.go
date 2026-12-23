@@ -17,23 +17,24 @@ import (
 	"github.com/yuliamrg/siys-net-http/internal/catalog"
 	"github.com/yuliamrg/siys-net-http/internal/clierr"
 	"github.com/yuliamrg/siys-net-http/internal/jsvalue"
+	"github.com/yuliamrg/siys-net-http/internal/siysapi"
 )
 
 // syncModules son los módulos que base sync publica, en orden de escritura.
-var syncModules = []catalog.Module{catalog.Clients, catalog.Sites, catalog.Users, catalog.Equipment, catalog.Orders}
+var syncModules = []catalog.Module{catalog.Clients, catalog.Sites, catalog.Users, catalog.Equipment, catalog.Orders, catalog.Quotes}
 
 // factTable es la tabla propia de cada módulo; las demás que escribe son dependencias.
 var factTable = map[catalog.Module]string{
 	catalog.Clients: "siys_dm_clientes", catalog.Sites: "siys_dm_sedes", catalog.Users: "siys_dm_usuarios",
-	catalog.Equipment: "siys_fact_equipos", catalog.Orders: "siys_fact_ordenes",
+	catalog.Equipment: "siys_fact_equipos", catalog.Orders: "siys_fact_ordenes", catalog.Quotes: "siys_fact_cotizaciones",
 }
 
 // BaseSyncInput son las opciones de siys base sync.
 type BaseSyncInput struct {
 	Database   string
 	Contract   string
-	Modules    []catalog.Module
-	Subsidiary []string // nil: todas las sedes maestras con siys_id
+	Modules    []catalog.Module // vacío: todos
+	Subsidiary []string         // nil: todas las sedes maestras con siys_id
 	Start, End string
 	MaxPages   int
 	DryRun     bool
@@ -104,12 +105,9 @@ func DefaultContractPath() string {
 // indicada. Devuelve el resumen aunque un módulo falle; el error es el del primer fallo.
 func (c *Catalog) BaseSync(ctx context.Context, input BaseSyncInput) (*BaseSyncResult, error) {
 	started := c.now()
-	modules, err := orderedSyncModules(input.Modules)
-	if err != nil {
-		return nil, err
-	}
+	modules := orderedSyncModules(input.Modules)
 	var period *basesync.Period
-	if slices.Contains(modules, catalog.Orders) {
+	if slices.Contains(modules, catalog.Orders) || slices.Contains(modules, catalog.Quotes) {
 		if _, _, _, err := selectionParams(catalog.Orders, input.Start, input.End); err != nil {
 			return nil, err
 		}
@@ -186,9 +184,9 @@ func categoryOf(err error) clierr.Category {
 	return clierr.Internal
 }
 
-func orderedSyncModules(requested []catalog.Module) ([]catalog.Module, error) {
-	if len(requested) == 0 || slices.Contains(requested, catalog.Quotes) {
-		return nil, usageError("base sync todavia no publica quotes. Indica --module clients,sites,users,equipment,orders.")
+func orderedSyncModules(requested []catalog.Module) []catalog.Module {
+	if len(requested) == 0 {
+		return syncModules
 	}
 	var modules []catalog.Module
 	for _, module := range syncModules {
@@ -196,7 +194,7 @@ func orderedSyncModules(requested []catalog.Module) ([]catalog.Module, error) {
 			modules = append(modules, module)
 		}
 	}
-	return modules, nil
+	return modules
 }
 
 func checkDestination(ctx context.Context, contract *basesync.Contract, database string) error {
@@ -233,14 +231,14 @@ func (s *baseSync) readAll(ctx context.Context, modules []catalog.Module) (map[c
 		read   func(context.Context, *BaseSyncModule) error
 	}{
 		{catalog.Clients, s.readClients}, {catalog.Sites, s.readSites}, {catalog.Equipment, s.readEquipment},
-		{catalog.Orders, s.readOrders}, {catalog.Users, s.readUsers},
+		{catalog.Orders, s.readOrders}, {catalog.Users, s.readUsers}, {catalog.Quotes, s.readQuotes},
 	}
 	var rejected error // sin sesión válida no se insiste con los demás módulos
 	for _, reader := range readers {
 		if !slices.Contains(modules, reader.module) {
 			continue
 		}
-		item := &BaseSyncModule{Module: string(reader.module), Dependencies: map[string]int{}, batch: basesync.Batch{Rows: map[string][]basesync.Row{}}}
+		item := &BaseSyncModule{Module: string(reader.module), Dependencies: map[string]int{}, batch: basesync.Batch{Rows: map[string][]basesync.Row{}, Replace: map[string][]string{}}}
 		if item.failure = rejected; rejected == nil {
 			item.failure = reader.read(ctx, item)
 		}
@@ -504,7 +502,9 @@ func (s *baseSync) readOrders(ctx context.Context, item *BaseSyncModule) error {
 			return err
 		}
 		id := nativeIdentity(order)
-		item.batch.ReplaceOrders = append(item.batch.ReplaceOrders, id)
+		for _, table := range []string{"siys_rel_orden_equipos", "siys_rel_orden_tecnicos"} {
+			item.batch.Replace[table] = append(item.batch.Replace[table], id)
+		}
 		for _, user := range orderUsers(order) {
 			if record, ok := users[user]; ok && !seen[user] {
 				seen[user] = true
@@ -568,6 +568,61 @@ func (s *baseSync) readUsers(ctx context.Context, item *BaseSyncModule) error {
 	}
 	item.Read = len(item.batch.Rows["siys_dm_usuarios"])
 	return nil
+}
+
+// readQuotes prepara cada cotización con sus importes y un artículo por fila. Un dato faltante
+// deja sin valor esa cotización, con un aviso que la nombra, sin detener a las demás.
+func (s *baseSync) readQuotes(ctx context.Context, item *BaseSyncModule) error {
+	rows, err := s.selectRows(ctx, catalog.Quotes, item)
+	if err != nil {
+		return err
+	}
+	endpoint, err := s.endpoint(catalog.Quotes)
+	if err != nil {
+		return err
+	}
+	for _, quote := range rows {
+		id := nativeIdentity(quote)
+		if !basesync.HasArticles(quote) {
+			if quote, err = s.quoteDetail(ctx, endpoint, id); err != nil {
+				return err
+			}
+			item.Pages++
+		}
+		header, articles, warnings := basesync.PriceQuote(quote)
+		for _, warning := range warnings {
+			item.Warnings = append(item.Warnings, "Cotizacion "+quoteCode(quote, id)+": "+warning+".")
+		}
+		if err := s.add(item, "siys_fact_cotizaciones", header); err != nil {
+			return err
+		}
+		item.batch.Replace["siys_fact_cotizacion_items"] = append(item.batch.Replace["siys_fact_cotizacion_items"], id)
+		for _, article := range articles {
+			if err := s.add(item, "siys_fact_cotizacion_items", article); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func (s *baseSync) quoteDetail(ctx context.Context, endpoint catalog.Endpoint, id string) (*jsvalue.Value, error) {
+	detail := catalog.Endpoint{Module: catalog.Quotes, Path: endpoint.Path + "/" + siysapi.EncodeURIComponent(id)}
+	fetched, err := s.source.fetchEndpoint(ctx, detail, catalog.Params{}, 1)
+	if err != nil {
+		return nil, err
+	}
+	if len(fetched.Rows) != 1 || nativeIdentity(fetched.Rows[0]) != id || nativeSiteID(fetched.Rows[0], catalog.Quotes) == "" {
+		return nil, incomplete("SIYS no devolvio el detalle de la cotizacion %s.", id)
+	}
+	return fetched.Rows[0], nil
+}
+
+func quoteCode(quote *jsvalue.Value, id string) string {
+	if code := quote.Get("fullCode"); code != nil && code.Kind == jsvalue.String && code.Str != "" {
+		return code.Str
+	}
+	return id
 }
 
 // stored lee una columna de identificadores de la réplica actual, en solo lectura.
@@ -637,7 +692,7 @@ func (s *baseSync) publish(ctx context.Context, contract *basesync.Contract, mod
 	for _, module := range modules {
 		item := items[module]
 		var period *basesync.Period
-		if module == catalog.Orders {
+		if module == catalog.Orders || module == catalog.Quotes {
 			period = s.period
 		}
 		if !s.scope.Subset {

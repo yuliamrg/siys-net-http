@@ -20,6 +20,8 @@ type Source struct {
 	Record  *jsvalue.Value            // objeto nativo tal como llegó
 	Context map[string]*jsvalue.Value // datos del recorrido (por ejemplo _customerId)
 	Detail  *jsvalue.Value            // objeto de detalle_json; Record si es nil
+	Parent  *jsvalue.Value            // registro que contiene a Record (cotización de un artículo)
+	Derived map[string]any            // resultado de cada regla de cálculo del contrato
 }
 
 // Projector aplica las conversiones declaradas y acumula avisos por columna.
@@ -92,26 +94,37 @@ func (p *Projector) value(source Source, column Column) (any, string, error) {
 			return nil, "", nil
 		}
 		return jsvalue.Canonical(security.RedactValue(detail)), "", nil
+	case "derived":
+		if value, ok := source.Derived[column.Source.Rule]; ok {
+			return value, "", nil
+		}
 	case "native":
-		value, warning, err := convert(column.Source.Conversion, source.Record.Walk(column.Source.Path))
+		record := source.Record
+		if column.Source.From == "parent_quote" {
+			record = source.Parent
+		}
+		value, warning, err := convert(column.Source.Conversion, record.Walk(column.Source.Path))
 		if value == nil && err == nil && column.Source.FallbackPath != "" {
 			return convert(column.Source.Conversion, source.Context[column.Source.FallbackPath])
 		}
 		return value, warning, err
 	}
-	return nil, "", clierr.Newf(clierr.Usage, "contract_unsupported", "Este escritor todavia no calcula la regla %q.", column.Source.Rule)
+	return nil, "", clierr.Newf(clierr.Usage, "contract_unsupported", "Este escritor no calcula la regla %q.", column.Source.Rule)
 }
 
 func convert(conversion string, v *jsvalue.Value) (any, string, error) {
 	missing := v == nil || v.Kind == jsvalue.Null || v.Kind == jsvalue.String && v.Str == ""
 	switch conversion {
-	case "text_exact":
+	case "text_clean":
 		if missing {
 			return nil, "", nil
 		}
 		switch v.Kind {
 		case jsvalue.String:
-			return v.Str, "", nil
+			if text := CleanText(v.Str); text != "" {
+				return text, "", nil
+			}
+			return nil, "", nil
 		case jsvalue.Number:
 			return strconv.FormatFloat(v.Num, 'f', -1, 64), "", nil
 		case jsvalue.Bool:
@@ -149,22 +162,23 @@ func convert(conversion string, v *jsvalue.Value) (any, string, error) {
 				}
 			}
 		}
-		if conversion == "count_integer" {
+		if missing || conversion == "count_integer" {
 			return nil, "", nil
 		}
-		return nil, "entero ausente o invalido", nil
+		return nil, "entero invalido", nil
 	case "number_decimal":
-		if !missing {
-			if v.Kind == jsvalue.Number && !math.IsInf(v.Num, 0) && !math.IsNaN(v.Num) {
-				return v.Num, "", nil
-			}
-			if v.Kind == jsvalue.String && plainDecimal.MatchString(v.Str) {
-				if number, err := strconv.ParseFloat(v.Str, 64); err == nil {
-					return number, "", nil
-				}
+		if missing {
+			return nil, "", nil
+		}
+		if v.Kind == jsvalue.Number && !math.IsInf(v.Num, 0) && !math.IsNaN(v.Num) {
+			return v.Num, "", nil
+		}
+		if v.Kind == jsvalue.String && plainDecimal.MatchString(v.Str) {
+			if number, err := strconv.ParseFloat(v.Str, 64); err == nil {
+				return number, "", nil
 			}
 		}
-		return nil, "numero ausente o invalido", nil
+		return nil, "numero invalido", nil
 	case "timestamp_literal":
 		if missing {
 			return nil, "", nil
@@ -175,6 +189,16 @@ func convert(conversion string, v *jsvalue.Value) (any, string, error) {
 		return nil, "fecha no ISO", nil
 	}
 	return nil, "", clierr.Newf(clierr.Usage, "contract_unsupported", "El contrato usa una conversion desconocida: %q.", conversion)
+}
+
+// CleanText quita los espacios sobrantes: los extremos de cada línea y los repetidos. Conserva
+// los saltos de línea interiores y todo lo demás.
+func CleanText(text string) string {
+	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
+	for i, line := range lines {
+		lines[i] = strings.Join(strings.Fields(line), " ")
+	}
+	return strings.Trim(strings.Join(lines, "\n"), "\n")
 }
 
 // NativeID es el _id de un objeto o la cadena no vacía de una referencia textual.

@@ -17,10 +17,12 @@ func TestConversionsKeepNativeValues(t *testing.T) {
 		want            any
 		warns           bool
 	}{
-		{"text_exact", `" Con  espacios "`, " Con  espacios ", false},
-		{"text_exact", `""`, nil, false},
-		{"text_exact", `12345678901`, "12345678901", false},
-		{"text_exact", `{"a":1}`, nil, true},
+		{"text_clean", `" Con \u00a0 espacios\t"`, "Con espacios", false},
+		{"text_clean", `"C2026064\t05-Jun \n  Línea  dos\n"`, "C2026064 05-Jun\nLínea dos", false},
+		{"text_clean", `"   "`, nil, false},
+		{"text_clean", `""`, nil, false},
+		{"text_clean", `12345678901`, "12345678901", false},
+		{"text_clean", `{"a":1}`, nil, true},
 		{"path_id", `{"_id":"x","name":"n"}`, "x", false},
 		{"path_id", `"x"`, "x", false},
 		{"path_id", `{}`, nil, true},

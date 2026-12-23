@@ -36,10 +36,11 @@ type State struct {
 	Observed string
 }
 
-// Batch son las filas de un módulo. Replace indica las órdenes cuyas relaciones se sustituyen.
+// Batch son las filas de un módulo. Replace indica, por tabla hija, los registros padre leídos
+// cuyas filas se sustituyen por las actuales (relaciones de una orden, artículos de una cotización).
 type Batch struct {
-	Rows          map[string][]Row
-	ReplaceOrders []string
+	Rows    map[string][]Row
+	Replace map[string][]string
 }
 
 // Store es el destino abierto para escribir, con el bloqueo de escritor tomado.
@@ -353,11 +354,9 @@ func (s *Store) Write(ctx context.Context, batch Batch, state *State) (map[strin
 	err := s.transaction(ctx, func() error {
 		for _, table := range s.contract.WriteOrder {
 			rows := batch.Rows[table]
-			if strings.HasPrefix(table, "siys_rel_orden_") {
-				for _, id := range batch.ReplaceOrders {
-					if _, err := s.conn.ExecContext(ctx, "DELETE FROM "+table+" WHERE siys_orden_id = ?", id); err != nil {
-						return ioError("No fue posible sustituir las relaciones de "+table+".", err)
-					}
+			for _, parent := range batch.Replace[table] {
+				if _, err := s.conn.ExecContext(ctx, "DELETE FROM "+table+" WHERE "+s.contract.Tables[table].PrimaryKey[0]+" = ?", parent); err != nil {
+					return ioError("No fue posible sustituir las filas de "+table+".", err)
 				}
 			}
 			if len(rows) == 0 {

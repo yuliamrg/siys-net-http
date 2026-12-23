@@ -285,6 +285,8 @@ func TestBaseSyncRejectsBeforeReadingSIYS(t *testing.T) {
 	foreign.Subsidiary = []string{"sid-9"}
 	noPeriod := syncInput(database, catalog.Orders)
 	noPeriod.Start = ""
+	quotesNoPeriod := syncInput(database, catalog.Quotes)
+	quotesNoPeriod.End = ""
 	badContract := syncInput(database, catalog.Equipment)
 	badContract.Contract = filepath.Join(t.TempDir(), "otro.json")
 	raw, _ := os.ReadFile(contractFixture)
@@ -301,12 +303,11 @@ func TestBaseSyncRejectsBeforeReadingSIYS(t *testing.T) {
 		input BaseSyncInput
 		code  int
 	}{
-		"sede ajena":            {foreign, 2},
-		"sin periodo":           {noPeriod, 2},
-		"cotizaciones":          {syncInput(database, catalog.Quotes), 2},
-		"todos los modulos":     {syncInput(database), 2},
-		"contrato distinto":     {badContract, 2},
-		"base sin la migracion": {syncInput(unmigrated, catalog.Equipment), 6},
+		"sede ajena":               {foreign, 2},
+		"sin periodo":              {noPeriod, 2},
+		"cotizaciones sin periodo": {quotesNoPeriod, 2},
+		"contrato distinto":        {badContract, 2},
+		"base sin la migracion":    {syncInput(unmigrated, catalog.Equipment), 6},
 	} {
 		api := siysWorld(orderOne)
 		_, err := newCatalog(api).BaseSync(context.Background(), c.input)
@@ -317,4 +318,47 @@ func TestBaseSyncRejectsBeforeReadingSIYS(t *testing.T) {
 			t.Errorf("%s: no debia consultar SIYS: %v", name, calls)
 		}
 	}
+}
+
+func quotesPath(site string) string {
+	return "/cotizacion?sucursal=" + site + "&fecha_busqueda=1&inicio=2026-01-01T05%3A00%3A00.000Z&fin=2026-12-24T04%3A59%3A59.999Z"
+}
+
+func TestBaseSyncWritesQuotesWithValuesPerItem(t *testing.T) {
+	database := baseDatabase(t)
+	const head = `"anio":2026,"fecha":"2026-03-01T10:00:00Z","iva":19,"cliente":{"_id":"cli-1"},"sucursal":{"_id":"sid-1"},"estado":{"nombre":"Aprobado"}`
+	const line = `{"_id":"ar-2","tipo":1,"descripcion":" Banda  tipo B ","unidad":"UND","cantidad":3,"factorVenta":60,"materiales":{"valor":100,"desglose":[{"item":"banda","valor":100}]},"viaticos":{"valor":20}}`
+	const full = `{"_id":"co-1","fullCode":"C2026001","titulo":"Cambio de banda ","descuento":0,` + head + `,"articulos":[{"_id":"ar-1","tipo":0,"descripcion":"UMA 3"},` + line + `]}`
+	list := `[` + full + `,{"_id":"co-2","fullCode":"C2026002",` + head + `}]`
+	detail := `{"_id":"co-2","fullCode":"C2026002","descuento":null,` + head + `,"articulos":[` + line + `]}`
+	world := func(list string) *fakeapi.API {
+		return siysWorld(orderOne).Set(quotesPath("sid-1"), list).Set(quotesPath("sid-2"), `[]`).Set("/cotizacion/co-2", detail)
+	}
+	for range 2 {
+		result, err := newCatalog(world(list)).BaseSync(context.Background(), syncInput(database))
+		if err != nil {
+			t.Fatal(err)
+		}
+		quotes := result.Modules[5]
+		if len(result.Modules) != 6 || quotes.Written != 2 || !quotes.UpdatesState || len(quotes.Warnings) != 1 || !strings.Contains(quotes.Warnings[0], "C2026002") {
+			t.Fatalf("resultado inesperado: %+v", quotes)
+		}
+	}
+	for query, want := range map[string]string{
+		"SELECT titulo||'|'||estado||'|'||subtotal||'|'||valor_total FROM siys_fact_cotizaciones WHERE siys_id='co-1'":                                                                                                         "Cambio de banda|Aprobado|600|714",
+		"SELECT valor_total FROM siys_fact_cotizaciones WHERE siys_id='co-2'":                                                                                                                                                  "714",
+		"SELECT group_concat(posicion||':'||coalesce(total_linea,'-')) FROM siys_fact_cotizacion_items WHERE siys_cotizacion_id='co-1'":                                                                                        "0:-,1:600",
+		"SELECT descripcion||'|'||costo_materiales||'|'||costo_viaticos||'|'||costo_unitario_base||'|'||precio_unitario||'|'||siys_articulo_id FROM siys_fact_cotizacion_items WHERE siys_cotizacion_id='co-1' AND posicion=1": "Banda tipo B|100|20|120|200|ar-2",
+		"SELECT json_extract(detalle_json,'$.materiales.desglose[0].item') FROM siys_fact_cotizacion_items WHERE siys_cotizacion_id='co-2'":                                                                                    "banda",
+	} {
+		expect(t, database, query, want)
+	}
+
+	// Un artículo retirado en SIYS desaparece; la otra cotización no se toca.
+	shorter := strings.Replace(list, `{"_id":"ar-1","tipo":0,"descripcion":"UMA 3"},`, "", 1)
+	if _, err := newCatalog(world(shorter)).BaseSync(context.Background(), syncInput(database, catalog.Quotes)); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, database, "SELECT count(*) FROM siys_fact_cotizacion_items WHERE siys_cotizacion_id='co-1'", "1")
+	expect(t, database, "SELECT count(*) FROM siys_fact_cotizacion_items", "2")
 }
