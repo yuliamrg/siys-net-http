@@ -286,7 +286,7 @@ Inventario de consumidores del 2026-12-09. Lo que se cambie aquí rompe a otros.
 | `siys order apply-review` | `--contract`, `--audit-output`, `--confirm`, `--max-changes`, `--resume-audit`, `--json` | `siys-order-improver`, skill `mejorar-ordenes-siys-net` |
 | `siys order create` | `--contract`, `--output`, `--audit-output`, `--confirm`, `--json` | skills `siys-cli`, `coordinar-servicios-hvac-siys` |
 | `siys quote inspect` | `--quote-id` | skills `gestionar-cotizaciones-hvac-siys`, `coordinar-servicios-hvac-siys` |
-| `siys download --refresh --format json` | `--module` (los seis) | Base Operativa: importa la réplica de lectura y registra frescura en `sync_fuentes` |
+| `siys base sync` | `--database`, `--contract`, `--start`, `--end`, `--dry-run`, `--json` | Base Operativa: `operacion sincronizar siys` (reemplaza la importación de `siys download` desde el 2026-12-23) |
 | ~~`explore --help`, `inventory --help`~~ | se retiran (D-03) | la prueba de la skill `siys-cli` debe actualizarse |
 | `scripts/mobile-complete-activity.ps1` | `-Reply`, `-AllowHttp`, `-Confirm` | skills `mejorar-ordenes-siys-net`, `siys-cli` |
 
